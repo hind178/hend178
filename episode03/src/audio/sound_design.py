@@ -3,7 +3,7 @@
 import json, subprocess, numpy as np, wave, os
 SR = 44100
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-DUR = 119.170563
+DUR = 171.546063
 N = int(DUR * SR) + 1
 rng = np.random.default_rng(7)
 t = np.arange(N) / SR
@@ -76,10 +76,10 @@ prog = [[57, 60, 64], [53, 57, 60], [48, 55, 64], [55, 59, 62]]
 bar = beat * 4
 tcur = 0.4
 i = 0
-while tcur < 120.0:
+while tcur < 172.0:
     ch = prog[i % 4]
     sparse = tcur < 9.5 or (13.0 <= tcur < 19.0)
-    warm = (tcur >= 84.0)
+    warm = (tcur >= 73.5)
     # left-hand root
     place(music, piano(note(ch[0] - 12), 3.5, 0.38), tcur)
     # arpeggio
@@ -99,15 +99,15 @@ while tcur < 120.0:
 # suspense (100.3 → end): low drone + tremolo on Dm(add b6) + heartbeat-like pulse
 sus = np.zeros(N)
 for fq in [note(38), note(45), note(50), note(53), note(58)]:
-    place(sus, pad([fq], 18.0, 0.45), 58.5)
+    place(sus, pad([fq], 15.0, 0.45), 49.6)
 trem = 0.6 + 0.4 * np.sin(2 * np.pi * 5.5 * t)
 sus *= trem
 for k in range(8):
-    place(sus, piano(note(38), 0.8, 0.5) * 0.8, 59.2 + k * 0.55)
+    place(sus, piano(note(38), 0.8, 0.5) * 0.8, 50.2 + k * 0.55)
 # final suspended note at the cliffhanger
 place(sus, piano(note(46), 2.5, 0.6) + piano(note(53), 2.5, 0.4), 0.2)
-music_env = env_lin([(0, 0), (8.5, 0.0), (9.6, 0.9), (26, 1.0), (58.5, 0.9), (59.3, 0.0), (79.0, 0.0), (80.5, 0.7), (94, 0.75), (112, 0.9), (117.5, 1.1), (119.17, 0.0)])
-music = music * music_env + sus * env_lin([(0, 0.6), (8.5, 0.6), (9.5, 0), (58.4, 0), (59.2, 1.0), (77.5, 1.0), (79.5, 0), (120, 0)])
+music_env = env_lin([(0, 0), (8.5, 0.0), (10.0, 0.9), (24, 1.0), (49.5, 0.9), (50.2, 0.0), (68.0, 0.0), (69.5, 0.7), (80, 0.75), (103.7, 1.0), (114.9, 1.0), (120, 0.9), (147, 1.0), (162, 1.2), (169.5, 1.2), (171.5, 0.0)])
+music = music * music_env + sus * env_lin([(0, 0.6), (8.5, 0.6), (9.5, 0), (49.4, 0), (50.2, 1.0), (66.5, 1.0), (68.5, 0), (172, 0)])
 # simple room reverb (multi-tap feedback delays)
 def reverb(x, mix=0.25):
     y = x.copy()
@@ -148,8 +148,10 @@ bird = birds()
 
 # scene-based gains: (start, end, crowd, indoor, room, engine, road, wind, birds)
 SC = [
-    (0.0, 9.6, 0.05, 0, 0, 0, 0, 0.12, 0), (9.6, 13.4, 0.14, 0, 0, 0, 0, 0.02, 0.04), (13.4, 19.1, 0, 0, 0.02, 0, 0, 0, 0),
-    (19.1, 58.6, 0.13, 0, 0, 0, 0, 0.02, 0.04), (58.6, 79.6, 0.06, 0, 0, 0.07, 0, 0.13, 0), (79.6, 119.2, 0.03, 0, 0, 0, 0, 0.02, 0.06),
+    (0.0, 10.7, 0.05, 0, 0, 0, 0, 0.12, 0), (10.7, 15.5, 0.14, 0, 0, 0, 0, 0.02, 0.04), (15.5, 19.6, 0, 0, 0.02, 0, 0, 0, 0),
+    (19.6, 49.6, 0.13, 0, 0, 0, 0, 0.02, 0.04), (49.6, 68.0, 0.06, 0, 0, 0.07, 0, 0.13, 0), (68.0, 103.7, 0.03, 0, 0, 0, 0, 0.02, 0.06),
+    (103.7, 114.9, 0.1, 0, 0, 0, 0, 0.02, 0.04), (114.9, 162.4, 0, 0.02, 0, 0.08, 0.03, 0, 0), (162.4, 166.6, 0, 0, 0, 0.06, 0.04, 0.05, 0.02),
+    (166.6, 172, 0.03, 0, 0, 0, 0, 0.02, 0.05),
 ]
 def lane(idx):
     keys = []
@@ -167,7 +169,7 @@ sfx = np.zeros(N)
 def step(vel=0.3):
     n = int(0.07 * SR); tt = np.arange(n) / SR
     return fft_filter(np.pad(rng.standard_normal(n) * np.exp(-tt * 70), (0, 2048)), 120, 2500)[:n] * vel
-walks = [(9.6, 13.4, 0.95, 0.07), (19.1, 26.2, 0.9, 0.07), (52.9, 54.6, 0.9, 0.06)]
+walks = [(10.75, 14.8, 0.95, 0.07), (19.65, 24.3, 0.9, 0.07), (46.4, 47.6, 0.9, 0.06), (103.7, 109.0, 0.9, 0.06)]
 for a, b, sp, v in walks:
     k = a
     while k < b:
@@ -182,17 +184,19 @@ def whoosh(dur, vel):
     n = int(dur * SR); tt = np.arange(n) / SR
     return fft_filter(rng.standard_normal(n), 300, 4000) * np.sin(np.pi * tt / dur) ** 2 * vel
 # restraints lock / unlock
-for k, at in enumerate((56.35, 56.45, 56.55)): place(sfx, click(0.12), at)
-place(sfx, hiss(0.7, 0.08), 78.2); place(sfx, click(0.1), 78.3)
+for k, at in enumerate((48.0, 48.1, 48.2)): place(sfx, click(0.12), at)
+place(sfx, hiss(0.7, 0.08), 67.5); place(sfx, click(0.1), 67.6)
+place(sfx, click(0.08), 112.6)
 # ride machinery: hydraulic hum + rotation whooshes, following the motion programme
 mach = norm(fft_filter(pink(N), 40, 300)) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.8 * t))
-mg = env_lin([(0, 0.5), (4.6, 0.5), (5.5, 0), (26.3, 0), (27, 0.3), (35.2, 0.3), (36, 0), (59.0, 0), (59.6, 0.6), (76.5, 0.6), (78, 0), (120, 0)])
+mg = env_lin([(0, 0.5), (3.5, 0.5), (4.3, 0), (24.2, 0), (24.8, 0.3), (32.4, 0.3), (33, 0), (49.8, 0), (50.4, 0.6), (66.3, 0.6), (67.5, 0), (172, 0)])
 sfx += mach * mg * 0.12
-for at in (60.8, 67.8, 70.5, 72.5, 74.6): place(sfx, whoosh(1.6, 0.12), at)
-for at in (28.0, 33.6): place(sfx, whoosh(1.4, 0.06), at)
+for at in (51.6, 57.6, 59.8, 61.6, 63.8): place(sfx, whoosh(1.6, 0.12), at)
+for at in (25.9, 31.0): place(sfx, whoosh(1.4, 0.06), at)
+for at in (120.0, 132.4, 138.3): place(sfx, whoosh(1.0, 0.04), at)
 # memory transition chime
 n = int(2.0 * SR); tt = np.arange(n) / SR
-place(sfx, (np.sin(2 * np.pi * 1568 * tt) + 0.5 * np.sin(2 * np.pi * 2349 * tt)) * np.exp(-tt * 2) * 0.04, 13.4)
+for at in (15.3, 120.1, 132.5): place(sfx, (np.sin(2 * np.pi * 1568 * tt) + 0.5 * np.sin(2 * np.pi * 2349 * tt)) * np.exp(-tt * 2) * 0.04, at)
 # ---------------------------------------------------------------- MIX
 def read_narration():
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', os.path.join(ROOT, 'assets/audio/narration.mp3'), '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout

@@ -41,7 +41,11 @@ function blink(t, seed = 0) {
 /** subtle idle motion (head sway & breathing) */
 const idle = (t, seed = 0) => ({ tilt: Math.sin(t * 0.7 + seed) * 1.2, breathe: t + seed, bob: Math.sin(t * 1.6 + seed) * 1.5 });
 /** mouth openness from the narration loudness (for quoted dialogue) */
+let MAP = (x) => x;
+function setTimeMap(fn) { MAP = fn || ((x) => x); }
+function lipRaw(t, a, b) { const m = MAP; MAP = (x) => x; const v = lip(t, a, b); MAP = m; return v; }
 function lip(t, a, b) {
+  t = MAP(t); a = MAP(a); b = MAP(b);
   if (t < a || t > b) return 0;
   const i = Math.min(ENV.length - 1, Math.max(0, Math.round(t * FPS)));
   const v = ENV[i];
@@ -132,4 +136,4 @@ const sceneDefs = `
   <radialGradient id="dreamMask" cx="0.5" cy="0.5" r="0.5"><stop offset="0.6" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   <mask id="dream"><rect width="1080" height="1920" fill="#000"/><ellipse cx="540" cy="560" rx="380" ry="330" fill="url(#dreamMask)"/></mask>`;
 
-module.exports = { cam, bg, extra, chatter, blink, idle, lip, grade, dust, rays, fade, suitcase, books, desk, laptopNotebooks, seatBack, textCard, sceneDefs, BG, FPS, kf, lerp, clamp, ease, easeInOut };
+module.exports = { setTimeMap, lipRaw, cam, bg, extra, chatter, blink, idle, lip, grade, dust, rays, fade, suitcase, books, desk, laptopNotebooks, seatBack, textCard, sceneDefs, BG, FPS, kf, lerp, clamp, ease, easeInOut };
