@@ -1,0 +1,138 @@
+{
+ "fps": 30,
+ "audio_seconds": 97.567,
+ "frames": 2928,
+ "scenes": [
+  [
+   "A",
+   0,
+   5.4,
+   "opening wish"
+  ],
+  [
+   "B",
+   5.4,
+   10.26,
+   "child watches cartoon (TV glow)"
+  ],
+  [
+   "C",
+   10.26,
+   13.22,
+   "TV: blue sky only"
+  ],
+  [
+   "D",
+   13.22,
+   20.82,
+   "child wish + bubble"
+  ],
+  [
+   "E",
+   20.82,
+   26.14,
+   "years pass child->adult"
+  ],
+  [
+   "F",
+   26.14,
+   28.46,
+   "adult never forgot"
+  ],
+  [
+   "G",
+   28.46,
+   35.02,
+   "mother brings baby squirrel"
+  ],
+  [
+   "H",
+   35.02,
+   40.0,
+   "Hind disbelief->joy"
+  ],
+  [
+   "I",
+   40.0,
+   42.74,
+   "joy with siblings"
+  ],
+  [
+   "J",
+   42.74,
+   49.48,
+   "name Mimo"
+  ],
+  [
+   "K",
+   49.48,
+   55.24,
+   "milk and care"
+  ],
+  [
+   "L",
+   55.24,
+   58.38,
+   "joy of the house"
+  ],
+  [
+   "M",
+   58.38,
+   63.12,
+   "family meals"
+  ],
+  [
+   "N",
+   63.12,
+   67.62,
+   "Hind visits Mimo"
+  ],
+  [
+   "O",
+   67.62,
+   73.78,
+   "macro nuts"
+  ],
+  [
+   "P",
+   73.78,
+   77.06,
+   "disappears"
+  ],
+  [
+   "Q",
+   77.06,
+   81.76,
+   "family searches"
+  ],
+  [
+   "R",
+   81.76,
+   88.34,
+   "jacket taken down; heavy warm pocket"
+  ],
+  [
+   "Rs",
+   88.34,
+   89.9,
+   "father puzzled (expression cutaway)"
+  ],
+  [
+   "R2",
+   89.9,
+   97.567,
+   "reaches into pocket; push-in; ends before reveal"
+  ]
+ ],
+ "status": {
+  "assets_extracted": true,
+  "rigs": [
+   "mimo_big_nut (tail/head/paws)",
+   "mimo_flower (tail/head)",
+   "mimo_cupboard (tail/head)"
+  ],
+  "stills_checked": true,
+  "render": "done",
+  "final": "out/MIMO_EP01_Final.mp4"
+ }
+}
