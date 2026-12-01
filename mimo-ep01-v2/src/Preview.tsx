@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {Defs, FPS, ez, lerp, rnd, wave} from './kit';
-import {Hind} from './Hind';
+import {HindC} from './hindC/HindC';
 import {Mimo} from './Mimo';
 import {CloseBg, House, RoomWide} from './Room';
 
@@ -16,10 +16,11 @@ const Stage: React.FC<{children: React.ReactNode; s?: number; fx?: number; fy?: 
 /* 63.12–67.62 "Hind, as soon as she gets home, goes to see what Mimo is doing" */
 export const ShotVisit: React.FC = () => {
 	const t = useT();
-	// Hind walks in, eases to a stop; the walk phase follows distance so feet never slide
-	const x = t < 1.9 ? lerp(-260, 270, t / 1.9) : lerp(270, 360, ez(t, 1.9, 2.7, 0, 1));
-	const p = ((x + 260) / 430) * Math.PI * 2;
-	const walk = ez(t, 2.2, 2.75, 1, 0);
+	// Hind walks in toward the camera and eases to a stop below the wardrobe
+	const k = ez(t, 0, 2.7, 0, 1);
+	const hx = lerp(230, 330, k), hy = lerp(1560, 1835, k), hs = lerp(0.56, 0.77, k);
+	const walk = ez(t, 2.3, 2.75, 1, 0);
+	const p = t * Math.PI * 2 * 0.95;
 	// Mimo scampers out from behind his house on top of the wardrobe, then sits up and looks down at her
 	const hopK = ez(t, 1.4, 2.6, 0, 1);
 	const mx = lerp(830, 690, hopK);
@@ -30,7 +31,7 @@ export const ShotVisit: React.FC = () => {
 			<RoomWide />
 			<Mimo x={mx} y={555 + hop} scale={0.82} flip pose={{t, tilt: 26 * (1 - sit), hold: sit * 0.25, headTurn: -14 * sit, tailFlick: t > 2.9 ? 0.8 : 0.3, ear: t > 3.4 ? 1 : 0}} />
 			<House x={820} y={560} />
-			<Hind x={x} y={1760} pose={{t, p, walk, look: ez(t, 2.4, 3.0, 0, 1), smile: ez(t, 2.8, 3.3, 0.25, 1), wave: ez(t, 3.1, 3.5, 0, 1) * (1 - ez(t, 4.3, 4.6, 0, 0.3))}} />
+			<HindC x={hx} y={hy} scale={hs} pose={{t, p, walk, look: ez(t, 2.4, 3.0, 0, 1), smile: ez(t, 2.8, 3.3, 0.2, 1), wave: ez(t, 3.1, 3.6, 0, 1) * (1 - ez(t, 4.3, 4.5, 0, 0.25))}} />
 		</Stage>
 	);
 };
