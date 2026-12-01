@@ -1,12 +1,25 @@
 import React from 'react';
-import {Composition} from 'remotion';
+import {Composition, continueRender, delayRender, staticFile} from 'remotion';
+import {Episode} from './Episode';
 import {Preview} from './Preview';
 import {HindSheet} from './hind2/Sheet';
+import {Lineup} from './Lineup';
+
+const fontHandle = typeof window !== 'undefined' ? delayRender('fonts') : null;
+if (typeof window !== 'undefined') {
+	Promise.all([
+		new FontFace('Alexandria', `url(${staticFile('fonts/alexandria-arabic-wght-normal.woff2')})`, {weight: '100 900', unicodeRange: 'U+0600-06FF'}).load(),
+		new FontFace('Alexandria', `url(${staticFile('fonts/alexandria-latin-wght-normal.woff2')})`, {weight: '100 900', unicodeRange: 'U+0000-00FF'}).load(),
+	]).then((fs) => {fs.forEach((f) => document.fonts.add(f)); continueRender(fontHandle!);});
+}
 
 export const Root: React.FC = () => (
 	<>
 		{/* 10 s preview: narration 63.12–73.12 s (Hind visits Mimo; nibbling close-up) */}
 		<Composition id="Preview" component={Preview} durationInFrames={300} fps={30} width={1080} height={1920} />
 		<Composition id="HindSheet" component={HindSheet} durationInFrames={1} fps={30} width={3000} height={2000} />
+		<Composition id="Lineup" component={Lineup} durationInFrames={1} fps={30} width={2400} height={1500} />
+		{/* full episode: 97.567 s narration -> 2928 frames */}
+		<Composition id="MimoEP01" component={Episode} durationInFrames={2928} fps={30} width={1080} height={1920} />
 	</>
 );

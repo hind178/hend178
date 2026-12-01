@@ -1,0 +1,128 @@
+import React from 'react';
+// @ts-ignore
+import {HIND} from './parts.js';
+// @ts-ignore
+import {familyDefs, neck, ears, beard, maleFace, hairFront, bust} from './family.js';
+
+const MIRROR = 'translate(1000,0) scale(-1,1)';
+const prefixIds = (html: string, p: string) => html.replace(/id="([^"]+)"/g, `id="${p}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${p}$1)`);
+
+export type CharCfg = {key: string; swap?: Record<string, string>; head: 'hijabMirror' | 'hijab' | 'male'; hem: number; pockets: boolean; floral?: boolean; shoeBrown?: boolean};
+
+export type Pose = {
+	t: number; p?: number; walk?: number; look?: number; smile?: number; wave?: number;
+	armL?: [number, number]; armR?: [number, number]; // [upper, forearm] screen degrees, overrides walking swing
+	gx?: number; gy?: number; browIn?: number; browUp?: number; mouthO?: number; headTilt?: number;
+};
+
+const blinkAt = (t: number, k: number) => {
+	const ph = (t + 0.7 + k) % 3.4;
+	return ph < 0.06 ? 1 - ph / 0.06 : ph < 0.14 ? (ph - 0.06) / 0.08 : 1;
+};
+
+export function makeCharacter(cfg: CharCfg) {
+	const pf = cfg.key + '_';
+	const sw = (h: string) => {
+		let o = h;
+		for (const [a, b] of Object.entries(cfg.swap || {})) o = o.split(a).join(b);
+		if (cfg.shoeBrown) o = o.replace('stop-color="#ffffff"/><stop offset="0.7"', 'stop-color="#9a6a48"/><stop offset="0.7"');
+		return prefixIds(o, pf);
+	};
+	const DEFS = sw(HIND.defs() + familyDefs());
+	const LEG_L = sw(HIND.trousers('L')), LEG_R = sw(HIND.trousers('R'));
+	const SHOE_L = sw(HIND.sneakers('L')), SHOE_R = sw(HIND.sneakers('R')), SHADOW = sw(HIND.sneakers('shadow'));
+	const TORSO = sw(HIND.blouseStrip(cfg.hem) + HIND.cardigan(cfg.hem, cfg.pockets));
+	const AL_U = sw(HIND.armUpper('aL')), AL_L = sw(HIND.armLower('aL')), AR_U = sw(HIND.armUpper('aR')), AR_L = sw(HIND.armLower('aR'));
+	const WATCH = sw(HIND.watch());
+	const floral = cfg.floral ? `<clipPath id="flr"><path d="${HIND.HIJAB_HEAD} ${HIND.FACE_HOLE}" clip-rule="evenodd"/></clipPath><rect x="300" y="100" width="400" height="520" fill="url(#fFloral)" clip-path="url(#flr)" opacity="0.8"/>` : '';
+	const HIJAB = cfg.head === 'male' ? '' : sw(HIND.hijabFront() + floral + HIND.hijabWrap());
+	const TAIL = cfg.head === 'male' ? '' : sw(HIND.hijabTail() + (cfg.head === 'hijabMirror' ? HIND.tailBorder() : ''));
+	const BACK = cfg.head === 'male' ? '' : sw(HIND.hijabBack());
+	const CAP = cfg.head === 'male' ? '' : sw(HIND.underCap());
+	const MALE_PRE = cfg.head === 'male' ? sw(neck(40) + `<path d="M458,452 L500,500 L542,452 L558,474 L500,522 L442,474 Z" fill="#f4ecdc" stroke="#9a8564" stroke-width="1.6"/>` + ears()) : '';
+	const MALE_POST = cfg.head === 'male' ? sw(beard() + hairFront('father')) : '';
+	const hm = cfg.head === 'hijabMirror' ? MIRROR : undefined;
+	const S = (html: string, transform?: string) => <g transform={transform} dangerouslySetInnerHTML={{__html: html}} />;
+	const seed = cfg.key.length * 0.37;
+
+	const Char: React.FC<{x: number; y: number; scale: number; pose: Pose; only?: 'armL'}> = ({x, y, scale, pose, only}) => {
+		const {t, p = 0, walk = 0, look = 0, smile = 0, wave = 0} = pose;
+		const s = Math.sin(p), c = Math.cos(p);
+		const liftL = Math.max(0, s) * walk, liftR = Math.max(0, -s) * walk;
+		const fwdL = 34 * c * walk, fwdR = -34 * c * walk;
+		const bob = -7 * Math.abs(s) * walk, sway = 5 * s * walk, lean = 0.8 * s * walk;
+		const breathe = 1 + 0.005 * Math.sin(t * 2 * Math.PI * 0.3 + seed);
+		const [luA, lfA] = pose.armL ?? [-3 * s * walk + 1.5, 0];
+		const [ruA, rfA] = pose.armR ?? [(3 * s * walk - 1.5) * (1 - wave) - 42 * wave, -102 * wave + 12 * wave * Math.sin(t * 2 * Math.PI * 1.6)];
+		const head = (pose.headTilt ?? 0) + 3.5 * look + 0.8 * Math.sin(t * 2 * Math.PI * 0.21 + seed) - 1.2 * s * walk;
+		const P = {gx: pose.gx ?? 3.5 * look, gy: pose.gy ?? -4 * look, open: blinkAt(t, seed), browUp: (pose.browUp ?? 0) + 3 * look, smile, browIn: pose.browIn ?? 0, mouthO: pose.mouthO ?? 0};
+		const face = sw(cfg.head === 'male' ? maleFace(P) : HIND.face(P));
+		const tailSwing = 1.6 * s * walk + 0.6 * Math.sin(t * 2 * Math.PI * 0.4 + seed);
+		if (only === 'armL') return (
+			<g transform={`translate(${x},${y}) scale(${scale}) translate(-500,-1860)`}>
+				{S(DEFS)}
+				<g transform={`translate(${sway},${bob})`}><g transform={`rotate(${lean} 500 950) translate(0,950) scale(1,${breathe}) translate(0,-950)`}>
+					<g transform={`rotate(${luA} 338 505)`}><g transform={`rotate(${lfA} 320 760)`}>{S(AL_L)}</g>{S(AL_U)}</g>
+				</g></g>
+			</g>
+		);
+		return (
+			<g transform={`translate(${x},${y}) scale(${scale}) translate(-500,-1860)`}>
+				{S(DEFS)}
+				{S(SHADOW)}
+				{S(SHOE_L, `translate(0,${fwdL - 10 * liftL}) translate(452,1830) scale(${1 + fwdL / 500}) translate(-452,-1830)`)}
+				{S(SHOE_R, `translate(0,${fwdR - 10 * liftR}) translate(548,1830) scale(${1 + fwdR / 500}) translate(-548,-1830)`)}
+				<g transform={`translate(${sway},${bob})`}>
+					{S(LEG_L, `translate(452,950) scale(${1 + fwdL / 1600},${(870 + fwdL - 10 * liftL - bob) / 870}) translate(-452,-950)`)}
+					{S(LEG_R, `translate(548,950) scale(${1 + fwdR / 1600},${(870 + fwdR - 10 * liftR - bob) / 870}) translate(-548,-950)`)}
+					<g transform={`rotate(${lean} 500 950) translate(0,950) scale(1,${breathe}) translate(0,-950)`}>
+						{S(BACK)}
+						{S(TORSO)}
+						<g transform={`rotate(${luA} 338 505)`}><g transform={`rotate(${lfA} 320 760)`}>{S(AL_L)}</g>{S(AL_U)}</g>
+						<g transform={`rotate(${ruA} 662 505)`}><g transform={`rotate(${rfA} 680 760)`}>{S(AR_L, MIRROR)}{S(WATCH)}</g>{S(AR_U, MIRROR)}</g>
+						<g transform={`rotate(${head} 500 470) translate(0,${-3 * look})`}>
+							{S(MALE_PRE)}
+							{S(face)}
+							{S(MALE_POST)}
+							{S(CAP)}
+							{S(HIJAB, hm)}
+						</g>
+						{TAIL && <g transform={`rotate(${tailSwing} ${hm ? 390 : 610} 470)`}>{S(TAIL, hm)}</g>}
+					</g>
+				</g>
+			</g>
+		);
+	};
+	return Char;
+}
+
+/* the family */
+export const AdultHind = makeCharacter({key: 'hind', head: 'hijabMirror', hem: 1130, pockets: true});
+export const Mother = makeCharacter({
+	key: 'mom', head: 'hijab', hem: 1300, pockets: false, floral: true, shoeBrown: true,
+	swap: {
+		'#f4ecdc': '#f1dcd4', '#fffcf5': '#fcefea', '#e4d7bf': '#e2bdb2', '#c4b08f': '#bd8b7e', '#9a8564': '#8f5f55',
+		'#7b2232': '#5d3f5c', '#9c3c4d': '#7d5a7b', '#5a1622': '#45293f', '#3f0d17': '#2f1a2b', '#2c0810': '#21111f',
+		'#4e6e9f': '#4a4140', '#7593c2': '#6a605d', '#37527c': '#352e2d', '#253c5e': '#241f1e', '#1c2c47': '#181414',
+		'#fbfaf7': '#7a4a2c', '#dfd9ce': '#5a341e', '#948a7b': '#3a2010',
+	},
+});
+export const Father = makeCharacter({
+	key: 'dad', head: 'male', hem: 1060, pockets: true, shoeBrown: true,
+	swap: {
+		'#7b2232': '#6b4a33', '#9c3c4d': '#8a6447', '#5a1622': '#4e3423', '#3f0d17': '#352216', '#2c0810': '#24160c',
+		'#4e6e9f': '#5a4a3e', '#7593c2': '#7a6a5c', '#37527c': '#44372d', '#253c5e': '#2e241d', '#1c2c47': '#1e1712',
+		'#fbfaf7': '#6a3f24', '#dfd9ce': '#4a2a16', '#948a7b': '#2e180a',
+	},
+});
+
+/* kids' busts (young Hind, sister, brother) — head space, x=centre, y=chin line */
+const kidCache: Record<string, string> = {};
+export const Bust: React.FC<{who: 'hind' | 'sister' | 'brother'; x: number; y: number; scale: number; t: number; gx?: number; gy?: number; smile?: number; browUp?: number; browIn?: number; mouthO?: number; tilt?: number}> = (pr) => {
+	const pf = `k${pr.who}_`;
+	if (!kidCache[pr.who]) kidCache[pr.who] = prefixIds(HIND.defs() + familyDefs(), pf);
+	const P = {gx: pr.gx ?? 0, gy: pr.gy ?? 0, open: blinkAt(pr.t, pr.who.length), smile: pr.smile ?? 0.3, browUp: pr.browUp ?? 0, browIn: pr.browIn ?? 0, mouthO: pr.mouthO ?? 0};
+	const html = kidCache[pr.who] + prefixIds(bust(pr.who, P), pf);
+	const br = 1 + 0.006 * Math.sin(pr.t * 2 * Math.PI * 0.35 + pr.who.length);
+	return <g transform={`translate(${pr.x},${pr.y}) scale(${pr.scale}) rotate(${pr.tilt ?? 0} 0 -40) scale(1,${br}) translate(-500,-415)`} dangerouslySetInnerHTML={{__html: html}} />;
+};

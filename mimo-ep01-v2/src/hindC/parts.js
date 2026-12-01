@@ -708,15 +708,15 @@ function eye(cx, cy, mirror, P = {}) {
 }
 
 function face(P = {}) {
-  const gx = P.gx || 0, gy = P.gy || 0, o = P.open == null ? 1 : P.open, bu = P.browUp || 0, sm = P.smile || 0;
+  const gx = P.gx || 0, gy = P.gy || 0, o = P.open == null ? 1 : P.open, bu = P.browUp || 0, sm = P.smile || 0, bi = P.browIn || 0, mo = P.mouthO || 0;
   const faceShape = `M408,230 C402,280 408,334 424,366 C442,396 470,414 500,415 C530,414 558,396 576,366 C592,334 598,280 592,230 C570,204 430,204 408,230 Z`;
   const brow = (mirror) => `
-    <g transform="${mirror ? 'translate(1000,0) scale(-1,1)' : ''}">
+    <g transform="${mirror ? 'translate(1000,0) scale(-1,1)' : ''}"><g transform="rotate(${-bi} 455 262) translate(0,${-bi * 0.4})">
       <path d="M489,272 C489,267 488,265 486,263 C477,257 464,252 449,252 C437,252 426,257 419,265 C425,263 432,261 440,261 C452,260 464,261 474,265 C480,267 485,269 489,272 Z" fill="${C.brow}"/>
       <g stroke="#6b4331" stroke-width="0.9" opacity="0.6" stroke-linecap="round">
         <path d="M484,268 L480,262"/><path d="M477,265 L472,258"/><path d="M469,262 L463,256"/><path d="M460,261 L454,255"/><path d="M450,261 L444,256"/><path d="M440,262 L434,258"/>
       </g>
-    </g>`;
+    </g></g>`;
   return `
   <g id="face">
     <path d="${faceShape}" fill="url(#faceGrad)"/>
@@ -761,7 +761,7 @@ function face(P = {}) {
       <ellipse cx="500" cy="346" rx="5" ry="3" fill="#fff4ec" opacity="0.7" filter="url(#blur2)"/>
     </g>
     <!-- mouth: soft closed smile -->
-    <g id="mouth" transform="translate(500,378) scale(${1 + 0.1 * sm},${1 + 0.25 * sm}) translate(-500,-378)">
+    <g id="mouth" opacity="${mo > 0.3 ? 0 : 1}" transform="translate(500,378) scale(${1 + 0.1 * sm},${1 + 0.25 * sm}) translate(-500,-378)">
       <path d="M480,375 C486,371 492,368 497,370 C499,371 501,371 503,370 C508,368 514,371 520,375 C512,377 506,377.5 500,377.5 C494,377.5 488,377 480,375 Z" fill="${C.lipDeep}"/>
       <path d="M482,377 C489,389 511,389 518,377 C510,379.5 490,379.5 482,377 Z" fill="url(#lipGrad)"/>
       <path d="M476,373.5 C485,379 494,378.5 500,378.5 C506,378.5 515,379 524,373.5" fill="none" stroke="#9c4f4c" stroke-width="1.5" stroke-linecap="round"/>
@@ -769,6 +769,7 @@ function face(P = {}) {
       <ellipse cx="502" cy="385" rx="7" ry="2" fill="#ffe3dc" opacity="0.6" filter="url(#blur2)"/>
       <path d="M492,397 C497,400 503,400 508,397" fill="none" stroke="${C.skinShade}" stroke-width="2" opacity="0.6" filter="url(#blur2)"/>
     </g>
+    ${mo > 0.3 ? `<g id="mouthO"><ellipse cx="500" cy="381" rx="${10 + 2 * mo}" ry="${6 + 7 * mo}" fill="#8e3f3d"/><ellipse cx="500" cy="381" rx="${10 + 2 * mo}" ry="${6 + 7 * mo}" fill="none" stroke="${C.lip}" stroke-width="3.2"/><ellipse cx="500" cy="${387 + 4 * mo}" rx="6" ry="${2 + 2 * mo}" fill="#c2615d" opacity="0.8"/></g>` : ''}
   </g>`;
 }
 
@@ -990,5 +991,5 @@ function armUpper(id) {
 function armLower(id) {
   return `<clipPath id="${id}L"><path d="M200,712 L440,712 L440,1200 L200,1200 Z"/></clipPath><g clip-path="url(#${id}L)">${armRaw(id)}</g>`;
 }
-export const HIND = {defs, hijabBack, trousers, sneakers, blouseStrip, cardigan, armUpper, armLower, watch, face, underCap,
+export const HIND = {FACE_HOLE, HIJAB_HEAD, defs, hijabBack, trousers, sneakers, blouseStrip, cardigan, armUpper, armLower, watch, face, underCap,
   hijabFront: hijabFrontOnly, hijabWrap, hijabTail, tailBorder, C};
