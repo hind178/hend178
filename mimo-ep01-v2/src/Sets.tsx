@@ -58,7 +58,7 @@ export const Window: React.FC<{x: number; y: number; w?: number; h?: number}> = 
 );
 
 /* old CRT television on a wooden cabinet */
-export const OldTV: React.FC<{x: number; y: number; s?: number; t: number; glow?: number}> = ({x, y, s = 1, t, glow = 1}) => {
+export const OldTV: React.FC<{x: number; y: number; s?: number; t: number; glow?: number; img?: string}> = ({x, y, s = 1, t, glow = 1, img}) => {
 	const flick = 0.75 + 0.12 * wave(t, 0.7) + 0.08 * wave(t, 2.3, 1);
 	return (
 		<g transform={`translate(${x},${y}) scale(${s})`}>
@@ -70,7 +70,11 @@ export const OldTV: React.FC<{x: number; y: number; s?: number; t: number; glow?
 			<circle cx={-90} cy={-230} r={6} fill="#777" /><circle cx={100} cy={-226} r={6} fill="#777" />
 			<rect x={-140} y={-130} width={280} height={250} rx={26} fill="url(#sTV)" stroke={L} strokeWidth={1.8} />
 			<rect x={-118} y={-108} width={190} height={200} rx={34} fill="#1d2a36" />
-			<rect x={-110} y={-100} width={174} height={184} rx={30} fill="#9cc6e8" opacity={0.85 * flick * glow} />
+			{img ? <g>
+				<clipPath id="tvScreen"><rect x={-110} y={-100} width={174} height={184} rx={30} /></clipPath>
+				<image href={img} x={-110} y={-100} width={174} height={184} preserveAspectRatio="xMidYMid slice" clipPath="url(#tvScreen)" opacity={0.92 + 0.08 * flick} />
+				<rect x={-110} y={-100} width={174} height={184} rx={30} fill="#fff" opacity={0.06 * (1 - flick)} />
+			</g> : <rect x={-110} y={-100} width={174} height={184} rx={30} fill="#9cc6e8" opacity={0.85 * flick * glow} />}
 			<ellipse cx={-50} cy={-50} rx={40} ry={14} fill="#fff" opacity={0.6 * glow} filter="url(#sB4)" />
 			<path d="M -100,-80 C -60,-96 0,-96 50,-84" stroke="#fff" strokeWidth={6} opacity={0.25} fill="none" />
 			{[0, 1, 2].map((i) => <circle key={i} cx={104} cy={-70 + i * 40} r={9} fill="#c9a46a" stroke="#5a3a1a" strokeWidth={1.2} />)}

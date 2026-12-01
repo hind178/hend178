@@ -135,3 +135,17 @@ export const bustClothes = (k) => {
 
 /* full bust (kids): returns an SVG fragment in head space */
 export const bust = (k, P) => [hairBack(k), neck(30), bustClothes(k), k === 'brother' ? ears() : '', k === 'brother' ? boyFace(P) : HIND.face(P), hairFront(k)].join('\n');
+
+/* the mother: an older woman's face built on the same drawing code, clearly not Hind */
+export const motherFace = (P) => HIND.face({...P, open: Math.min(P.open == null ? 1 : P.open, 0.86)})
+  .split(LID_F).join(LID_M)
+  .replace(/<!-- freckles -->\s*<g[\s\S]*?<\/g>/, '')
+  .replace(/scale\((-?)1\.06,([\d.]+)\)/g, (m, sg, y) => `scale(${sg}0.9,${(parseFloat(y) * 0.82).toFixed(3)})`)
+  .replace(/<path d="M489,272 C489,267[^"]*"/g, '<path d="M490,270 C490,264 486,260 478,258 C466,255 450,254 436,256 C428,257 422,260 418,264 C428,264 440,265 452,266 C466,267 480,268 490,274 Z"')
+  .replace('<g id="nose">', `<g id="ageLines" fill="none" stroke-linecap="round">
+      <path d="M466,340 C459,356 460,370 470,382 M534,340 C541,356 540,370 530,382" stroke="#c4846a" stroke-width="2" opacity="0.38"/>
+      <path d="M466,340 C459,356 460,370 470,382 M534,340 C541,356 540,370 530,382" stroke="#c4846a" stroke-width="7" opacity="0.12" filter="url(#blur2)"/>
+      <path d="M436,316 C448,323 464,324 476,318 M524,318 C536,324 552,323 564,316" stroke="#c98a72" stroke-width="1.4" opacity="0.35"/>
+      <path d="M420,300 L410,296 M580,300 L590,296" stroke="#c98a72" stroke-width="1.4" opacity="0.45"/>
+    </g>
+    <g id="nose">`);

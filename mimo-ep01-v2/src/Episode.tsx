@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Img, Sequence, continueRender, delayRender, staticFile, useCurrentFrame} from 'remotion';
 import {Defs, FPS, ez, lerp, rnd, wave} from './kit';
 import {AdultHind, Mother, Father, Bust} from './hindC/rig';
 import {Mimo} from './Mimo';
@@ -8,6 +8,12 @@ import {SetDefs, LivingRoom, Hallway, CoatRack, Jacket, JacketPocketFront, JACKE
 import {ShotVisit, ShotNibble} from './Preview';
 
 const useT = () => useCurrentFrame() / FPS;
+// pictures from "Romeo's Blue Skies" supplied by the user, shown on the old TV
+const TV1 = staticFile('tv/romeo1.jpg'), TV2 = staticFile('tv/romeo2.jpg');
+if (typeof window !== 'undefined') {
+	const h = delayRender('tv pictures');
+	Promise.all([TV1, TV2].map((src) => new Promise((r) => {const i = new Image(); i.onload = i.onerror = () => r(null); i.src = src;}))).then(() => continueRender(h));
+}
 const S = (s: number) => Math.round(s * FPS);
 const Stage: React.FC<{children: React.ReactNode; s?: number; fx?: number; fy?: number}> = ({children, s = 1, fx = 540, fy = 960}) => (
 	<svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{position: 'absolute'}}>
@@ -63,8 +69,8 @@ const B: React.FC = () => {
 		<Bust who="hind" x={690} y={1360} scale={0.72} t={t} gx={-7} gy={1} smile={0.45 + 0.25 * ez(t, 2.5, 3.2, 0, 1)} tilt={-3} />
 		<ellipse cx={690} cy={1640} rx={250} ry={90} fill="#c96a5c" stroke="#7a3a30" strokeWidth={2} />
 		<ellipse cx={690} cy={1620} rx={220} ry={60} fill="#e08a78" opacity={0.6} />
-		<ellipse cx={600} cy={1280} rx={300} ry={360} fill="#9cc6ff" opacity={0.18 * flick} filter="url(#sB30)" style={{mixBlendMode: 'screen'}} />
-		<OldTV x={190} y={1330} s={1.05} t={t} />
+		<ellipse cx={600} cy={1280} rx={300} ry={360} fill="#bcd8ff" opacity={0.18 * flick} filter="url(#sB30)" style={{mixBlendMode: 'screen'}} />
+		<OldTV x={190} y={1330} s={1.05} t={t} img={TV2} />
 	</Stage></Fade>);
 };
 // C 10.26–13.22 on the screen: blue skies, and a little animal friend
@@ -75,11 +81,11 @@ const C_: React.FC = () => {
 		<rect x={60} y={380} width={960} height={1060} rx={90} fill="#4e3420" stroke="#2a180c" strokeWidth={6} />
 		<clipPath id="scr"><rect x={130} y={450} width={820} height={920} rx={70} /></clipPath>
 		<g clipPath="url(#scr)">
-			<rect x={130} y={450} width={820} height={920} fill="url(#sSky)" />
-			{[0, 1, 2, 3].map((i) => <ellipse key={i} cx={((200 + i * 260 - t * 40) % 1100) + 60} cy={560 + i * 160} rx={120} ry={36} fill="#fff" opacity={0.85} filter="url(#sB4)" />)}
-			<path d="M 130,1180 C 400,1130 700,1160 950,1120 L 950,1370 L 130,1370 Z" fill="#8fbf6a" />
-			<path d="M 130,1150 L 950,1060" stroke="#7a4e26" strokeWidth={22} strokeLinecap="round" />
-			<g opacity={0.92}><Mimo x={lerp(260, 700, ez(t, 0.4, 2.6, 0, 1))} y={1130 - 40 * ez(t, 0.4, 2.6, 0, 1) - Math.abs(Math.sin(t * 6)) * 18 * (t < 2.6 ? 1 : 0)} scale={0.55} pose={{t, tilt: t < 2.6 ? 24 : 0, hold: 0.2, tailFlick: 0.6}} /></g>
+			{/* slow push toward Romeo's little white friend */}
+			<g transform={`translate(${lerp(540, 640, ez(t, 0, 3, 0, 1))},${lerp(910, 980, ez(t, 0, 3, 0, 1))}) scale(${lerp(1, 1.3, ez(t, 0, 3, 0, 1))}) translate(-540,-910)`}>
+				<image href={TV1} x={130} y={450} width={820} height={920} preserveAspectRatio="xMidYMid slice" />
+			</g>
+			<rect x={130} y={450} width={820} height={920} fill="#fff" opacity={0.05 + 0.04 * wave(t, 2.3)} />
 			<rect x={130} y={450} width={820} height={920} fill="url(#scanLines)" opacity={0.15} />
 		</g>
 		<defs><pattern id="scanLines" width={4} height={4} patternUnits="userSpaceOnUse"><rect width={4} height={2} fill="#000" /></pattern></defs>

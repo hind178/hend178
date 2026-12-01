@@ -2,12 +2,12 @@ import React from 'react';
 // @ts-ignore
 import {HIND} from './parts.js';
 // @ts-ignore
-import {familyDefs, neck, ears, beard, maleFace, hairFront, bust} from './family.js';
+import {familyDefs, neck, ears, beard, maleFace, motherFace, hairFront, bust} from './family.js';
 
 const MIRROR = 'translate(1000,0) scale(-1,1)';
 const prefixIds = (html: string, p: string) => html.replace(/id="([^"]+)"/g, `id="${p}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${p}$1)`);
 
-export type CharCfg = {key: string; swap?: Record<string, string>; head: 'hijabMirror' | 'hijab' | 'male'; hem: number; pockets: boolean; floral?: boolean; shoeBrown?: boolean};
+export type CharCfg = {key: string; mother?: boolean; swap?: Record<string, string>; head: 'hijabMirror' | 'hijab' | 'male'; hem: number; pockets: boolean; floral?: boolean; shoeBrown?: boolean};
 
 export type Pose = {
 	t: number; p?: number; walk?: number; look?: number; smile?: number; wave?: number;
@@ -56,7 +56,7 @@ export function makeCharacter(cfg: CharCfg) {
 		const [ruA, rfA] = pose.armR ?? [(3 * s * walk - 1.5) * (1 - wave) - 42 * wave, -102 * wave + 12 * wave * Math.sin(t * 2 * Math.PI * 1.6)];
 		const head = (pose.headTilt ?? 0) + 3.5 * look + 0.8 * Math.sin(t * 2 * Math.PI * 0.21 + seed) - 1.2 * s * walk;
 		const P = {gx: pose.gx ?? 3.5 * look, gy: pose.gy ?? -4 * look, open: blinkAt(t, seed), browUp: (pose.browUp ?? 0) + 3 * look, smile, browIn: pose.browIn ?? 0, mouthO: pose.mouthO ?? 0};
-		const face = sw(cfg.head === 'male' ? maleFace(P) : HIND.face(P));
+		const face = sw(cfg.head === 'male' ? maleFace(P) : cfg.mother ? motherFace(P) : HIND.face(P));
 		const tailSwing = 1.6 * s * walk + 0.6 * Math.sin(t * 2 * Math.PI * 0.4 + seed);
 		if (only === 'armL') return (
 			<g transform={`translate(${x},${y}) scale(${scale}) translate(-500,-1860)`}>
@@ -99,8 +99,11 @@ export function makeCharacter(cfg: CharCfg) {
 /* the family */
 export const AdultHind = makeCharacter({key: 'hind', head: 'hijabMirror', hem: 1130, pockets: true});
 export const Mother = makeCharacter({
-	key: 'mom', head: 'hijab', hem: 1300, pockets: false, floral: true, shoeBrown: true,
+	key: 'mom', head: 'hijab', hem: 1300, pockets: false, floral: true, shoeBrown: true, mother: true,
 	swap: {
+		// warmer, deeper skin; darker eyes; deeper lips; darker brows
+		'#f7d5c3': '#ecc2a4', '#fde8dc': '#f6d8c2', '#eab49d': '#d9a081', '#d89780': '#c58464',
+		'#b9834d': '#7a4a2a', '#5a3017': '#3a1d0e', '#d98680': '#b9645e', '#bf6a68': '#9c4b48', '#4b2c1d': '#2e1a10',
 		'#f4ecdc': '#f1dcd4', '#fffcf5': '#fcefea', '#e4d7bf': '#e2bdb2', '#c4b08f': '#bd8b7e', '#9a8564': '#8f5f55',
 		'#7b2232': '#5d3f5c', '#9c3c4d': '#7d5a7b', '#5a1622': '#45293f', '#3f0d17': '#2f1a2b', '#2c0810': '#21111f',
 		'#4e6e9f': '#4a4140', '#7593c2': '#6a605d', '#37527c': '#352e2d', '#253c5e': '#241f1e', '#1c2c47': '#181414',
