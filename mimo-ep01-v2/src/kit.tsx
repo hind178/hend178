@@ -20,11 +20,13 @@ export const capsule = (L: number, w1: number, w2: number) =>
 	`M ${-w1 / 2},0 L ${-w2 / 2},${L} A ${w2 / 2} ${w2 / 2} 0 0 0 ${w2 / 2},${L} L ${w1 / 2},0 A ${w1 / 2} ${w1 / 2} 0 0 0 ${-w1 / 2},0 Z`;
 
 // one articulated bone: rotates about its root, children attach at its tip
-export const Seg: React.FC<{a: number; L: number; w1: number; w2: number; fill: string; stroke: string; sw?: number; children?: React.ReactNode; detail?: React.ReactNode}> = ({
-	a, L, w1, w2, fill, stroke, sw = 3, children, detail}) => (
+export const Seg: React.FC<{a: number; L: number; w1: number; w2: number; fill: string; stroke: string; sw?: number; joint?: boolean; ink?: boolean; children?: React.ReactNode; detail?: React.ReactNode}> = ({
+	a, L, w1, w2, fill, stroke, sw = 3, joint, ink, children, detail}) => (
 	<g transform={`rotate(${a})`}>
-		<path d={capsule(L, w1, w2)} fill={fill} stroke={stroke} strokeWidth={sw} strokeLinejoin="round" />
-		{detail}
+		{/* two-pass limbs: ink pass draws a fat outline, fill pass covers the inner half, so joints show no seams */}
+		{ink ? <path d={capsule(L, w1, w2)} fill={stroke} stroke={stroke} strokeWidth={sw * 2} strokeLinejoin="round" />
+			: <path d={capsule(L, w1, w2)} fill={fill} />}
+		{!ink && detail}
 		<g transform={`translate(0,${L})`}>{children}</g>
 	</g>
 );
