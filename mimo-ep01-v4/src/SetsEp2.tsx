@@ -32,7 +32,7 @@ export const Snow: React.FC<{t: number; x: number; y: number; w: number; h: numb
 );
 
 /* the family house at night in the snow, one warm window */
-export const SnowyHouse: React.FC<{t: number}> = ({t}) => (
+export const SnowyHouse: React.FC<{t: number; mimo?: boolean}> = ({t, mimo = true}) => (
 	<g>
 		<defs>
 			<linearGradient id="eNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1c2440" /><stop offset="1" stopColor="#4a5274" /></linearGradient>
@@ -53,7 +53,7 @@ export const SnowyHouse: React.FC<{t: number}> = ({t}) => (
 		<path d="M 320,1240 L 760,1240 L 760,1262 L 320,1262 Z" fill="#7a5a3a" />
 		<path d="M 316,1242 C 420,1222 660,1222 764,1242 L 764,1252 L 316,1252 Z" fill="#fbfdff" />
 		{/* Mimo curled on the inner sill, warm */}
-		<g transform="translate(600,1228) scale(0.42)" opacity={0.9}><path d="M -90,0 C -100,-80 -20,-130 50,-110 C 120,-90 130,-20 100,0 Z" fill="#7a3a1c" /><path d="M -90,0 C -150,-40 -150,-140 -70,-150 C -20,-150 -10,-100 -40,-70" fill="#8a4520" /></g>
+		{mimo && <g transform="translate(600,1228) scale(0.42)" opacity={0.9}><path d="M -90,0 C -100,-80 -20,-130 50,-110 C 120,-90 130,-20 100,0 Z" fill="#7a3a1c" /><path d="M -90,0 C -150,-40 -150,-140 -70,-150 C -20,-150 -10,-100 -40,-70" fill="#8a4520" /></g>}
 		<rect x={0} y={1600} width={1080} height={320} fill="#eef3fa" />
 		<path d="M 0,1600 C 200,1570 400,1590 560,1580 C 760,1570 900,1590 1080,1580 L 1080,1620 L 0,1620 Z" fill="#fbfdff" />
 		<ellipse cx={540} cy={1640} rx={260} ry={30} fill="#ffcf8a" opacity={0.25} filter="url(#sB12)" />

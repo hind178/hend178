@@ -7,7 +7,7 @@ import {familyDefs, neck, ears, beard, maleFace, motherFace, hairFront, bust} fr
 const MIRROR = 'translate(1000,0) scale(-1,1)';
 const prefixIds = (html: string, p: string) => html.replace(/id="([^"]+)"/g, `id="${p}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${p}$1)`);
 
-export type CharCfg = {key: string; mother?: boolean; swap?: Record<string, string>; head: 'hijabMirror' | 'hijab' | 'male'; hem: number; pockets: boolean; floral?: boolean; shoeBrown?: boolean};
+export type CharCfg = {key: string; mother?: boolean; swap?: Record<string, string>; head: 'hijabMirror' | 'hijab' | 'male'; hem: number; pockets: boolean; floral?: boolean; shoeBrown?: boolean; young?: boolean; beanie?: string};
 
 export type Pose = {
 	t: number; p?: number; walk?: number; look?: number; smile?: number; wave?: number;
@@ -41,7 +41,8 @@ export function makeCharacter(cfg: CharCfg) {
 	const BACK = cfg.head === 'male' ? '' : sw(HIND.hijabBack());
 	const CAP = cfg.head === 'male' ? '' : sw(HIND.underCap());
 	const MALE_PRE = cfg.head === 'male' ? sw(neck(40) + `<path d="M458,452 L500,500 L542,452 L558,474 L500,522 L442,474 Z" fill="#f4ecdc" stroke="#9a8564" stroke-width="1.6"/>` + ears()) : '';
-	const MALE_POST = cfg.head === 'male' ? sw(beard() + hairFront('father')) : '';
+	const BEANIE = cfg.beanie ? `<path d="M398,262 C392,170 446,126 500,126 C554,126 608,170 602,262 C570,246 530,240 500,240 C470,240 430,246 398,262 Z" fill="${cfg.beanie}" stroke="#1e2a1a" stroke-width="1.8"/><path d="M394,266 C430,244 570,244 606,266 L606,236 C570,216 430,216 394,236 Z" fill="${cfg.beanie}" stroke="#1e2a1a" stroke-width="1.6" opacity="0.92"/>${[420, 450, 480, 510, 540, 570].map((x) => `<path d="M${x},232 L${x},258" stroke="#1e2a1a" stroke-width="1.4" opacity="0.4"/>`).join('')}<circle cx="500" cy="122" r="22" fill="#f1ead8" stroke="#8a8270" stroke-width="1.4"/>` : '';
+	const MALE_POST = cfg.head === 'male' ? sw((cfg.young ? hairFront('brother') : beard() + hairFront('father')) + BEANIE) : '';
 	const hm = cfg.head === 'hijabMirror' ? MIRROR : undefined;
 	const S = (html: string, transform?: string) => <g transform={transform} dangerouslySetInnerHTML={{__html: html}} />;
 	const seed = cfg.key.length * 0.37;
@@ -118,6 +119,25 @@ export const Father = makeCharacter({
 		'#7b2232': '#6b4a33', '#9c3c4d': '#8a6447', '#5a1622': '#4e3423', '#3f0d17': '#352216', '#2c0810': '#24160c',
 		'#4e6e9f': '#5a4a3e', '#7593c2': '#7a6a5c', '#37527c': '#44372d', '#253c5e': '#2e241d', '#1c2c47': '#1e1712',
 		'#fbfaf7': '#6a3f24', '#dfd9ce': '#4a2a16', '#948a7b': '#2e180a',
+	},
+});
+
+/* Hind's brother Yasser, grown up: same family head code, clean-shaven, his childhood curls, blue-grey */
+export const Yasser = makeCharacter({
+	key: 'yas', head: 'male', young: true, hem: 1040, pockets: true,
+	swap: {
+		'#7b2232': '#3e5266', '#9c3c4d': '#566e86', '#5a1622': '#2e3e4e', '#3f0d17': '#222e3a', '#2c0810': '#18212a',
+		'#4e6e9f': '#3c3a38', '#7593c2': '#5a5753', '#37527c': '#2c2a28', '#253c5e': '#1f1e1c', '#1c2c47': '#151413',
+		'#fbfaf7': '#e9eef3', '#dfd9ce': '#c3ccd6', '#948a7b': '#7d8fa2',
+	},
+});
+/* the neighbours' little boy (drawn small), green winter coat and knitted hat */
+export const NeighbourBoy = makeCharacter({
+	key: 'nb', head: 'male', young: true, hem: 1100, pockets: true, beanie: '#c0453a',
+	swap: {
+		'#7b2232': '#3f6a3a', '#9c3c4d': '#5a8a52', '#5a1622': '#2f5029', '#3f0d17': '#22391e', '#2c0810': '#1a2a16',
+		'#4e6e9f': '#4a4a6a', '#7593c2': '#6a6a8a', '#37527c': '#38385a', '#253c5e': '#2a2a44', '#1c2c47': '#1c1c30',
+		'#fbfaf7': '#f2e6c8', '#dfd9ce': '#d6c49e', '#948a7b': '#9a8a62',
 	},
 });
 
