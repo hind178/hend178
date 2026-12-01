@@ -99,7 +99,7 @@ export function makeCharacter(cfg: CharCfg) {
 }
 
 /* the family */
-export const AdultHind = makeCharacter({key: 'hind', head: 'hijabMirror', hem: 1130, pockets: true});
+export const AdultHind = makeCharacter({key: 'hind', head: 'hijabMirror', hem: 990, pockets: false});
 export const Mother = makeCharacter({
 	key: 'mom', head: 'hijab', hem: 1300, pockets: false, floral: true, shoeBrown: true, mother: true,
 	swap: {

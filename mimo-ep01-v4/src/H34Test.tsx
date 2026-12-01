@@ -8,7 +8,7 @@ export const H34Test: React.FC = () => (
 			<Defs />
 			<Hind34 x={380} y={760} s={0.95} P={{t: 1, smile: 0.4, gx: 4}} />
 			<Hind34 x={1180} y={760} s={0.95} P={{t: 1, smile: 0.7, gx: 6, gy: 4, far: [-58, -42, 8], farHand: 'offer', farInFront: true}} />
-			<Hind34 x={1980} y={760} s={0.95} P={{t: 1, happyEyes: 1, laugh: 1, headTilt: 6, near: [-60, -96, 0], nearHand: 'flat'}} />
+			<Hind34 x={1980} y={760} s={0.95} P={{t: 1, happyEyes: 1, laugh: 1, headTilt: 6, far: [-20, -150, -10], farHand: "offer", farInFront: true, near: [-8, -125, 0]}} />
 		</svg>
 	</AbsoluteFill>
 );

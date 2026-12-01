@@ -9,7 +9,7 @@ const S = (html: string, transform?: string) => <g transform={transform} dangero
 // static pieces are generated once
 const LEG_L = HIND.trousers('L'), LEG_R = HIND.trousers('R');
 const SHOE_L = HIND.sneakers('L'), SHOE_R = HIND.sneakers('R'), SHADOW = HIND.sneakers('shadow');
-const TORSO = HIND.blouseStrip(1130) + HIND.cardigan(1130, true);
+const TORSO = HIND.blouseStrip(990) + HIND.cardigan(990, false);
 const ARM_L_UP = HIND.armUpper('aL'), ARM_L_LO = HIND.armLower('aL');
 const ARM_R_UP = HIND.armUpper('aR'), ARM_R_LO = HIND.armLower('aR');
 const WATCH = HIND.watch();

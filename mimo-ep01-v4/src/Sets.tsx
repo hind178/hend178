@@ -194,9 +194,9 @@ export const JacketPocketFront: React.FC<{bulge?: number}> = ({bulge = 0}) => (
 
 export const DiningTable: React.FC<{y?: number}> = ({y = 1480}) => (
 	<g>
-		<rect x={-20} y={y} width={1120} height={1920 - y} fill="url(#sCloth)" />
+		<rect x={-20} y={y} width={1120} height={2600 - y} fill="url(#sCloth)" />
 		<path d={`M -20,${y} H 1100`} stroke="#c9b28a" strokeWidth={3} />
-		{Array.from({length: 12}, (_, i) => <path key={i} d={`M ${i * 96},${y + 10} V 1920`} stroke="#d8c6a6" strokeWidth={2} opacity={0.5} />)}
+		{Array.from({length: 12}, (_, i) => <path key={i} d={`M ${i * 96},${y + 10} V 2600`} stroke="#d8c6a6" strokeWidth={2} opacity={0.5} />)}
 		<rect x={-20} y={y} width={1120} height={30} fill="#000" opacity={0.08} filter="url(#sB4)" />
 		{/* rice platter, salad, bread, tea */}
 		<ellipse cx={540} cy={y + 150} rx={170} ry={46} fill="#e9e4da" stroke="#9a8f7e" strokeWidth={1.6} />

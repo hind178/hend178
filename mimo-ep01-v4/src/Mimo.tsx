@@ -110,9 +110,10 @@ export const Mimo: React.FC<{x: number; y: number; scale?: number; flip?: boolea
 	const chew = nibble * Math.max(0, wave(t, 3.2)) * (wave(t, 0.4) > -0.3 ? 1 : 0);
 	const b = blink(t, 2);
 	const breathe = 1 + 0.012 * wave(t, 0.9);
-	const up = -12 * (1 - hold) + (-122 - 7 * chew) * hold + run * 38 * rs;
+	const pawIdle = (1 - Math.min(1, nibble * 2)) * (3 * Math.sin(t * 2 * Math.PI * 0.55) + 2 * Math.sin(t * 2 * Math.PI * 1.3 + 0.7));
+	const up = -12 * (1 - hold) + (-122 - 7 * chew) * hold + run * 38 * rs + pawIdle;
 	const fore = 10 * (1 - hold) + (-38 + 4 * chew) * hold;
-	const earRot = ear * 10 * Math.max(0, wave(t, 6));
+	const earRot = ear * 10 * Math.max(0, wave(t, 6)) + 9 * Math.pow(Math.max(0, Math.sin(t * 2 * Math.PI * 0.37 + 1.3)), 14);
 	return (
 		<g transform={`translate(${x},${y}) scale(${flip ? -scale : scale},${scale})`}>
 			<MimoDefs age={age} />
@@ -154,7 +155,7 @@ export const Mimo: React.FC<{x: number; y: number; scale?: number; flip?: boolea
 					<ellipse cx={88} cy={-173 + 0.6 * wave(t, 4)} rx={5} ry={3.8} fill={C.nose} />
 					<ellipse cx={86.5} cy={-174.5 + 0.6 * wave(t, 4)} rx={1.6} ry={1} fill="#fff" opacity={0.5} />
 					<path d={`M 86,-166 C 84,${-161 + chew * 2} 80,${-160 + chew * 2} 77,-162`} stroke={C.line} strokeWidth={1} fill="none" />
-					<path d="M 82,-170 L 114,-178 M 82,-168 L 116,-168 M 82,-166 L 112,-157" stroke="#5b2a12" strokeWidth={0.6} opacity={0.5} />
+					<path transform={`rotate(${3 * Math.sin(t * 2 * Math.PI * 1.7)} 82 -168)`} d="M 82,-170 L 114,-178 M 82,-168 L 116,-168 M 82,-166 L 112,-157" stroke="#5b2a12" strokeWidth={0.6} opacity={0.5} />
 				</g>
 				{food && hold > 0.6 && <g transform={`translate(78,${-150 + chew * 2}) rotate(${turnNut})`}><Nut kind={food} /></g>}
 				<g transform="translate(42,-114)"><FrontLeg up={up} fore={fore} /></g>

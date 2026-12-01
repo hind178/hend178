@@ -19,7 +19,7 @@ export type Pose34 = {
 	blink?: number; // 1 open
 	happyEyes?: number; // 0..1 eyes closed in a smile
 	smile?: number; laugh?: number; // laugh opens the mouth
-	browUp?: number;
+	browUp?: number; browIn?: number;
 	headTilt?: number; // + tilts toward her far shoulder (viewer right)
 	near?: [number, number, number]; // her right arm (viewer left): [shoulder, elbow, wrist] degrees
 	far?: [number, number, number]; // her left arm (viewer right)
@@ -66,23 +66,51 @@ const Hand: React.FC<{kind: 'relaxed' | 'flat' | 'offer'}> = ({kind}) => {
 	);
 };
 
-/* ---------- an arm: sleeve (two-pass, seamless joints), ribbed cuff, wrist, hand ---------- */
+/* ---------- an arm: ONE continuous anatomical outline (no ball joints) ---------- */
+const rotv = (p: number[], deg: number) => {const r = (deg * Math.PI) / 180; return [p[0] * Math.cos(r) - p[1] * Math.sin(r), p[0] * Math.sin(r) + p[1] * Math.cos(r)];};
+const f1 = (n: number) => n.toFixed(1);
 const Arm: React.FC<{a: [number, number, number]; hand: 'relaxed' | 'flat' | 'offer'; far?: boolean}> = ({a, hand, far}) => {
-	const fill = far ? 'url(#h34SleeveFar)' : 'url(#h34Sleeve)';
-	const chain = (ink: boolean) => (
-		<Seg ink={ink} a={a[0]} L={LIMB.upper} w1={86} w2={66} fill={fill} stroke={CARD_LINE} sw={2.2}
-			detail={<g><path d="M -14,30 C -18,90 -16,150 -10,210" stroke={CARD_DEEP} strokeWidth={10} opacity={0.35} fill="none" /><path d="M 18,40 C 20,100 18,160 14,210" stroke={CARD_HI} strokeWidth={6} opacity={0.4} fill="none" /></g>}>
-			<Seg ink={ink} a={a[1]} L={LIMB.fore} w1={66} w2={56} fill={fill} stroke={CARD_LINE} sw={2.2}
-				detail={<g><path d="M -26,10 C -12,24 12,24 26,10 M -22,28 C -10,38 10,38 22,28" stroke={CARD_DEEP} strokeWidth={3} opacity={0.5} fill="none" /><path d="M -8,40 C -10,100 -8,150 -4,190" stroke={CARD_DEEP} strokeWidth={6} opacity={0.3} fill="none" /></g>}>
-				{!ink && <g>
-					<rect x={-30} y={-26} width={60} height={34} rx={10} fill={CARD_SH} stroke={CARD_LINE} strokeWidth={1.8} />
-					{Array.from({length: 8}, (_, i) => <path key={i} d={`M ${-24 + i * 7},-24 L ${-24 + i * 7},6`} stroke={CARD_DEEP} strokeWidth={1.2} opacity={0.7} />)}
-					<g transform={`rotate(${a[2]}) translate(0,4)`}><Hand kind={hand} /></g>
-				</g>}
-			</Seg>
-		</Seg>
+	const E = rotv([0, LIMB.upper], a[0]);
+	const d2 = rotv([0, 1], a[0] + a[1]);
+	const W = [E[0] + d2[0] * LIMB.fore, E[1] + d2[1] * LIMB.fore];
+	const d1 = rotv([0, 1], a[0]);
+	const n1 = [-d1[1], d1[0]], n2 = [-d2[1], d2[0]];
+	let nE = [n1[0] + n2[0], n1[1] + n2[1]]; const ln = Math.hypot(nE[0], nE[1]) || 1; nE = [nE[0] / ln, nE[1] / ln];
+	const bend = Math.abs(((a[1] % 360) + 540) % 360 - 180); // 180 = straight
+	const elbowW = 33 / Math.max(0.55, Math.sin((bend * Math.PI) / 360)); // keep sleeve thickness through the bend
+	const side = (k: number) => {
+		// shoulder (puffy knit sleeve) -> elbow (smooth) -> wrist
+		const s0 = [n1[0] * 46 * k, n1[1] * 46 * k];
+		const s1 = [d1[0] * LIMB.upper * 0.45 + n1[0] * 44 * k, d1[1] * LIMB.upper * 0.45 + n1[1] * 44 * k];
+		const e = [E[0] + nE[0] * Math.min(elbowW, 60) * k, E[1] + nE[1] * Math.min(elbowW, 60) * k];
+		const w0 = [E[0] + d2[0] * LIMB.fore * 0.5 + n2[0] * 31 * k, E[1] + d2[1] * LIMB.fore * 0.5 + n2[1] * 31 * k];
+		const w = [W[0] + n2[0] * 28 * k, W[1] + n2[1] * 28 * k];
+		return {s0, s1, e, w0, w};
+	};
+	const L = side(1), Rr = side(-1);
+	const outline = `M ${f1(L.s0[0])},${f1(L.s0[1])} Q ${f1(L.s1[0])},${f1(L.s1[1])} ${f1((L.s1[0] + L.e[0]) / 2)},${f1((L.s1[1] + L.e[1]) / 2)} Q ${f1(L.e[0])},${f1(L.e[1])} ${f1((L.e[0] + L.w0[0]) / 2)},${f1((L.e[1] + L.w0[1]) / 2)} Q ${f1(L.w0[0])},${f1(L.w0[1])} ${f1(L.w[0])},${f1(L.w[1])}
+		L ${f1(Rr.w[0])},${f1(Rr.w[1])} Q ${f1(Rr.w0[0])},${f1(Rr.w0[1])} ${f1((Rr.e[0] + Rr.w0[0]) / 2)},${f1((Rr.e[1] + Rr.w0[1]) / 2)} Q ${f1(Rr.e[0])},${f1(Rr.e[1])} ${f1((Rr.s1[0] + Rr.e[0]) / 2)},${f1((Rr.s1[1] + Rr.e[1]) / 2)} Q ${f1(Rr.s1[0])},${f1(Rr.s1[1])} ${f1(Rr.s0[0])},${f1(Rr.s0[1])}
+		C ${f1(Rr.s0[0] - d1[0] * 40)},${f1(Rr.s0[1] - d1[1] * 40)} ${f1(L.s0[0] - d1[0] * 40)},${f1(L.s0[1] - d1[1] * 40)} ${f1(L.s0[0])},${f1(L.s0[1])} Z`;
+	const inner = bend < 150 ? (((a[1] % 360) + 360) % 360 < 180 ? Rr : L) : null; // crease on the inside of the bend
+	const ang2 = a[0] + a[1];
+	const id = far ? 'armF' : 'armN';
+	return (
+		<g>
+			<path d={outline} fill={far ? 'url(#h34SleeveFar)' : 'url(#h34Sleeve)'} stroke={CARD_LINE} strokeWidth={2.2} strokeLinejoin="round" />
+			<clipPath id={`${id}c`}><path d={outline} /></clipPath>
+			<g clipPath={`url(#${id}c)`} fill="none" strokeLinecap="round">
+				<rect x={-400} y={-400} width={800} height={800} fill="url(#knit)" opacity={0.45} />
+				<path d={`M ${f1(L.s0[0] * 0.4)},${f1(L.s0[1] * 0.4 + 20)} Q ${f1(L.s1[0] * 0.6)},${f1(L.s1[1] * 0.6)} ${f1(E[0] + nE[0] * 14)},${f1(E[1] + nE[1] * 14)} Q ${f1(L.w0[0] * 0.5 + W[0] * 0.5 - n2[0] * 6)},${f1(L.w0[1] * 0.5 + W[1] * 0.5 - n2[1] * 6)} ${f1(W[0] + n2[0] * 12)},${f1(W[1] + n2[1] * 12)}`} stroke={CARD_HI} strokeWidth={9} opacity={0.45} />
+				<path d={`M ${f1(Rr.s1[0])},${f1(Rr.s1[1])} Q ${f1(Rr.e[0])},${f1(Rr.e[1])} ${f1(Rr.w[0])},${f1(Rr.w[1])}`} stroke={CARD_DEEP} strokeWidth={16} opacity={0.35} />
+				{inner && <path d={`M ${f1(E[0] - d1[0] * 28 + (inner.e[0] - E[0]) * 0.5)},${f1(E[1] - d1[1] * 28 + (inner.e[1] - E[1]) * 0.5)} Q ${f1(E[0])},${f1(E[1])} ${f1(E[0] + d2[0] * 28 + (inner.e[0] - E[0]) * 0.5)},${f1(E[1] + d2[1] * 28 + (inner.e[1] - E[1]) * 0.5)}`} stroke={CARD_DEEP} strokeWidth={2.6} opacity={0.6} />}
+			</g>
+			<g transform={`translate(${f1(W[0])},${f1(W[1])}) rotate(${ang2})`}>
+				<rect x={-30} y={-26} width={60} height={34} rx={10} fill={CARD_SH} stroke={CARD_LINE} strokeWidth={1.8} />
+				{Array.from({length: 8}, (_, i) => <path key={i} d={`M ${-24 + i * 7},-24 L ${-24 + i * 7},6`} stroke={CARD_DEEP} strokeWidth={1.2} opacity={0.7} />)}
+				<g transform={`rotate(${a[2]}) translate(0,4)`}><Hand kind={hand} /></g>
+			</g>
+		</g>
 	);
-	return <g>{chain(true)}{chain(false)}</g>;
 };
 
 /* forward kinematics in local space: palm centre of an arm */
@@ -134,8 +162,8 @@ const Head34: React.FC<{P: Pose34}> = ({P}) => {
 			</g>
 			{/* brows */}
 			<g transform={`translate(0,${-bu})`}>
-				<path d="M 508,264 C 518,250 546,244 574,252 C 562,252 540,254 520,266 Z" fill={C.brow} />
-				<path d="M 606,254 C 618,246 638,246 650,256 C 640,253 624,253 608,260 Z" fill={C.brow} />
+				<path transform={`rotate(${-(P.browIn ?? 0)} 508 264)`} d="M 508,264 C 518,250 546,244 574,252 C 562,252 540,254 520,266 Z" fill={C.brow} />
+				<path transform={`rotate(${(P.browIn ?? 0)} 650 256)`} d="M 606,254 C 618,246 638,246 650,256 C 640,253 624,253 608,260 Z" fill={C.brow} />
 			</g>
 			{/* eyes: near eye full width, far eye foreshortened — Hind's own eye drawing */}
 			{eyesOpen ? (
@@ -188,7 +216,9 @@ export const Hind34: React.FC<{x: number; y: number; s: number; P: Pose34; flip?
 	const near = P.near ?? [6, -10, 0], far = P.far ?? [-6, 12, 0];
 	const br = 1 + 0.006 * Math.sin(P.t * 2 * Math.PI * 0.3) * (P.breathe ?? 1);
 	const tilt = (P.headTilt ?? 0) + 0.8 * Math.sin(P.t * 2 * Math.PI * 0.2);
-	const farArm = <g transform={`translate(${SHOULDER_FAR[0]},${SHOULDER_FAR[1]})`}><Arm a={far} hand={P.farHand ?? 'relaxed'} far /></g>;
+	const lift = (a: number[]) => Math.max(0, Math.min(1, (-a[0] - 20) / 80)) * 12;
+	const breathY = 2 * Math.sin(P.t * 2 * Math.PI * 0.3);
+	const farArm = <g transform={`translate(${SHOULDER_FAR[0]},${SHOULDER_FAR[1] - lift(far) - breathY})`}><Arm a={far} hand={P.farHand ?? 'relaxed'} far /></g>;
 	return (
 		<g transform={`translate(${x},${y}) scale(${flip ? -s : s},${s}) translate(-560,-700)`}>
 			<g dangerouslySetInnerHTML={{__html: DEFS}} />
@@ -203,22 +233,28 @@ export const Hind34: React.FC<{x: number; y: number; s: number; P: Pose34; flip?
 				<path d="M 452,540 C 456,660 458,780 462,906" stroke={C.hijDeep} strokeWidth={3} strokeDasharray="6 4" fill="none" opacity={0.6} />
 				{Array.from({length: 11}, (_, i) => <path key={i} d={`M ${408 + i * 6},${910} l 0.5,16`} stroke={C.hijDeep} strokeWidth={1.4} />)}
 			</g>
+			<defs><linearGradient id="h34Tr" x1="0" x2="1"><stop offset="0" stopColor="#37527c" /><stop offset="0.35" stopColor="#7593c2" /><stop offset="0.65" stopColor="#4e6e9f" /><stop offset="1" stopColor="#253c5e" /></linearGradient></defs>
+			<path d="M 348,1040 L 704,1040 C 706,1300 704,1550 698,1780 L 556,1780 C 552,1500 546,1300 530,1150 C 516,1300 508,1500 504,1780 L 364,1780 C 358,1550 352,1300 348,1040 Z" fill="url(#h34Tr)" stroke="#1c2c47" strokeWidth={2} />
+			<path d="M 430,1100 C 432,1350 434,1560 436,1780 M 630,1100 C 632,1350 632,1560 630,1780" stroke="#253c5e" strokeWidth={2} opacity={0.6} fill="none" />
+			<path d="M 520,1160 C 520,1400 516,1600 514,1780" stroke="#1c2c47" strokeWidth={10} opacity={0.35} fill="none" filter="url(#blur4)" />
 			{!P.farInFront && farArm}
 			{/* torso, turned three-quarter */}
 			<g transform={`translate(0,1010) scale(1,${br}) translate(0,-1010)`}>
-				<path d="M 366,540 C 330,604 326,720 340,830 C 346,880 342,960 338,1700 L 708,1700 C 704,960 700,880 702,830 C 710,720 700,604 668,536 C 604,504 440,506 366,540 Z" fill="url(#h34Card)" stroke={CARD_LINE} strokeWidth={2.2} />
-				<clipPath id="h34Torso"><path d="M 366,540 C 330,604 326,720 340,830 C 346,880 342,960 338,1700 L 708,1700 C 704,960 700,880 702,830 C 710,720 700,604 668,536 C 604,504 440,506 366,540 Z" /></clipPath>
+				<path d="M 366,540 C 330,604 326,720 340,830 C 346,880 346,980 338,1086 L 710,1086 C 706,980 700,880 702,830 C 710,720 700,604 668,536 C 604,504 440,506 366,540 Z" fill="url(#h34Card)" stroke={CARD_LINE} strokeWidth={2.2} />
+				<clipPath id="h34Torso"><path d="M 366,540 C 330,604 326,720 340,830 C 346,880 346,980 338,1086 L 710,1086 C 706,980 700,880 702,830 C 710,720 700,604 668,536 C 604,504 440,506 366,540 Z" /></clipPath>
 				<g clipPath="url(#h34Torso)">
 					<rect x={320} y={500} width={400} height={980} fill="url(#knit)" opacity={0.55} />
 					{[452, 492, 532].map((cx) => <path key={cx} d={Array.from({length: 26}, (_, i) => `M ${cx},${560 + i * 24} c 8,6 8,18 0,24 M ${cx},${560 + i * 24} c -8,6 -8,18 0,24`).join(' ')} stroke={CARD_DEEP} strokeWidth={2} fill="none" opacity={0.55} />)}
-					<path d="M 584,520 C 590,700 596,900 600,1470 L 650,1470 C 646,900 640,700 632,520 Z" fill="url(#blouseGrad)" stroke={C.blLine} strokeWidth={1.6} />
-					<path d="M 612,560 L 616,1470" stroke={C.blDeep} strokeWidth={1.4} />
-					{[680, 780, 880, 980, 1080, 1180].map((yy) => <circle key={yy} cx={614 + (yy - 680) * 0.01} cy={yy} r={4} fill="#fbf6ec" stroke={C.blDeep} strokeWidth={1} />)}
-					<path d="M 584,520 C 590,700 596,900 600,1470" stroke={CARD_SH} strokeWidth={14} fill="none" />
-					{[640, 740, 840, 940, 1040].map((yy) => <circle key={yy} cx={584 + (yy - 520) * 0.02} cy={yy} r={7} fill="#c69a62" stroke="#6e4a25" strokeWidth={1.3} />)}
+					<path d="M 584,520 C 590,700 596,900 600,1090 L 650,1090 C 646,900 640,700 632,520 Z" fill="url(#blouseGrad)" stroke={C.blLine} strokeWidth={1.6} />
+					<path d="M 612,560 L 616,1090" stroke={C.blDeep} strokeWidth={1.4} />
+					{[680, 780, 880, 980].map((yy) => <circle key={yy} cx={614 + (yy - 680) * 0.01} cy={yy} r={4} fill="#fbf6ec" stroke={C.blDeep} strokeWidth={1} />)}
+					<path d="M 584,520 C 590,700 596,900 600,1090" stroke={CARD_SH} strokeWidth={14} fill="none" />
+					{[640, 740, 840, 940].map((yy) => <circle key={yy} cx={584 + (yy - 520) * 0.02} cy={yy} r={7} fill="#c69a62" stroke="#6e4a25" strokeWidth={1.3} />)}
 					<path d="M 340,600 C 330,760 340,960 346,1460" stroke={CARD_DEEP} strokeWidth={30} opacity={0.45} filter="url(#blur8)" fill="none" />
 					<path d="M 690,580 C 700,760 702,960 702,1460" stroke={CARD_DEEP} strokeWidth={24} opacity={0.5} filter="url(#blur8)" fill="none" />
 					<path d="M 420,720 C 470,760 540,762 580,740" stroke={CARD_DEEP} strokeWidth={10} opacity={0.4} filter="url(#blur4)" fill="none" />
+					<rect x={320} y={1048} width={420} height={40} fill={CARD_SH} />
+					{Array.from({length: 52}, (_, i) => <path key={i} d={`M ${330 + i * 7.4},1050 L ${330 + i * 7.4},1088`} stroke={CARD_DEEP} strokeWidth={1.2} opacity={0.6} />)}
 				</g>
 				{/* shoulders covered by the hijab */}
 				<path d="M 372,522 C 420,536 470,520 520,500 C 580,500 640,506 694,512 C 704,540 690,566 664,584 C 620,640 560,668 512,664 C 456,660 404,620 374,580 C 360,560 360,540 372,522 Z" fill="url(#hijabGrad)" stroke={C.hijLine} strokeWidth={2} />
@@ -228,7 +264,7 @@ export const Hind34: React.FC<{x: number; y: number; s: number; P: Pose34; flip?
 			{P.farInFront && farArm}
 			<g transform={`rotate(${tilt} 566 470)`}><Head34 P={P} /></g>
 			{mimoOnShoulder}
-			<g transform={`translate(${SHOULDER_NEAR[0]},${SHOULDER_NEAR[1]})`}><Arm a={near} hand={P.nearHand ?? 'relaxed'} /></g>
+			<g transform={`translate(${SHOULDER_NEAR[0]},${SHOULDER_NEAR[1] - lift(near) - breathY})`}><Arm a={near} hand={P.nearHand ?? 'relaxed'} /></g>
 		</g>
 	);
 };

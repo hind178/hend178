@@ -12,7 +12,7 @@ const FILTER: Record<MoodName, string> = {
 	happy: 'saturate(1.12) brightness(1.04)',
 	warm: 'saturate(1.04)',
 	worry: 'saturate(0.55) brightness(0.9) contrast(1.06) hue-rotate(-8deg)',
-	suspense: 'brightness(0.6) contrast(1.2) saturate(0.72)',
+	suspense: 'brightness(0.82) contrast(1.12) saturate(0.8)',
 	night: 'brightness(0.86) saturate(0.92)',
 };
 export const Mood: React.FC<{mood: MoodName; children: React.ReactNode; fx?: number; fy?: number; k?: number}> = ({mood, children, fx = 540, fy = 900, k = 1}) => (
@@ -22,7 +22,7 @@ export const Mood: React.FC<{mood: MoodName; children: React.ReactNode; fx?: num
 		{mood === 'happy' && <AbsoluteFill style={{background: 'radial-gradient(ellipse at 35% 25%, rgba(255,236,190,0.35), transparent 60%)', mixBlendMode: 'screen'}} />}
 		{mood === 'worry' && <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(70,100,150,0.22), rgba(40,60,90,0.3))', mixBlendMode: 'multiply'}} />}
 		{mood === 'night' && <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(40,50,110,0.25), rgba(30,30,60,0.2))', mixBlendMode: 'multiply'}} />}
-		{mood === 'suspense' && <AbsoluteFill style={{background: `radial-gradient(circle at ${fx}px ${fy}px, transparent ${260 * k}px, rgba(8,4,2,0.78) ${760 * k}px)`}} />}
+		{mood === 'suspense' && <AbsoluteFill style={{background: `radial-gradient(circle at ${fx}px ${fy}px, transparent ${320 * k}px, rgba(8,4,2,0.55) ${900 * k}px)`}} />}
 		<AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(60,35,20,0.32))'}} />
 	</AbsoluteFill>
 );
