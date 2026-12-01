@@ -1,118 +1,159 @@
 import React from 'react';
 import {rnd} from './kit';
 
-const W = {wood: '#a9693a', woodHi: '#c08250', woodSh: '#7e4a24', line: '#4f2b12'};
+// Painted in the same technique as Hind: soft gradients, blurred form shading, fine warm-brown lines.
+const W = {wood: '#a8693c', woodHi: '#c88a57', woodSh: '#7a4724', woodDeep: '#4e2a12', line: '#4a2812'};
 
-// Mimo's wooden house: x = centre, y = base (sits on the wardrobe top)
-export const House: React.FC<{x: number; y: number; s?: number; front?: boolean}> = ({x, y, s = 1, front = true}) => (
-	<g transform={`translate(${x},${y}) scale(${s})`} filter="url(#wc)">
-		{front && <>
-			<rect x={-105} y={-152} width={210} height={152} rx={6} fill="#c89262" stroke={W.line} strokeWidth={3} />
-			{[-70, -35, 0, 35, 70].map((px) => <path key={px} d={`M ${px},-150 V -2`} stroke={W.woodSh} strokeWidth={2} opacity={0.55} />)}
-			<circle cx={0} cy={-84} r={32} fill="#3a2416" stroke={W.line} strokeWidth={3} />
-			<path d="M -30,-90 A 32 32 0 0 1 30,-90" stroke="#5e3b22" strokeWidth={5} fill="none" opacity={0.6} />
-			<path d="M -22,-36 L 30,-40" stroke={W.woodSh} strokeWidth={7} strokeLinecap="round" />
-			<path d="M -118,-146 L 0,-252 L 118,-146 L 104,-138 L 0,-232 L -104,-138 Z" fill="#8f5530" stroke={W.line} strokeWidth={3} strokeLinejoin="round" />
-			<path d="M -104,-138 L 0,-232 L 104,-138 Z" fill="#b97b48" stroke={W.line} strokeWidth={2} />
-			{[-60, -20, 20, 60].map((px) => <path key={px} d={`M ${px},${-138 - (104 - Math.abs(px)) * 0.9 + 4} V -140`} stroke={W.woodSh} strokeWidth={2} opacity={0.5} />)}
-			<path d="M -90,-150 C -70,-170 -40,-160 -30,-176 M 60,-178 C 76,-170 92,-160 100,-148" stroke="#6e8a3a" strokeWidth={9} strokeLinecap="round" fill="none" />
-			<circle cx={-68} cy={-160} r={6} fill="#88a34a" /><circle cx={84} cy={-160} r={5} fill="#88a34a" />
-		</>}
+const RoomDefs: React.FC = () => (
+	<defs>
+		<linearGradient id="rWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f3e6cf" /><stop offset="1" stopColor="#e7d3b2" /></linearGradient>
+		<radialGradient id="rWallLight" cx="0.25" cy="0.3" r="0.7"><stop offset="0" stopColor="#fff8e8" stopOpacity="0.85" /><stop offset="1" stopColor="#fff8e8" stopOpacity="0" /></radialGradient>
+		<linearGradient id="rFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a56f42" /><stop offset="1" stopColor="#c18a58" /></linearGradient>
+		<linearGradient id="rWood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={W.woodSh} /><stop offset="0.25" stopColor={W.wood} /><stop offset="0.6" stopColor={W.woodHi} /><stop offset="1" stopColor={W.woodSh} /></linearGradient>
+		<linearGradient id="rPanel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={W.woodHi} /><stop offset="1" stopColor={W.wood} /></linearGradient>
+		<linearGradient id="rSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8fbde3" /><stop offset="1" stopColor="#d6e9f5" /></linearGradient>
+		<linearGradient id="rCurtain" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#c97c74" /><stop offset="0.5" stopColor="#e2a39a" /><stop offset="1" stopColor="#b86a63" /></linearGradient>
+		<linearGradient id="rBlanket" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6f94ad" /><stop offset="1" stopColor="#4c7189" /></linearGradient>
+		<radialGradient id="rRug" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stopColor="#d59c8c" /><stop offset="1" stopColor="#b97a6b" /></radialGradient>
+		<linearGradient id="rHouse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#b9814f" /><stop offset="0.5" stopColor="#d6a271" /><stop offset="1" stopColor="#a87345" /></linearGradient>
+		<pattern id="rSprig" width={90} height={110} patternUnits="userSpaceOnUse">
+			<path d="M 45,30 C 45,45 44,60 46,75 M 45,45 C 36,40 32,44 30,48 M 46,58 C 55,52 60,56 62,60" stroke="#cfb08a" strokeWidth={1.6} fill="none" strokeLinecap="round" />
+			<circle cx={45} cy={26} r={3} fill="#deaa98" />
+		</pattern>
+		<filter id="rB4" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" /></filter>
+		<filter id="rB12" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="12" /></filter>
+		<filter id="rB30" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30" /></filter>
+	</defs>
+);
+
+// Mimo's wooden house: x = centre, y = base on the wardrobe top
+export const House: React.FC<{x: number; y: number; s?: number}> = ({x, y, s = 1}) => (
+	<g transform={`translate(${x},${y}) scale(${s})`}>
+		<ellipse cx={0} cy={2} rx={112} ry={8} fill="#3a2010" opacity={0.35} filter="url(#rB4)" />
+		<rect x={-104} y={-150} width={208} height={150} rx={4} fill="url(#rHouse)" stroke={W.line} strokeWidth={1.6} />
+		{[-69, -34, 1, 36, 71].map((px) => <path key={px} d={`M ${px},-148 V -2`} stroke={W.woodSh} strokeWidth={1.2} opacity={0.45} />)}
+		{Array.from({length: 10}, (_, i) => <path key={i} d={`M ${-98 + i * 21},${-140 + rnd(i, 3) * 40} c 4,20 -2,40 2,60`} stroke={W.woodSh} strokeWidth={0.8} opacity={0.3} fill="none" />)}
+		<path d="M -104,-150 L 104,-150 L 104,-120 C 40,-130 -40,-130 -104,-120 Z" fill="#3a2010" opacity={0.25} filter="url(#rB4)" />
+		<circle cx={0} cy={-82} r={31} fill="#2e1b0e" stroke={W.line} strokeWidth={1.6} />
+		<circle cx={6} cy={-76} r={22} fill="#1d1008" filter="url(#rB4)" />
+		<path d="M -28,-92 A 31 31 0 0 1 28,-92" stroke="#d6a271" strokeWidth={2} fill="none" opacity={0.6} />
+		<path d="M -24,-34 L 32,-38" stroke={W.woodSh} strokeWidth={6} strokeLinecap="round" />
+		<path d="M -24,-36 L 32,-40" stroke={W.woodHi} strokeWidth={1.5} strokeLinecap="round" opacity={0.7} />
+		<path d="M -120,-144 L 0,-250 L 120,-144 L 106,-136 L 0,-230 L -106,-136 Z" fill="#8a5130" stroke={W.line} strokeWidth={1.6} strokeLinejoin="round" />
+		<path d="M -106,-136 L 0,-230 L 106,-136 Z" fill="url(#rHouse)" stroke={W.line} strokeWidth={1.2} />
+		<path d="M -106,-136 L 0,-230 L 0,-136 Z" fill="#3a2010" opacity={0.12} />
+		<path d="M -92,-148 C -72,-166 -46,-158 -34,-172 M 62,-176 C 78,-168 92,-158 100,-148" stroke="#6f8b3d" strokeWidth={8} strokeLinecap="round" fill="none" />
+		<path d="M -92,-148 C -72,-166 -46,-158 -34,-172" stroke="#9cb662" strokeWidth={3} strokeLinecap="round" fill="none" />
+		<circle cx={-66} cy={-160} r={5} fill="#88a34a" /><circle cx={82} cy={-160} r={4} fill="#88a34a" />
 	</g>
 );
 
-// tall wardrobe: left, top (y of top edge), width, bottom
 export const Wardrobe: React.FC<{x0: number; top: number; w: number; bottom: number}> = ({x0, top, w, bottom}) => {
-	const x1 = x0 + w, mid = x0 + w / 2;
+	const x1 = x0 + w, mid = x0 + w / 2, H = bottom - top;
+	const panel = (dx: number, py: number, ph: number) => (
+		<g key={`${dx}-${py}`}>
+			<rect x={dx} y={py} width={w / 2 - 68} height={ph} rx={5} fill="url(#rPanel)" stroke={W.woodSh} strokeWidth={1.4} />
+			<path d={`M ${dx},${py + ph} L ${dx},${py} L ${dx + w / 2 - 68},${py}`} stroke="#e2ad7a" strokeWidth={2} fill="none" opacity={0.7} />
+			<path d={`M ${dx + w / 2 - 68},${py} L ${dx + w / 2 - 68},${py + ph} L ${dx},${py + ph}`} stroke={W.woodDeep} strokeWidth={2} fill="none" opacity={0.5} />
+		</g>
+	);
 	return (
-		<g filter="url(#wc)">
-			<rect x={x0 - 18} y={top} width={w + 36} height={38} rx={6} fill={W.woodSh} stroke={W.line} strokeWidth={3} />
-			<rect x={x0 - 8} y={top + 30} width={w + 16} height={16} fill={W.woodHi} stroke={W.line} strokeWidth={2} />
-			<rect x={x0} y={top + 44} width={w} height={bottom - top - 44} fill={W.wood} stroke={W.line} strokeWidth={3} />
-			{Array.from({length: 18}, (_, i) => {
-				const gx = x0 + 10 + rnd(i, 9) * (w - 20);
-				return <path key={i} d={`M ${gx},${top + 60} C ${gx + 8},${top + 300} ${gx - 6},${bottom - 300} ${gx + 4},${bottom - 20}`} stroke={W.woodSh} strokeWidth={1.6} opacity={0.35} fill="none" />;
+		<g>
+			<ellipse cx={mid} cy={bottom + 24} rx={w * 0.62} ry={22} fill="#2a160a" opacity={0.35} filter="url(#rB12)" />
+			<rect x={x0 + 12} y={top + 30} width={w} height={H} fill="#3a2010" opacity={0.25} filter="url(#rB12)" />
+			<rect x={x0} y={top + 44} width={w} height={H - 44} fill="url(#rWood)" stroke={W.line} strokeWidth={1.8} />
+			{Array.from({length: 22}, (_, i) => {
+				const gx = x0 + 8 + rnd(i, 9) * (w - 16);
+				return <path key={i} d={`M ${gx},${top + 56} C ${gx + 7},${top + H * 0.35} ${gx - 6},${top + H * 0.65} ${gx + 3},${bottom - 46}`} stroke={W.woodDeep} strokeWidth={0.9} opacity={0.22} fill="none" />;
 			})}
-			{[x0 + 22, mid + 10].map((dx) => (
+			{[x0 + 22, mid + 12].map((dx) => (
 				<g key={dx}>
-					<rect x={dx} y={top + 80} width={w / 2 - 32} height={bottom - top - 220} rx={8} fill="none" stroke={W.line} strokeWidth={3} />
-					<rect x={dx + 18} y={top + 100} width={w / 2 - 68} height={(bottom - top - 260) / 2} rx={6} fill={W.woodHi} opacity={0.5} stroke={W.woodSh} strokeWidth={2} />
-					<rect x={dx + 18} y={top + 120 + (bottom - top - 260) / 2} width={w / 2 - 68} height={(bottom - top - 260) / 2 - 20} rx={6} fill={W.woodHi} opacity={0.5} stroke={W.woodSh} strokeWidth={2} />
+					<rect x={dx} y={top + 78} width={w / 2 - 34} height={H - 170} rx={6} fill="none" stroke={W.woodDeep} strokeWidth={1.6} opacity={0.7} />
+					{panel(dx + 17, top + 98, (H - 230) / 2)}
+					{panel(dx + 17, top + 118 + (H - 230) / 2, (H - 230) / 2 - 20)}
 				</g>
 			))}
-			<path d={`M ${mid},${top + 44} V ${bottom}`} stroke={W.line} strokeWidth={3} />
-			<circle cx={mid - 16} cy={(top + bottom) / 2} r={9} fill="#d8b46a" stroke={W.line} strokeWidth={2} />
-			<circle cx={mid + 16} cy={(top + bottom) / 2} r={9} fill="#d8b46a" stroke={W.line} strokeWidth={2} />
-			<rect x={x0 - 6} y={bottom - 40} width={w + 12} height={40} fill={W.woodSh} stroke={W.line} strokeWidth={3} />
-			<rect x={x0 + 10} y={bottom} width={26} height={22} fill={W.line} /><rect x={x1 - 36} y={bottom} width={26} height={22} fill={W.line} />
+			<path d={`M ${mid},${top + 44} V ${bottom - 40}`} stroke={W.woodDeep} strokeWidth={2} />
+			{[mid - 16, mid + 16].map((cx) => (
+				<g key={cx}><circle cx={cx} cy={(top + bottom) / 2} r={8} fill="#c9a25a" stroke="#6e4a1e" strokeWidth={1.2} /><circle cx={cx - 2} cy={(top + bottom) / 2 - 2} r={2.6} fill="#f3dda0" /></g>
+			))}
+			{/* cornice on top (Mimo's house sits on it) */}
+			<rect x={x0 - 18} y={top} width={w + 36} height={34} rx={4} fill="url(#rWood)" stroke={W.line} strokeWidth={1.8} />
+			<path d={`M ${x0 - 16},${top + 3} H ${x1 + 16}`} stroke="#e2ad7a" strokeWidth={2} opacity={0.7} />
+			<rect x={x0 - 8} y={top + 32} width={w + 16} height={14} fill={W.woodHi} stroke={W.line} strokeWidth={1.2} />
+			<rect x={x0 - 8} y={top + 44} width={w + 16} height={10} fill="#2a160a" opacity={0.25} filter="url(#rB4)" />
+			<rect x={x0 - 6} y={bottom - 40} width={w + 12} height={40} fill={W.woodSh} stroke={W.line} strokeWidth={1.6} />
+			<rect x={x0 + 10} y={bottom} width={26} height={20} rx={3} fill={W.woodDeep} /><rect x={x1 - 36} y={bottom} width={26} height={20} rx={3} fill={W.woodDeep} />
 		</g>
 	);
 };
 
-const Wallpaper: React.FC<{h: number}> = ({h}) => (
-	<>
-		<defs>
-			<pattern id="sprig" width={90} height={110} patternUnits="userSpaceOnUse">
-				<path d="M 45,30 C 45,45 44,60 46,75 M 45,45 C 36,40 32,44 30,48 M 46,58 C 55,52 60,56 62,60" stroke="#c9a77c" strokeWidth={2.5} fill="none" strokeLinecap="round" />
-				<circle cx={45} cy={26} r={4} fill="#d99a8a" />
-				<path d="M 0,100 C 0,108 2,110 2,110" stroke="#c9a77c" strokeWidth={2} />
-			</pattern>
-			<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f1e1c3" /><stop offset="1" stopColor="#e6cfa6" /></linearGradient>
-			<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#b9834f" /><stop offset="1" stopColor="#a06a3a" /></linearGradient>
-		</defs>
-		<rect width={1080} height={h} fill="url(#wall)" />
-		<rect width={1080} height={h} fill="url(#sprig)" opacity={0.45} />
-	</>
-);
-
 export const RoomWide: React.FC = () => (
 	<g>
-		<Wallpaper h={1440} />
-		{/* window + light */}
-		<g filter="url(#wc)">
-			<rect x={70} y={250} width={320} height={470} rx={12} fill="#9fc6e4" stroke="#6b4a2f" strokeWidth={16} />
-			<path d="M 230,250 V 720 M 70,480 H 390" stroke="#6b4a2f" strokeWidth={12} />
-			<ellipse cx={170} cy={360} rx={60} ry={22} fill="#fff" opacity={0.8} />
-			<ellipse cx={300} cy={560} rx={50} ry={18} fill="#fff" opacity={0.7} />
-			<path d="M 40,230 C 70,400 50,600 76,760 L 20,760 L 20,230 Z" fill="#d78f86" stroke="#9c5a52" strokeWidth={3} />
-			<path d="M 420,230 C 390,400 410,600 384,760 L 440,760 L 440,230 Z" fill="#d78f86" stroke="#9c5a52" strokeWidth={3} />
-			<rect x={10} y={214} width={440} height={22} rx={10} fill="#7a5132" />
-		</g>
-		<path d="M 90,720 L 390,720 L 760,1620 L 160,1620 Z" fill="#fff4d6" opacity={0.16} />
-		{/* small framed picture */}
-		<g filter="url(#wc)"><rect x={470} y={330} width={110} height={140} rx={6} fill="#efe4cf" stroke="#6b4a2f" strokeWidth={10} />
-			<path d="M 482,450 L 512,390 L 536,430 L 552,410 L 570,450 Z" fill="#8fae7a" /><circle cx={556} cy={372} r={12} fill="#f1b96a" /></g>
+		<RoomDefs />
+		<rect width={1080} height={1440} fill="url(#rWall)" />
+		<rect width={1080} height={1440} fill="url(#rSprig)" opacity={0.55} />
+		<rect width={1080} height={1440} fill="url(#rWallLight)" />
+		{/* window */}
+		<rect x={70} y={250} width={320} height={470} rx={10} fill="url(#rSky)" />
+		<ellipse cx={170} cy={360} rx={70} ry={20} fill="#fff" opacity={0.75} filter="url(#rB4)" />
+		<ellipse cx={300} cy={560} rx={55} ry={16} fill="#fff" opacity={0.65} filter="url(#rB4)" />
+		<rect x={70} y={250} width={320} height={470} rx={10} fill="none" stroke="#7a5536" strokeWidth={14} />
+		<path d="M 230,250 V 720 M 70,480 H 390" stroke="#7a5536" strokeWidth={10} />
+		<path d="M 64,724 H 396" stroke="#5b3b22" strokeWidth={14} strokeLinecap="round" />
+		{[[20, 76, 1], [440, 384, -1]].map(([a, b, k]) => (
+			<g key={a}>
+				<path d={`M ${a},226 C ${a + 30 * k},400 ${a + 6 * k},600 ${b},780 L ${a},780 Z`} fill="url(#rCurtain)" stroke="#94534d" strokeWidth={1.4} />
+				{[0.3, 0.6].map((q) => <path key={q} d={`M ${a + (b - a) * q},230 C ${a + (b - a) * q + 10 * k},420 ${a + (b - a) * q},600 ${a + (b - a) * (q + 0.1)},778`} stroke="#a85f58" strokeWidth={2} fill="none" opacity={0.6} />)}
+			</g>
+		))}
+		<rect x={6} y={212} width={448} height={18} rx={9} fill="#6b4529" />
+		<path d="M 90,720 L 390,720 L 780,1640 L 150,1640 Z" fill="#fff4d6" opacity={0.16} filter="url(#rB12)" />
+		{/* framed picture */}
+		<rect x={478} y={338} width={110} height={140} fill="#3a2010" opacity={0.25} filter="url(#rB4)" />
+		<rect x={470} y={330} width={110} height={140} rx={4} fill="#f1e6d1" stroke="#6b4a2f" strokeWidth={9} />
+		<path d="M 482,452 L 512,392 L 536,432 L 552,412 L 570,452 Z" fill="#93b27e" /><circle cx={556} cy={374} r={11} fill="#f1b96a" />
 		{/* floor */}
-		<rect y={1420} width={1080} height={500} fill="url(#floor)" />
-		{[1462, 1514, 1580, 1660, 1760, 1880].map((y) => <path key={y} d={`M 0,${y} H 1080`} stroke="#7e4f28" strokeWidth={3} opacity={0.4} />)}
-		<rect y={1404} width={1080} height={22} fill="#8c5a33" />
-		{/* brother's bed (left) */}
-		<g filter="url(#wc)">
-			<rect x={-40} y={1180} width={330} height={60} rx={14} fill="#f2ece0" stroke="#8b7a64" strokeWidth={3} />
-			<path d="M -40,1230 L 300,1230 L 320,1470 L -40,1470 Z" fill="#5f87a0" stroke="#2f4f63" strokeWidth={3} />
-			{[40, 120, 200, 280].map((px) => <path key={px} d={`M ${px},1232 L ${px + 8},1470`} stroke="#2f4f63" strokeWidth={3} opacity={0.4} />)}
-			{[1300, 1380].map((py) => <path key={py} d={`M -40,${py} L 316,${py}`} stroke="#2f4f63" strokeWidth={3} opacity={0.4} />)}
-			<rect x={-40} y={1100} width={40} height={400} fill="#7e4a24" />
-		</g>
+		<rect y={1420} width={1080} height={500} fill="url(#rFloor)" />
+		{[1458, 1508, 1572, 1652, 1750, 1868].map((y, i) => <path key={y} d={`M 0,${y} H 1080`} stroke="#7e4f2a" strokeWidth={1.6} opacity={0.35 + i * 0.03} />)}
+		{[[1420, 1458], [1458, 1508], [1508, 1572], [1572, 1652], [1652, 1750], [1750, 1868]].map(([a, b], i) => (
+			[0, 1, 2].map((j) => { const x = ((i * 337 + j * 401) % 1000) + 40; return <path key={`${i}${j}`} d={`M ${x},${a} V ${b}`} stroke="#7e4f2a" strokeWidth={1.4} opacity={0.3} />; })
+		))}
+		<rect y={1404} width={1080} height={20} fill="#8c5a33" />
+		<rect y={1422} width={1080} height={14} fill="#2a160a" opacity={0.2} filter="url(#rB4)" />
+		{/* brother's bed */}
+		<ellipse cx={140} cy={1478} rx={240} ry={18} fill="#2a160a" opacity={0.3} filter="url(#rB12)" />
+		<rect x={-40} y={1100} width={44} height={390} fill="#7e4a24" />
+		<path d="M -40,1182 C 60,1168 200,1168 292,1182 L 296,1240 L -40,1240 Z" fill="#f4eee2" stroke="#9e8c74" strokeWidth={1.4} />
+		<path d="M -40,1228 L 300,1228 C 316,1300 320,1400 318,1468 L -40,1468 Z" fill="url(#rBlanket)" stroke="#2f4f63" strokeWidth={1.4} />
+		{[40, 120, 200, 280].map((px) => <path key={px} d={`M ${px},1232 C ${px + 4},1320 ${px + 6},1400 ${px + 8},1466`} stroke="#3c5f75" strokeWidth={2} opacity={0.45} fill="none" />)}
+		{[1300, 1384].map((py) => <path key={py} d={`M -40,${py} C 100,${py + 6} 220,${py + 4} 316,${py - 2}`} stroke="#3c5f75" strokeWidth={2} opacity={0.4} fill="none" />)}
+		<path d="M 300,1240 C 316,1320 318,1400 316,1466" stroke="#2f4f63" strokeWidth={14} opacity={0.35} filter="url(#rB4)" fill="none" />
 		<Wardrobe x0={620} top={560} w={380} bottom={1440} />
 		{/* rug */}
-		<ellipse cx={560} cy={1770} rx={480} ry={110} fill="#c98a7c" stroke="#9a5c50" strokeWidth={6} opacity={0.9} />
-		<ellipse cx={560} cy={1770} rx={420} ry={84} fill="none" stroke="#efd7b8" strokeWidth={6} strokeDasharray="18 12" />
-		{/* brother's football */}
-		<g transform="translate(1010,1500)" filter="url(#wc)"><circle r={34} fill="#fbfaf6" stroke="#3a3a3a" strokeWidth={3} />
-			<path d="M -8,-10 L 8,-10 L 13,5 L 0,14 L -13,5 Z" fill="#333" /></g>
+		<ellipse cx={560} cy={1786} rx={480} ry={108} fill="#2a160a" opacity={0.2} filter="url(#rB12)" />
+		<ellipse cx={560} cy={1770} rx={480} ry={108} fill="url(#rRug)" />
+		<ellipse cx={560} cy={1770} rx={430} ry={88} fill="none" stroke="#f0d9bb" strokeWidth={5} strokeDasharray="16 10" opacity={0.85} />
+		<ellipse cx={560} cy={1770} rx={480} ry={108} fill="none" stroke="#9e5f52" strokeWidth={2} />
+		{/* football */}
+		<ellipse cx={1012} cy={1536} rx={36} ry={7} fill="#2a160a" opacity={0.35} filter="url(#rB4)" />
+		<g transform="translate(1010,1500)">
+			<circle r={34} fill="#fbfaf6" stroke="#6b6b6b" strokeWidth={1.4} />
+			<path d="M -8,-10 L 8,-10 L 13,5 L 0,14 L -13,5 Z" fill="#3a3a3a" />
+			<circle r={34} fill="none" stroke="#000" strokeOpacity={0.15} strokeWidth={10} filter="url(#rB4)" />
+		</g>
 	</g>
 );
 
 export const CloseBg: React.FC = () => (
 	<g>
-		<Wallpaper h={1920} />
-		<g filter="url(#blur18)">
-			<rect x={-40} y={120} width={360} height={520} fill="#bcd8ee" />
-			<path d="M -60,100 C -20,400 -40,600 -10,700 L -80,700 Z" fill="#d78f86" />
-			<circle cx={720} cy={300} r={80} fill="#fff3d8" opacity={0.7} />
-			<circle cx={180} cy={900} r={60} fill="#fff3d8" opacity={0.5} />
-		</g>
-		<rect width={1080} height={1920} fill="#f6e8cc" opacity={0.25} />
+		<RoomDefs />
+		<rect width={1080} height={1920} fill="url(#rWall)" />
+		<rect width={1080} height={1920} fill="url(#rSprig)" opacity={0.4} filter="url(#rB4)" />
+		<rect x={-60} y={100} width={420} height={640} fill="#bcd8ee" filter="url(#rB30)" />
+		<path d="M -80,80 C -30,400 -50,620 -10,760 L -100,760 Z" fill="#d78f86" filter="url(#rB30)" />
+		<circle cx={760} cy={320} r={110} fill="#fff3d8" opacity={0.7} filter="url(#rB30)" />
+		<circle cx={260} cy={980} r={70} fill="#fff3d8" opacity={0.5} filter="url(#rB30)" />
+		<rect width={1080} height={1920} fill="url(#rWallLight)" />
 	</g>
 );

@@ -38,6 +38,8 @@ export const HindC: React.FC<{x: number; y: number; scale: number; pose: HindCPo
 	const s = Math.sin(p);
 	const liftL = Math.max(0, s) * walk, liftR = Math.max(0, -s) * walk;
 	const bob = -7 * Math.abs(s) * walk, sway = 5 * s * walk, lean = 0.8 * s * walk;
+	const c = Math.cos(p);
+	const fwdL = 34 * c * walk, fwdR = -34 * c * walk; // stride: + = foot forward (toward camera)
 	const breathe = 1 + 0.005 * Math.sin(t * 2 * Math.PI * 0.3);
 	// arms: gentle counter-swing while walking; her left arm (viewer right) waves
 	const armL = -3 * s * walk + 1.5;
@@ -50,11 +52,12 @@ export const HindC: React.FC<{x: number; y: number; scale: number; pose: HindCPo
 		<g transform={`translate(${x},${y}) scale(${scale}) translate(-500,-1860)`}>
 			{S(DEFS)}
 			{S(SHADOW)}
-			{S(SHOE_L, `translate(0,${-16 * liftL}) translate(452,1820) scale(${1 + 0.05 * liftL}) translate(-452,-1820)`)}
-			{S(SHOE_R, `translate(0,${-16 * liftR}) translate(548,1820) scale(${1 + 0.05 * liftR}) translate(-548,-1820)`)}
+			{/* real steps toward the camera: the forward foot lands lower on screen and a touch larger; the leg stretches to meet it */}
+			{S(SHOE_L, `translate(0,${fwdL - 10 * liftL}) translate(452,1830) scale(${1 + fwdL / 500}) translate(-452,-1830)`)}
+			{S(SHOE_R, `translate(0,${fwdR - 10 * liftR}) translate(548,1830) scale(${1 + fwdR / 500}) translate(-548,-1830)`)}
 			<g transform={`translate(${sway},${bob})`}>
-				{S(LEG_L, `translate(0,${-16 * liftL - bob})`)}
-				{S(LEG_R, `translate(0,${-16 * liftR - bob})`)}
+				{S(LEG_L, `translate(452,950) scale(${1 + fwdL / 1600},${(870 + fwdL - 10 * liftL - bob) / 870}) translate(-452,-950)`)}
+				{S(LEG_R, `translate(548,950) scale(${1 + fwdR / 1600},${(870 + fwdR - 10 * liftR - bob) / 870}) translate(-548,-950)`)}
 				<g transform={`rotate(${lean} 500 950) translate(0,950) scale(1,${breathe}) translate(0,-950)`}>
 					{S(BACK)}
 					{S(TORSO)}
