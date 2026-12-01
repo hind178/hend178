@@ -1,0 +1,234 @@
+import React from 'react';
+// @ts-ignore
+import {HIND} from './parts.js';
+import {Seg} from '../kit';
+
+/*
+ * Adult Hind, three-quarter view (turned toward the viewer's right), waist-up.
+ * Same identity and drawing code as the approved front design: Hind's own eye drawing, gradients,
+ * cream hijab with the woven-border fringe, burgundy cable cardigan, cream blouse.
+ * Local units: head centre ≈ (566,300); near shoulder (392,560); far shoulder (652,552); waist at y≈1160.
+ */
+const C = HIND.C;
+const DEFS = HIND.defs();
+const CARD = '#7b2232', CARD_SH = '#5a1622', CARD_DEEP = '#3f0d17', CARD_LINE = '#2c0810', CARD_HI = '#9c3c4d';
+
+export type Pose34 = {
+	t: number;
+	gx?: number; gy?: number; // gaze
+	blink?: number; // 1 open
+	happyEyes?: number; // 0..1 eyes closed in a smile
+	smile?: number; laugh?: number; // laugh opens the mouth
+	browUp?: number;
+	headTilt?: number; // + tilts toward her far shoulder (viewer right)
+	near?: [number, number, number]; // her right arm (viewer left): [shoulder, elbow, wrist] degrees
+	far?: [number, number, number]; // her left arm (viewer right)
+	nearHand?: 'relaxed' | 'flat' | 'offer';
+	farHand?: 'relaxed' | 'flat' | 'offer';
+	farInFront?: boolean;
+	breathe?: number;
+};
+export const LIMB = {upper: 230, fore: 205};
+export const SHOULDER_NEAR = [392, 560], SHOULDER_FAR = [652, 552];
+
+/* ---------- hands (wrist at origin, pointing +y) ---------- */
+const nail = (x: number, y: number, r = 4) => <ellipse cx={x} cy={y} rx={r} ry={r * 1.2} fill="#fbe1d8" stroke={C.skinShade} strokeWidth={0.7} />;
+const Hand: React.FC<{kind: 'relaxed' | 'flat' | 'offer'}> = ({kind}) => {
+	if (kind === 'offer') return (
+		// side view, palm up, fingers softly curled at the tips; thumb on top (local +x)
+		<g transform="rotate(90)">
+			<path d="M -4,-14 C 24,-17 56,-16 84,-13 C 98,-12 108,-6 106,2 C 104,9 94,12 76,12 C 50,14 22,15 -4,14 Z" fill="url(#handGrad)" stroke={C.skinLine} strokeWidth={1.4} />
+			<path d="M 56,-14 C 70,-16 84,-14 92,-8 M 60,12 C 74,12 86,10 96,6" stroke={C.skinShade} strokeWidth={1.4} fill="none" />
+			<path d="M 70,-12 L 98,-6 M 66,-4 L 100,-1 M 66,4 L 98,5" stroke={C.skinShade} strokeWidth={1.1} opacity={0.7} />
+			<path d="M 14,-14 C 26,-30 46,-34 58,-28 C 62,-22 52,-17 36,-15 Z" fill={C.skin} stroke={C.skinLine} strokeWidth={1.3} />
+			{nail(102, -1, 3.2)}
+			<path d="M 10,-6 C 30,-8 54,-8 70,-6" stroke="#fff4ec" strokeWidth={4} opacity={0.5} fill="none" />
+		</g>
+	);
+	if (kind === 'flat') return (
+		// back of the hand, fingers together and gently extended (stroking)
+		<g>
+			<path d="M -22,0 C -26,18 -27,36 -25,52 C -24,70 -22,88 -16,104 C -12,112 -4,116 4,114 C 12,112 18,104 20,94 C 23,78 24,58 24,40 C 25,24 24,10 22,0 Z" fill="url(#handGrad)" stroke={C.skinLine} strokeWidth={1.4} />
+			<path d="M -12,58 C -11,76 -9,92 -6,108 M -1,58 C 0,78 1,94 3,112 M 10,56 C 11,74 12,88 13,102" stroke={C.skinShade} strokeWidth={1.4} fill="none" />
+			<g fill={C.skinLight} opacity={0.8}><ellipse cx={-14} cy={50} rx={4} ry={2.6} /><ellipse cx={-3} cy={51} rx={4} ry={2.6} /><ellipse cx={8} cy={50} rx={4} ry={2.6} /></g>
+			<path d="M 20,12 C 32,24 36,40 33,54 C 31,60 26,62 22,58 C 21,46 19,30 16,20 Z" fill={C.skin} stroke={C.skinLine} strokeWidth={1.3} />
+			{nail(-10, 104, 3.4)}{nail(1, 108, 3.6)}{nail(12, 99, 3.2)}
+		</g>
+	);
+	// relaxed (the approved generator's hand, slightly larger)
+	return (
+		<g transform="scale(1.22)">
+			<path d="M-19,0 C-21,18 -22,36 -21,50 C-21,62 -19,74 -15,84 C-12,92 -6,98 0,100 C6,100 10,96 12,90 C14,84 14,76 15,68 C16,60 17,52 18,44 C19,30 19,14 18,0 Z" fill="url(#handGrad)" stroke={C.skinLine} strokeWidth={1.2} />
+			<path d="M-11,56 C-11,70 -9,84 -6,95 M-2,56 C-1,70 1,84 3,97 M7,54 C8,66 9,78 10,90" stroke={C.skinShade} strokeWidth={1.4} fill="none" strokeLinecap="round" />
+			<path d="M12,12 C21,22 25,36 23,50 C22,58 18,62 14,59 C12,50 10,38 8,26 Z" fill={C.skin} stroke={C.skinLine} strokeWidth={1.1} />
+			{nail(-10, 88, 2.4)}{nail(0, 93, 2.6)}
+		</g>
+	);
+};
+
+/* ---------- an arm: sleeve (two-pass, seamless joints), ribbed cuff, wrist, hand ---------- */
+const Arm: React.FC<{a: [number, number, number]; hand: 'relaxed' | 'flat' | 'offer'; far?: boolean}> = ({a, hand, far}) => {
+	const fill = far ? 'url(#h34SleeveFar)' : 'url(#h34Sleeve)';
+	const chain = (ink: boolean) => (
+		<Seg ink={ink} a={a[0]} L={LIMB.upper} w1={86} w2={66} fill={fill} stroke={CARD_LINE} sw={2.2}
+			detail={<g><path d="M -14,30 C -18,90 -16,150 -10,210" stroke={CARD_DEEP} strokeWidth={10} opacity={0.35} fill="none" /><path d="M 18,40 C 20,100 18,160 14,210" stroke={CARD_HI} strokeWidth={6} opacity={0.4} fill="none" /></g>}>
+			<Seg ink={ink} a={a[1]} L={LIMB.fore} w1={66} w2={56} fill={fill} stroke={CARD_LINE} sw={2.2}
+				detail={<g><path d="M -26,10 C -12,24 12,24 26,10 M -22,28 C -10,38 10,38 22,28" stroke={CARD_DEEP} strokeWidth={3} opacity={0.5} fill="none" /><path d="M -8,40 C -10,100 -8,150 -4,190" stroke={CARD_DEEP} strokeWidth={6} opacity={0.3} fill="none" /></g>}>
+				{!ink && <g>
+					<rect x={-30} y={-26} width={60} height={34} rx={10} fill={CARD_SH} stroke={CARD_LINE} strokeWidth={1.8} />
+					{Array.from({length: 8}, (_, i) => <path key={i} d={`M ${-24 + i * 7},-24 L ${-24 + i * 7},6`} stroke={CARD_DEEP} strokeWidth={1.2} opacity={0.7} />)}
+					<g transform={`rotate(${a[2]}) translate(0,4)`}><Hand kind={hand} /></g>
+				</g>}
+			</Seg>
+		</Seg>
+	);
+	return <g>{chain(true)}{chain(false)}</g>;
+};
+
+/* forward kinematics in local space: palm centre of an arm */
+const R = (p: number[], deg: number) => {const a = (deg * Math.PI) / 180; return [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)];};
+export const handPoint = (side: 'near' | 'far', a: [number, number, number], reach = 70) => {
+	const sh = side === 'near' ? SHOULDER_NEAR : SHOULDER_FAR;
+	const elbow = R([0, LIMB.upper], a[0]);
+	const wrist = R([0, LIMB.fore], a[0] + a[1]);
+	const palm = R([0, reach], a[0] + a[1] + a[2]);
+	return [sh[0] + elbow[0] + wrist[0] + palm[0], sh[1] + elbow[1] + wrist[1] + palm[1]];
+};
+export const elbowPoint = (side: 'near' | 'far', a: [number, number, number]) => {
+	const sh = side === 'near' ? SHOULDER_NEAR : SHOULDER_FAR;
+	const e = R([0, LIMB.upper], a[0]);
+	return [sh[0] + e[0], sh[1] + e[1]];
+};
+
+/* ---------- three-quarter head ---------- */
+const HEAD_OUT = 'M 532,112 C 446,108 390,158 378,226 C 366,294 370,362 386,414 C 398,456 422,488 450,508 L 650,504 C 668,474 676,434 672,394 C 684,350 688,300 680,250 C 670,166 614,114 532,112 Z';
+const FACE_OPEN = 'M 562,196 C 520,196 490,222 486,262 C 480,306 488,344 504,372 C 522,400 548,414 580,414 C 608,412 630,398 642,374 C 654,350 660,312 660,276 C 658,226 616,196 562,196 Z';
+const FACE = 'M 562,190 C 516,190 484,220 480,262 C 474,308 484,348 502,376 C 520,404 550,420 582,420 C 610,418 634,402 646,376 C 654,358 658,336 658,318 C 664,308 666,300 662,290 C 666,240 620,190 562,190 Z';
+
+const Head34: React.FC<{P: Pose34}> = ({P}) => {
+	const gx = P.gx ?? 0, gy = P.gy ?? 0, o = P.blink ?? 1, he = P.happyEyes ?? 0, sm = P.smile ?? 0.4, la = P.laugh ?? 0, bu = P.browUp ?? 0;
+	const eyesOpen = he < 0.5;
+	const eyeP = {gx, gy, open: o * (1 - 0.35 * he)};
+	return (
+		<g>
+			{/* hijab back mass */}
+			<path d={HEAD_OUT} transform="translate(0,8)" fill="#4a3524" opacity={0.3} filter="url(#blur8)" />
+			<path d={HEAD_OUT} fill="url(#hijabGrad)" stroke={C.hijLine} strokeWidth={2.2} />
+			<g fill="none" strokeLinecap="round">
+				<path d="M 400,200 C 384,270 386,350 410,430" stroke={C.hijDeep} strokeWidth={8} opacity={0.35} filter="url(#blur4)" />
+				<path d="M 430,170 C 410,240 410,330 430,420" stroke={C.hijDeep} strokeWidth={2.4} opacity={0.5} filter="url(#blur2)" />
+				<path d="M 470,140 C 444,200 440,280 452,360" stroke={C.hijLight} strokeWidth={6} opacity={0.6} filter="url(#blur4)" />
+				<path d="M 520,128 C 600,124 650,170 668,240" stroke={C.hijLight} strokeWidth={7} opacity={0.55} filter="url(#blur4)" />
+				<path d="M 416,440 C 450,470 500,490 560,494" stroke={C.hijDeep} strokeWidth={2.4} opacity={0.5} filter="url(#blur2)" />
+			</g>
+			{/* face */}
+			<clipPath id="h34Open"><path d={FACE_OPEN} /></clipPath>
+			<g clipPath="url(#h34Open)">
+				<path d={FACE} fill="url(#faceGrad)" />
+				<path d={FACE_OPEN} fill="none" stroke={C.skinDeep} strokeWidth={14} opacity={0.45} filter="url(#blur4)" />
+				<path d="M 492,280 C 488,330 500,370 526,396" stroke={C.skinShade} strokeWidth={16} fill="none" opacity={0.4} filter="url(#blur8)" />
+				<ellipse cx={546} cy={346} rx={28} ry={15} fill={C.blush} opacity={0.42 + 0.15 * sm} filter="url(#blur8)" />
+				<ellipse cx={640} cy={344} rx={13} ry={10} fill={C.blush} opacity={0.4} filter="url(#blur8)" />
+				<ellipse cx={556} cy={322} rx={14} ry={7} fill="#fff6ef" opacity={0.5} filter="url(#blur4)" />
+				<g fill="#c98a6e" opacity={0.45}>{[[566, 332], [574, 338], [560, 340], [580, 328], [622, 332], [628, 338], [548, 352]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={1.1} />)}</g>
+			</g>
+			{/* brows */}
+			<g transform={`translate(0,${-bu})`}>
+				<path d="M 508,264 C 518,250 546,244 574,252 C 562,252 540,254 520,266 Z" fill={C.brow} />
+				<path d="M 606,254 C 618,246 638,246 650,256 C 640,253 624,253 608,260 Z" fill={C.brow} />
+			</g>
+			{/* eyes: near eye full width, far eye foreshortened — Hind's own eye drawing */}
+			{eyesOpen ? (
+				<g>
+					<g dangerouslySetInnerHTML={{__html: HIND.eye(546, 300, false, eyeP)}} />
+					<g transform="translate(624,298) scale(0.68,1) translate(-624,-298)" dangerouslySetInnerHTML={{__html: HIND.eye(624, 298, true, eyeP)}} />
+					<g fill="#fff" opacity={o < 0.5 ? 0 : 1}>
+						<ellipse cx={542 + gx * 1.06} cy={292 + gy} rx={4.2} ry={3.6} /><circle cx={552 + gx} cy={304 + gy} r={1.6} opacity={0.85} />
+						<ellipse cx={621 + gx * 0.7} cy={291 + gy} rx={3} ry={3} />
+					</g>
+				</g>
+			) : (
+				<g fill="none" stroke={C.lash} strokeLinecap="round">
+					<path d="M 520,304 C 532,290 556,288 574,300" strokeWidth={4} />
+					<path d="M 520,304 L 512,298 M 528,296 L 522,288" strokeWidth={1.6} />
+					<path d="M 608,300 C 616,291 630,291 640,298" strokeWidth={3.4} />
+				</g>
+			)}
+			{/* nose (3/4): side shadow, tip, nostril */}
+			<path d="M 606,306 C 604,324 606,338 612,348" stroke={C.skinShade} strokeWidth={5} fill="none" opacity={0.45} filter="url(#blur2)" />
+			<path d="M 626,336 C 632,344 632,351 624,353" stroke={C.skinLine} strokeWidth={1.4} fill="none" strokeLinecap="round" opacity={0.7} />
+			<path d="M 612,352 C 615,355 619,355 622,353" stroke={C.skinLine} strokeWidth={1.1} fill="none" opacity={0.6} />
+			<ellipse cx={624} cy={342} rx={4} ry={2.5} fill="#fff4ec" opacity={0.6} filter="url(#blur2)" />
+			{/* mouth (3/4) */}
+			{la > 0.3 ? (
+				<g>
+					<path d="M 574,378 C 590,374 618,374 634,376 C 628,398 612,408 598,408 C 584,408 576,396 574,378 Z" fill="#9c4545" stroke={C.lipDeep} strokeWidth={2} />
+					<path d="M 578,380 C 594,378 618,378 630,379 L 628,386 C 612,387 592,387 580,386 Z" fill="#fff" />
+					<path d="M 586,400 C 596,404 608,404 618,400" stroke="#d36a66" strokeWidth={4} fill="none" />
+				</g>
+			) : (
+				<g>
+					<path d={`M 576,${378 - 2 * sm} C 588,373 598,371 606,373 C 614,371 624,373 634,${377 - 2 * sm} C 620,380 590,381 576,${378 - 2 * sm} Z`} fill={C.lipDeep} />
+					<path d="M 580,380 C 590,390 618,390 630,380 C 616,382 594,382 580,380 Z" fill="url(#lipGrad)" />
+					<path d={`M 572,${375 - 3 * sm} C 586,${382 + 2 * sm} 616,${382 + 2 * sm} 636,${374 - 3 * sm}`} stroke="#9c4f4c" strokeWidth={1.6} fill="none" strokeLinecap="round" />
+				</g>
+			)}
+			{/* white under-cap and hijab front edge */}
+			<path d="M 488,268 C 490,224 526,200 566,200 C 610,200 644,224 652,262 C 634,240 604,228 566,228 C 530,228 504,244 488,268 Z" fill="url(#capGrad)" stroke={C.capShade} strokeWidth={1.2} />
+			<path d={FACE_OPEN} fill="none" stroke={C.hijLine} strokeWidth={2} />
+			{/* wrap under the chin, sweeping to her far shoulder */}
+			<path d="M 488,338 C 492,394 522,430 570,434 C 614,436 642,414 654,382 L 668,402 C 654,462 604,494 542,496 C 482,494 440,470 420,440 Z" fill="url(#hijabGrad)" stroke={C.hijLine} strokeWidth={2} />
+			<path d="M 500,400 C 530,436 590,446 640,414 M 470,440 C 520,476 600,480 652,440" stroke={C.hijDeep} strokeWidth={2.4} fill="none" opacity={0.5} filter="url(#blur2)" />
+			<path d="M 492,420 C 530,456 596,462 648,428" stroke={C.hijLight} strokeWidth={6} fill="none" opacity={0.5} filter="url(#blur4)" />
+		</g>
+	);
+};
+
+export const Hind34: React.FC<{x: number; y: number; s: number; P: Pose34; flip?: boolean; mimoOnShoulder?: React.ReactNode}> = ({x, y, s, P, flip, mimoOnShoulder}) => {
+	const near = P.near ?? [6, -10, 0], far = P.far ?? [-6, 12, 0];
+	const br = 1 + 0.006 * Math.sin(P.t * 2 * Math.PI * 0.3) * (P.breathe ?? 1);
+	const tilt = (P.headTilt ?? 0) + 0.8 * Math.sin(P.t * 2 * Math.PI * 0.2);
+	const farArm = <g transform={`translate(${SHOULDER_FAR[0]},${SHOULDER_FAR[1]})`}><Arm a={far} hand={P.farHand ?? 'relaxed'} far /></g>;
+	return (
+		<g transform={`translate(${x},${y}) scale(${flip ? -s : s},${s}) translate(-560,-700)`}>
+			<g dangerouslySetInnerHTML={{__html: DEFS}} />
+			<defs>
+				<linearGradient id="h34Card" x1="0" x2="1"><stop offset="0" stopColor={CARD_DEEP} /><stop offset="0.25" stopColor={CARD_HI} /><stop offset="0.55" stopColor={CARD} /><stop offset="1" stopColor={CARD_DEEP} /></linearGradient>
+				<linearGradient id="h34Sleeve" x1="0" x2="1"><stop offset="0" stopColor={CARD_SH} /><stop offset="0.4" stopColor={CARD_HI} /><stop offset="1" stopColor={CARD} /></linearGradient>
+				<linearGradient id="h34SleeveFar" x1="0" x2="1"><stop offset="0" stopColor={CARD_DEEP} /><stop offset="0.5" stopColor={CARD_SH} /><stop offset="1" stopColor={CARD} /></linearGradient>
+			</defs>
+			{/* hijab tail with woven border, falling behind her near shoulder */}
+			<g transform={`rotate(${0.8 * Math.sin(P.t * 1.4)} 430 470)`}>
+				<path d="M 420,470 C 404,560 396,680 400,820 C 402,860 404,890 406,910 C 428,918 452,918 470,910 C 468,800 466,680 462,560 Z" fill="url(#hijabTailGrad)" stroke={C.hijLine} strokeWidth={2} />
+				<path d="M 452,540 C 456,660 458,780 462,906" stroke={C.hijDeep} strokeWidth={3} strokeDasharray="6 4" fill="none" opacity={0.6} />
+				{Array.from({length: 11}, (_, i) => <path key={i} d={`M ${408 + i * 6},${910} l 0.5,16`} stroke={C.hijDeep} strokeWidth={1.4} />)}
+			</g>
+			{!P.farInFront && farArm}
+			{/* torso, turned three-quarter */}
+			<g transform={`translate(0,1010) scale(1,${br}) translate(0,-1010)`}>
+				<path d="M 366,540 C 330,604 326,720 340,830 C 346,880 342,960 338,1700 L 708,1700 C 704,960 700,880 702,830 C 710,720 700,604 668,536 C 604,504 440,506 366,540 Z" fill="url(#h34Card)" stroke={CARD_LINE} strokeWidth={2.2} />
+				<clipPath id="h34Torso"><path d="M 366,540 C 330,604 326,720 340,830 C 346,880 342,960 338,1700 L 708,1700 C 704,960 700,880 702,830 C 710,720 700,604 668,536 C 604,504 440,506 366,540 Z" /></clipPath>
+				<g clipPath="url(#h34Torso)">
+					<rect x={320} y={500} width={400} height={980} fill="url(#knit)" opacity={0.55} />
+					{[452, 492, 532].map((cx) => <path key={cx} d={Array.from({length: 26}, (_, i) => `M ${cx},${560 + i * 24} c 8,6 8,18 0,24 M ${cx},${560 + i * 24} c -8,6 -8,18 0,24`).join(' ')} stroke={CARD_DEEP} strokeWidth={2} fill="none" opacity={0.55} />)}
+					<path d="M 584,520 C 590,700 596,900 600,1470 L 650,1470 C 646,900 640,700 632,520 Z" fill="url(#blouseGrad)" stroke={C.blLine} strokeWidth={1.6} />
+					<path d="M 612,560 L 616,1470" stroke={C.blDeep} strokeWidth={1.4} />
+					{[680, 780, 880, 980, 1080, 1180].map((yy) => <circle key={yy} cx={614 + (yy - 680) * 0.01} cy={yy} r={4} fill="#fbf6ec" stroke={C.blDeep} strokeWidth={1} />)}
+					<path d="M 584,520 C 590,700 596,900 600,1470" stroke={CARD_SH} strokeWidth={14} fill="none" />
+					{[640, 740, 840, 940, 1040].map((yy) => <circle key={yy} cx={584 + (yy - 520) * 0.02} cy={yy} r={7} fill="#c69a62" stroke="#6e4a25" strokeWidth={1.3} />)}
+					<path d="M 340,600 C 330,760 340,960 346,1460" stroke={CARD_DEEP} strokeWidth={30} opacity={0.45} filter="url(#blur8)" fill="none" />
+					<path d="M 690,580 C 700,760 702,960 702,1460" stroke={CARD_DEEP} strokeWidth={24} opacity={0.5} filter="url(#blur8)" fill="none" />
+					<path d="M 420,720 C 470,760 540,762 580,740" stroke={CARD_DEEP} strokeWidth={10} opacity={0.4} filter="url(#blur4)" fill="none" />
+				</g>
+				{/* shoulders covered by the hijab */}
+				<path d="M 372,522 C 420,536 470,520 520,500 C 580,500 640,506 694,512 C 704,540 690,566 664,584 C 620,640 560,668 512,664 C 456,660 404,620 374,580 C 360,560 360,540 372,522 Z" fill="url(#hijabGrad)" stroke={C.hijLine} strokeWidth={2} />
+				<path d="M 392,560 C 440,610 520,632 600,610 M 420,590 C 470,630 540,646 620,620" stroke={C.hijDeep} strokeWidth={2.2} fill="none" opacity={0.5} filter="url(#blur2)" />
+				<path d="M 400,575 C 450,622 530,640 610,615" stroke={C.hijLight} strokeWidth={6} fill="none" opacity={0.5} filter="url(#blur4)" />
+			</g>
+			{P.farInFront && farArm}
+			<g transform={`rotate(${tilt} 566 470)`}><Head34 P={P} /></g>
+			{mimoOnShoulder}
+			<g transform={`translate(${SHOULDER_NEAR[0]},${SHOULDER_NEAR[1]})`}><Arm a={near} hand={P.nearHand ?? 'relaxed'} /></g>
+		</g>
+	);
+};

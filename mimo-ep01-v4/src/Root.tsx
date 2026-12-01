@@ -2,6 +2,8 @@ import React from 'react';
 import {Composition, continueRender, delayRender, staticFile} from 'remotion';
 import {Episode} from './Episode';
 import {Episode4} from './Episode4';
+import {H34Test} from './H34Test';
+import {Preview5} from './Preview5';
 import {Preview} from './Preview';
 import {HindSheet} from './hind2/Sheet';
 import {Lineup} from './Lineup';
@@ -23,5 +25,7 @@ export const Root: React.FC = () => (
 		{/* full episode: 97.567 s narration -> 2928 frames */}
 		<Composition id="MimoEP01" component={Episode} durationInFrames={2928} fps={30} width={1080} height={1920} />
 		<Composition id="MimoEP01v4" component={Episode4} durationInFrames={2928} fps={30} width={1080} height={1920} />
+		<Composition id="H34Test" component={H34Test} durationInFrames={1} fps={30} width={2400} height={1400} />
+		<Composition id="Preview5" component={Preview5} durationInFrames={450} fps={30} width={1080} height={1920} />
 	</>
 );

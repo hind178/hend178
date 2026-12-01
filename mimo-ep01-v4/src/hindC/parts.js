@@ -991,5 +991,5 @@ function armUpper(id) {
 function armLower(id) {
   return `<clipPath id="${id}L"><path d="M200,712 L440,712 L440,1200 L200,1200 Z"/></clipPath><g clip-path="url(#${id}L)">${armRaw(id)}</g>`;
 }
-export const HIND = {FACE_HOLE, HIJAB_HEAD, defs, hijabBack, trousers, sneakers, blouseStrip, cardigan, armUpper, armLower, watch, face, underCap,
+export const HIND = {eye, FACE_HOLE, HIJAB_HEAD, defs, hijabBack, trousers, sneakers, blouseStrip, cardigan, armUpper, armLower, watch, face, underCap,
   hijabFront: hijabFrontOnly, hijabWrap, hijabTail, tailBorder, C};
