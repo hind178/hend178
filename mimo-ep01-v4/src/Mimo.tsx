@@ -10,6 +10,8 @@ export type MimoPose = {
 	headTurn?: number; tailFlick?: number; ear?: number; turnNut?: number;
 	age?: number; // 0 = two-month baby, 1 = adult
 	run?: number; runPh?: number; // bounding gait
+	sleep?: number; // 0..1 curled asleep: eyes shut, head down, slow deep breathing
+	knock?: number; // 0..1 front paw raised, tapping
 };
 
 const mix = (a: string, b: string, k: number) => {
@@ -105,13 +107,14 @@ export const Nut: React.FC<{kind: 'pistachio' | 'walnut' | 'bread'}> = ({kind}) 
 	);
 
 export const Mimo: React.FC<{x: number; y: number; scale?: number; flip?: boolean; pose: MimoPose}> = ({x, y, scale = 1, flip, pose}) => {
-	const {t, tilt = 0, hold = 1, nibble = 0, food = null, headTurn = 0, tailFlick = 0, ear = 0, turnNut = 0, age = 1, run = 0, runPh = 0} = pose;
+	const {t, tilt = 0, hold = 1, nibble = 0, food = null, headTurn = 0, tailFlick = 0, ear = 0, turnNut = 0, age = 1, run = 0, runPh = 0, sleep = 0, knock = 0} = pose;
 	const rs = Math.sin(runPh), hs = 1 + 0.32 * (1 - age), es = 1 + 0.28 * (1 - age);
 	const chew = nibble * Math.max(0, wave(t, 3.2)) * (wave(t, 0.4) > -0.3 ? 1 : 0);
-	const b = blink(t, 2);
-	const breathe = 1 + 0.012 * wave(t, 0.9);
+	const b = sleep > 0.5 ? 0.05 : blink(t, 2);
+	const breathe = 1 + (0.012 * (1 - sleep) + 0.03 * sleep) * wave(t, 0.9 - 0.55 * sleep);
 	const pawIdle = (1 - Math.min(1, nibble * 2)) * (3 * Math.sin(t * 2 * Math.PI * 0.55) + 2 * Math.sin(t * 2 * Math.PI * 1.3 + 0.7));
-	const up = -12 * (1 - hold) + (-122 - 7 * chew) * hold + run * 38 * rs + pawIdle;
+	const tap = knock * (-70 + 16 * Math.max(0, Math.sin(t * 2 * Math.PI * 2.6)));
+	const up = tap + -12 * (1 - hold) + (-122 - 7 * chew) * hold + run * 38 * rs + pawIdle;
 	const fore = 10 * (1 - hold) + (-38 + 4 * chew) * hold;
 	const earRot = ear * 10 * Math.max(0, wave(t, 6)) + 9 * Math.pow(Math.max(0, Math.sin(t * 2 * Math.PI * 0.37 + 1.3)), 14);
 	return (
@@ -131,7 +134,7 @@ export const Mimo: React.FC<{x: number; y: number; scale?: number; flip?: boolea
 				<path d="M 50,-2 l 6,4 M 42,-3 l 5,5 M 34,-4 l 4,6" stroke={C.line} strokeWidth={0.9} strokeLinecap="round" />
 				<g transform="translate(34,-118)"><FrontLeg up={up + 6} fore={fore} far /></g>
 				{/* head */}
-				<g transform={`translate(30,-150) rotate(${-headTurn + 2 * chew}) scale(${hs}) translate(-30,150)`}>
+				<g transform={`translate(30,-150) rotate(${-headTurn + 2 * chew - 22 * sleep}) scale(${hs}) translate(-30,150)`}>
 					<path d="M 4,-206 C 2,-232 10,-248 16,-254 C 24,-242 28,-226 24,-208 Z" fill={C.furSh} stroke={C.line} strokeWidth={1} />
 					<g filter="url(#mSoft)">
 						<path d="M -2,-182 C -4,-215 30,-228 52,-214 C 66,-205 78,-192 86,-180 C 92,-172 88,-162 78,-160 C 64,-150 40,-146 22,-152 C 4,-158 -2,-168 -2,-182 Z" fill="url(#mFur)" stroke={C.line} strokeWidth={1.1} />
