@@ -9,7 +9,9 @@ description: >-
   the position in lots from a fixed risk per trade, run a PASS/BLOCK risk
   check (news blackout, spread, daily loss, margin, currency exposure,
   Friday cutoff, no chasing), then show a MetaTrader 5 ticket the user
-  enters by hand after typing yes. Never places orders. Demo account first.
+  approves by typing yes. The approved ticket is entered by hand or handed
+  to the bundled FxTicketBridge EA, which re-checks it and opens it once on
+  a demo account. Claude never places orders itself. Demo account first.
   Use when the user says "forex", "فوركس", "scan the pairs", "EURUSD
   setup", "London breakout", "Asian range", "how many lots", "lot size",
   "pip value", "حجم اللوت", "كم لوت", "خطة صفقة", "وقف الخسارة", "is there
@@ -50,6 +52,8 @@ $F ticket show                              # the ticket in plain words + the MT
 $F ticket approve --index 1 --reply "<the user's words, verbatim>"
 $F ticket result --id 1 --exit 1.08310      # or --pnl -9.60 from the MT5 statement
 $F journal --out forex/journal.csv          # every trade, a CSV that opens in Excel
+$F ticket approve --index 1 --reply "yes" --mt5-dir auto   # also hand it to the EA (Windows)
+$F ticket sync --mt5-dir auto               # read what the EA did into the journal
 ```
 
 Common flags: `--now "2026-12-08 09:00" --tz london` pins the clock,
@@ -89,12 +93,16 @@ times the daily ATR), `price:P`. Target rules: `2R` (default), `pips:N`,
 | commissions | the spread is the cost; it is charged in R on every replay and in the size |
 | one stock | currency exposure: long EURUSD and long GBPUSD are both short USD |
 | close of day | flat by the session end, and no new trades after Friday 12:00 New York (weekend gap) |
-| Alpaca MCP order | a MetaTrader 5 ticket the user enters by hand; this tool has no broker connection |
+| Alpaca MCP order | a MetaTrader 5 ticket, entered by hand or by the FxTicketBridge EA after the user's yes |
 
 ## Rules for Claude
 
-1. **Never place, or claim to place, an order.** The ticket is entered by the
-   user in MetaTrader. Never ask for broker passwords or API keys in chat.
+1. **Never place, or claim to place, an order yourself.** An order reaches
+   the market only through `ticket approve` with the user's own yes: either
+   the user types it into MetaTrader, or the EA reads it. Never write to
+   `fx_signals.csv` by hand, never edit `fx_done.csv`, never change EA inputs
+   such as `AllowLive`. Never ask for broker passwords or API keys in chat.
+   Report what the EA did only from `ticket sync` output.
 2. **Order of steps.** `risk` must PASS the exact order (matched by
    fingerprint, same trading day) before `ticket approve`. If anything in the
    order changes, run `size` and `risk` again.
@@ -116,6 +124,41 @@ times the daily ATR), `price:P`. Target rules: `2R` (default), `pips:N`,
    (Baghdad by default) as the tool does.
 8. **News is a rule, not a footnote.** If no calendar is loaded, say so
    plainly and suggest checking one before entering.
+
+## The MT5 bridge (FxTicketBridge EA)
+
+`mt5/FxTicketBridge.mq5` is an Expert Advisor that opens only approved
+tickets. Set it up once on the user's Windows PC:
+
+1. In MetaTrader 5: File > Open Data Folder, then `MQL5/Experts`. Copy
+   `FxTicketBridge.mq5` there. In MetaEditor (F4) open it and Compile (F7).
+2. Attach it to any one chart (one chart is enough: it handles every pair).
+   Tick "Allow Algo Trading" and switch on the Algo Trading button.
+3. Inputs: `SymbolSuffix` if the broker names pairs like `EURUSD.m`;
+   `MaxRiskPercent`, `MaxLots`, `MaxSpreadPips` as a second line of
+   defence; `AllowLive` stays false.
+4. In `forex/config.json` set `"mt5": {"common_dir": "auto"}` (or the full
+   path of `...\MetaQuotes\Terminal\Common\Files`), or pass `--mt5-dir auto`.
+
+How a ticket travels: `ticket approve` (after risk PASS and the user's yes)
+appends one line to `fx_signals.csv` with an id, the exact lots, SL, TP, an
+expiry (10 minutes, never past the entry window), the most the price may
+have run (`max_chase_r` x the stop) and the flat-by time. Every 2 seconds the
+EA reads the file and, for each id it has not handled, checks: not expired;
+demo account (a real account needs `AllowLive=true` AND a ticket approved
+with `"paper": false`); symbol exists; Algo Trading on; spread under the max
+(it waits); price has not run past the limit; price not through the SL or
+TP; lots within the broker's and `MaxLots`; loss at the SL under
+`MaxRiskPercent` of equity (computed by MT5 itself); enough free margin. It
+marks the id done BEFORE sending, so a ticket can go out at most once, sends
+a market order with SL and TP attached, closes the position at the flat-by
+time, and writes OPENED / CLOSED (with the real profit, swap and commission)
+/ REFUSED / EXPIRED / ERROR to `fx_results.csv`. `ticket sync` reads that
+back into the journal, so the daily-loss and trades-per-day limits use real
+fills. To stop everything: switch off Algo Trading or remove the EA.
+
+The EA was written without a compiler at hand: compile it in MetaEditor and
+run it on a demo account first. If MetaEditor reports an error, fix it there.
 
 ## Data
 
@@ -145,6 +188,8 @@ times the daily ATR), `price:P`. Target rules: `2R` (default), `pips:N`,
 | `forex/orders.json` | `size` | the order with lots, risk, margin, fingerprint |
 | `forex/state/risk.json` | `risk` | every verdict with its rules |
 | `forex/state/journal.json` | `ticket` | approvals, results, P&L; counts trades and losses for the daily limits |
+| `Common/Files/fx_signals.csv` | `ticket approve --mt5-dir` | approved tickets for the EA |
+| `Common/Files/fx_results.csv`, `fx_done.csv` | the EA | what the EA did; ids it has handled |
 
 ## Risk rules (config `risk`)
 

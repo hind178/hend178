@@ -43,5 +43,9 @@
     "max_spread_pips": {"default": 3.0, "GBPJPY": 4.0},
     "blocked_pairs": []
   },
+  "mt5": {
+    "common_dir": "",
+    "expiry_min": 10
+  },
   "setups": {}
 }

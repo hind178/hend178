@@ -165,6 +165,93 @@ def realized_today(j, day):
     return sum(e.get("pnl") or 0 for e in j if e.get("status") == "closed" and e.get("closed_day") == day)
 
 
+# ------------------------------------------------------------------ MT5 bridge
+# fx.py and the FxTicketBridge EA talk through two CSV files in MetaTrader's
+# shared folder (Terminal/Common/Files): fx.py appends approved tickets to
+# fx_signals.csv; the EA appends what it did to fx_results.csv.
+
+SIGNALS = "fx_signals.csv"
+RESULTS = "fx_results.csv"
+SIG_COLS = ["id", "fingerprint", "pair", "side", "lots", "entry", "sl", "tp", "max_dev_pips",
+            "expires_utc", "flat_utc", "mode"]
+
+
+def mt5_dir(args, cfg):
+    d = getattr(args, "mt5_dir", None) or (cfg.get("mt5") or {}).get("common_dir") or ""
+    if d == "auto":
+        appdata = os.environ.get("APPDATA")
+        if not appdata:
+            raise Stop("--mt5-dir auto works on Windows only; give the folder path instead")
+        d = os.path.join(appdata, "MetaQuotes", "Terminal", "Common", "Files")
+    if d and not os.path.isdir(d):
+        raise Stop("the MetaTrader folder %s does not exist" % d)
+    return d
+
+
+def send_signal(mdir, e, cfg, now):
+    m = cfg.get("mt5") or {}
+    expires = min(now + int(m.get("expiry_min", 10)) * 60, e["window_end"])
+    sig = {"id": "%d-%s" % (e["id"], e["fingerprint"][:6]), "fingerprint": e["fingerprint"],
+           "pair": e["pair"], "side": e["side"], "lots": "%.2f" % e["lots"],
+           "entry": fc.fmt(e["pair"], e["entry"]), "sl": fc.fmt(e["pair"], e["stop"]),
+           "tp": fc.fmt(e["pair"], e["target"]),
+           "max_dev_pips": "%.2f" % (cfg["risk"]["max_chase_r"] * e["stop_pips"]),
+           "expires_utc": int(expires), "flat_utc": int(e["flat"]),
+           "mode": "demo" if e["paper"] else "live"}
+    p = os.path.join(mdir, SIGNALS)
+    new = not os.path.exists(p)
+    with open(p, "a", newline="", encoding="ascii") as f:
+        if new:
+            f.write(",".join(SIG_COLS) + "\r\n")
+        f.write(",".join(str(sig[c]) for c in SIG_COLS) + "\r\n")
+    sig["expires"] = sig["expires_utc"]
+    return sig
+
+
+def read_results(mdir):
+    p = os.path.join(mdir, RESULTS)
+    if not os.path.exists(p):
+        return []
+    rows = []
+    with open(p, encoding="latin-1") as f:
+        for line in f:
+            parts = line.strip().split(",")
+            if len(parts) < 9 or parts[0] == "id":
+                continue
+            rows.append({"id": parts[0], "fingerprint": parts[1], "event": parts[2], "t": int(parts[3] or 0),
+                         "position": parts[4], "price": float(parts[5] or 0), "lots": float(parts[6] or 0),
+                         "profit": float(parts[7] or 0), "note": ",".join(parts[8:])})
+    return rows
+
+
+def sync_results(mdir, j, now):
+    """Apply the EA's results to the journal. Safe to run any number of times."""
+    by_sig = {e.get("signal_id"): e for e in j if e.get("signal_id")}
+    out = []
+    for r in read_results(mdir):
+        e = by_sig.get(r["id"])
+        if not e:
+            continue
+        key = "%s:%s" % (r["id"], r["event"])
+        if key in e.get("events", []):
+            continue
+        e.setdefault("events", []).append(key)
+        if r["event"] == "OPENED":
+            e.update(status="open", fill=r["price"], position=r["position"], lots_filled=r["lots"])
+            out.append("trade %d OPENED: %.2f lots %s at %s (position %s)"
+                       % (e["id"], r["lots"], e["pair"], fc.fmt(e["pair"], r["price"]), r["position"]))
+        elif r["event"] == "CLOSED":
+            e.update(status="closed", exit=r["price"], pnl=round(r["profit"], 2), closed_at=r["t"] or now,
+                     closed_day=fc.fx_day(r["t"] or now).isoformat(), close_reason=r["note"],
+                     r=round(r["profit"] / e["risk_amount"], 2) if e.get("risk_amount") else None)
+            out.append("trade %d CLOSED (%s) at %s: %+.2f %s (%+.2fR)"
+                       % (e["id"], r["note"], fc.fmt(e["pair"], r["price"]), e["pnl"], e["currency"], e["r"] or 0))
+        elif r["event"] in ("REFUSED", "EXPIRED", "ERROR"):
+            e.update(status="cancelled", cancel_reason="%s: %s" % (r["event"], r["note"]))
+            out.append("trade %d not opened, %s: %s" % (e["id"], r["event"], r["note"]))
+    return out or ["nothing new from the EA"]
+
+
 # ------------------------------------------------------------------ commands
 
 def cmd_init(args, cfg):
@@ -659,9 +746,30 @@ def cmd_ticket(args, cfg):
                  mode="paper" if o["paper"] else "live")
         j.append(e)
         save_journal(args, j)
+        mdir = mt5_dir(args, cfg)
+        if mdir:
+            sig = send_signal(mdir, e, cfg, now)
+            e["signal_id"] = sig["id"]
+            save_journal(args, j)
+            print("Approved as trade %d (%s) and handed to the FxTicketBridge EA:" % (e["id"], e["mode"]))
+            print(ticket_text(o, cfg))
+            print("  signal %s, valid until %s, refused by the EA if the price ran more than %s pips"
+                  % (sig["id"], tstr(sig["expires"], "london", cfg), sig["max_dev_pips"]))
+            print("  file: %s" % os.path.join(mdir, SIGNALS))
+            print("Then: fx.py ticket sync   (reads what the EA did into the journal)")
+            return
         print("Approved as trade %d (%s). Enter it yourself in MetaTrader now:" % (e["id"], e["mode"]))
         print(ticket_text(o, cfg))
         print("Afterwards: fx.py ticket result --id %d --exit PRICE (or --pnl AMOUNT from your statement)" % e["id"])
+        return
+    if args.action == "sync":
+        mdir = mt5_dir(args, cfg)
+        if not mdir:
+            raise Stop("no MetaTrader folder: set mt5.common_dir in the config or pass --mt5-dir")
+        j = journal(args)
+        for line in sync_results(mdir, j, now):
+            print(line)
+        save_journal(args, j)
         return
     j = journal(args)
     e = next((x for x in j if x["id"] == args.id), None)
@@ -772,8 +880,9 @@ def main(argv=None):
     p.add_argument("--price", type=float, help="current price (else the latest bar)")
     p.add_argument("--no-price", action="store_true")
     p.add_argument("--spread", type=float, help="live spread in pips from MetaTrader")
-    p = sub.add_parser("ticket", parents=[common], help="show / approve / result / cancel")
-    p.add_argument("action", choices=["show", "approve", "result", "cancel"])
+    p = sub.add_parser("ticket", parents=[common], help="show / approve / result / cancel / sync")
+    p.add_argument("action", choices=["show", "approve", "result", "cancel", "sync"])
+    p.add_argument("--mt5-dir", help="MetaTrader Common/Files folder for the EA bridge, or auto (Windows)")
     p.add_argument("--index", type=int, default=1)
     p.add_argument("--reply", help="the user's reply, word for word")
     p.add_argument("--id", type=int)

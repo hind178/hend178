@@ -351,6 +351,65 @@ class Pipeline(unittest.TestCase):
         self.assertIn("weekend gap", out)          # Friday 18:00 London = 13:00 New York, after the cutoff
         self.assertIn("stale", out)
 
+    def approve_via_bridge(self, mdir):
+        now = ["--now", "2026-12-08 09:00"]
+        self.run_fx("plan", "EURUSD", "--side", "long", "--entry", "1.10000", "--at", "08:55",
+                    "--stop", "pips:15", "--target", "2R", "--write", *now)
+        self.run_fx("size", "--write", *now)
+        self.run_fx("risk", "--price", "1.10010", *now)
+        return self.run_fx("ticket", "approve", "--reply", "yes", "--mt5-dir", mdir, *now)
+
+    def test_bridge_signal(self):
+        mdir = os.path.join(self.tmp.name, "Common", "Files")
+        os.makedirs(mdir)
+        code, out = self.approve_via_bridge(mdir)
+        self.assertEqual(code, 0, out)
+        self.assertIn("FxTicketBridge EA", out)
+        with open(os.path.join(mdir, "fx_signals.csv"), encoding="ascii", newline="") as f:
+            lines = f.read().split("\r\n")
+        self.assertEqual(lines[0], ",".join(fx.SIG_COLS))
+        row = dict(zip(fx.SIG_COLS, lines[1].split(",")))
+        fp = load(self.dir, "orders.json")[0]["fingerprint"]
+        self.assertEqual(row["id"], "1-" + fp[:6])
+        self.assertEqual((row["pair"], row["side"], row["lots"]), ("EURUSD", "long", "0.06"))
+        self.assertEqual((row["entry"], row["sl"], row["tp"]), ("1.10000", "1.09850", "1.10300"))
+        self.assertEqual(row["max_dev_pips"], "3.75")                   # 0.25R of 15 pips
+        self.assertEqual(int(row["expires_utc"]), ep(2026, 12, 8, 9, 10))  # 10 minutes
+        self.assertEqual(int(row["flat_utc"]), ep(2026, 12, 8, 16))
+        self.assertEqual(row["mode"], "demo")
+
+    def test_bridge_sync(self):
+        mdir = os.path.join(self.tmp.name, "Files")
+        os.makedirs(mdir)
+        self.approve_via_bridge(mdir)
+        sid = load(self.dir, "state/journal.json")[0]["signal_id"]
+        with open(os.path.join(mdir, "fx_results.csv"), "w", newline="") as f:   # what the EA writes
+            f.write("id,fingerprint,event,time_utc,position,price,lots,profit,note\r\n")
+            f.write("%s,abc,OPENED,%d,5551234,1.10003,0.06,0.00,fx-abc\r\n" % (sid, ep(2026, 12, 8, 9, 1)))
+        code, out = self.run_fx("ticket", "sync", "--mt5-dir", mdir, "--now", "2026-12-08 09:05")
+        self.assertIn("OPENED: 0.06 lots EURUSD at 1.10003 (position 5551234)", out)
+        e = load(self.dir, "state/journal.json")[0]
+        self.assertEqual((e["status"], e["fill"]), ("open", 1.10003))
+        with open(os.path.join(mdir, "fx_results.csv"), "a", newline="") as f:
+            f.write("%s,abc,CLOSED,%d,5551234,1.10300,0.06,17.40,target\r\n" % (sid, ep(2026, 12, 8, 11)))
+        code, out = self.run_fx("ticket", "sync", "--mt5-dir", mdir, "--now", "2026-12-08 11:05")
+        self.assertIn("CLOSED (target) at 1.10300: +17.40 USD", out)
+        code, out = self.run_fx("ticket", "sync", "--mt5-dir", mdir, "--now", "2026-12-08 11:06")
+        self.assertIn("nothing new", out)                                 # idempotent
+        e = load(self.dir, "state/journal.json")[0]
+        self.assertEqual((e["status"], e["pnl"], e["r"]), ("closed", 17.4, 1.81))
+
+    def test_bridge_refused_cancels(self):
+        mdir = os.path.join(self.tmp.name, "Files")
+        os.makedirs(mdir)
+        self.approve_via_bridge(mdir)
+        sid = load(self.dir, "state/journal.json")[0]["signal_id"]
+        with open(os.path.join(mdir, "fx_results.csv"), "w", newline="") as f:
+            f.write("%s,abc,REFUSED,%d,0,0,0.06,0,price ran 5.0 pips past the entry\r\n" % (sid, ep(2026, 12, 8, 9)))
+        code, out = self.run_fx("ticket", "sync", "--mt5-dir", mdir, "--now", "2026-12-08 09:05")
+        self.assertIn("not opened, REFUSED", out)
+        self.assertEqual(load(self.dir, "state/journal.json")[0]["status"], "cancelled")
+
     def test_refuses_untriggered_plan(self):
         code, out = self.run_fx("plan", "EURUSD", "--side", "long", "--now", "2026-12-08 06:00")
         self.assertEqual(code, 1)
