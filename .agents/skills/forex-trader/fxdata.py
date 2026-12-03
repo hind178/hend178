@@ -17,7 +17,15 @@ from datetime import datetime, timedelta
 import fxcore as fc
 
 UA = "Mozilla/5.0 (compatible; forex-trader-skill/1.0)"
-YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{sym}=X?interval={iv}&range={rg}"
+YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{sym}?interval={iv}&range={rg}"
+
+
+def yahoo_symbol(pair):
+    """EURUSD -> EURUSD=X. Gold and silver have no spot series on Yahoo, so
+    they use the COMEX futures (GC=F, SI=F): same ounces, but the futures
+    price sits a few dollars away from spot. Prefer your broker's MT5 bars."""
+    m = fc.metal(pair)
+    return m["yahoo"] if m else fc.norm_pair(pair) + "=X"
 CALENDAR = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
 
 
@@ -61,7 +69,7 @@ def parse_yahoo(raw):
 
 
 def fetch_bars(pair, interval="5m", rng="60d"):
-    raw = http_get(YAHOO.format(sym=fc.norm_pair(pair), iv=interval, rg=rng))
+    raw = http_get(YAHOO.format(sym=yahoo_symbol(pair), iv=interval, rg=rng))
     return parse_yahoo(raw)
 
 

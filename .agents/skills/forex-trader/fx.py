@@ -86,6 +86,13 @@ def setup_of(cfg, name):
     return s
 
 
+def dist(pair, pips):
+    """'30.3 pips', or for metals '30.3 pips ($3.03)'."""
+    if fc.is_metal(pair):
+        return "%.1f pips ($%.2f)" % (pips, pips * fc.pip_size(pair))
+    return "%.1f pips" % pips
+
+
 def spread_of(cfg, pair):
     sp = cfg.get("spreads_pips", {})
     return float(sp.get(pair, sp.get("default", 2.0)))
@@ -101,14 +108,18 @@ def tstr(t, zone, cfg, with_day=False):
     return s
 
 
+_NOTED = set()
+
+
 def get_bars(pair, args, cfg, quiet=False):
     """Bars for a pair: --csv / --csv-dir first, else Yahoo with a 2-minute cache."""
     pair = fc.norm_pair(pair)
     if getattr(args, "csv", None):
         return fd.load_csv(args.csv, args.csv_tz)
     if getattr(args, "csv_dir", None):
+        names = [pair] + [a for a, v in fc.ALIASES.items() if v == pair]
         for f in sorted(os.listdir(args.csv_dir)):
-            if f.upper().startswith(pair) and f.lower().endswith((".csv", ".txt")):
+            if f.upper().startswith(tuple(names)) and f.lower().endswith((".csv", ".txt")):
                 return fd.load_csv(os.path.join(args.csv_dir, f), args.csv_tz)
         raise Stop("no CSV for %s in %s (name it %s....csv)" % (pair, args.csv_dir, pair))
     cp = path(args, "cache", "%s-5m.json" % pair)
@@ -118,6 +129,10 @@ def get_bars(pair, args, cfg, quiet=False):
     if args.offline:
         raise Stop("--offline and no cached bars for %s" % pair)
     bars, _ = fd.fetch_bars(pair)
+    if fc.is_metal(pair) and pair not in _NOTED:
+        _NOTED.add(pair)
+        print("(note: %s comes from Yahoo's %s futures, a few dollars away from your broker's spot price. "
+              "For real levels use your MT5 bars: --csv-dir)" % (pair, fd.yahoo_symbol(pair)))
     write_json(cp, {"fetched": int(_time.time()), "pair": pair, "bars": bars})
     return bars
 
@@ -173,7 +188,7 @@ def realized_today(j, day):
 SIGNALS = "fx_signals.csv"
 RESULTS = "fx_results.csv"
 SIG_COLS = ["id", "fingerprint", "pair", "side", "lots", "entry", "sl", "tp", "max_dev_pips",
-            "expires_utc", "flat_utc", "mode"]
+            "expires_utc", "flat_utc", "mode", "pip_size", "max_spread_pips"]
 
 
 def mt5_dir(args, cfg):
@@ -197,7 +212,10 @@ def send_signal(mdir, e, cfg, now):
            "tp": fc.fmt(e["pair"], e["target"]),
            "max_dev_pips": "%.2f" % (cfg["risk"]["max_chase_r"] * e["stop_pips"]),
            "expires_utc": int(expires), "flat_utc": int(e["flat"]),
-           "mode": "demo" if e["paper"] else "live"}
+           "mode": "demo" if e["paper"] else "live",
+           "pip_size": repr(fc.pip_size(e["pair"])),
+           "max_spread_pips": "%.1f" % float(cfg["risk"]["max_spread_pips"].get(
+               e["pair"], cfg["risk"]["max_spread_pips"].get("default", 3.0)))}
     p = os.path.join(mdir, SIGNALS)
     new = not os.path.exists(p)
     with open(p, "a", newline="", encoding="ascii") as f:
@@ -269,7 +287,9 @@ def cmd_sessions(args, cfg):
     ok, why = fc.market_status(datetime.fromtimestamp(now, fc.UTC))
     print("Now: %s | %s | %s | %s" % tuple(fc.to_local(now, z).strftime("%a %H:%M ") + fc.ZONE_LABEL[z]
                                           for z in ("utc", "london", "newyork", cfg.get("display_zone", "baghdad"))))
-    print("Market: %s" % ("OPEN" if ok else "CLOSED (%s)" % why))
+    print("Forex: %s" % ("OPEN" if ok else "CLOSED (%s)" % why))
+    gok, gwhy = fc.market_status(datetime.fromtimestamp(now, fc.UTC), "XAUUSD")
+    print("Gold:  %s" % ("OPEN" if gok else "CLOSED (%s)" % gwhy))
     print()
     for name in sorted(merge(fc.SETUPS, cfg.get("setups") or {})):
         s = setup_of(cfg, name)
@@ -432,12 +452,12 @@ def cmd_plan(args, cfg):
     plan["news_in_trade"] = [{"t": e["t"], "currency": e["currency"], "title": e["title"]} for e in news]
     print("PLAN %s %s (%s)" % (side.upper(), pair, s["name"]))
     print("  entry   %s at %s" % (fc.fmt(pair, entry), tstr(entry_time, s["zone"], cfg)))
-    print("  stop    %s  %s  = %.1f pips at risk" % (fc.fmt(pair, stop), stop_m, risk_p))
-    print("  target  %s  %s  = %.1f pips, %.2fR" % (fc.fmt(pair, target), tgt_m, tgt_p, plan["target_r"]))
+    print("  stop    %s  %s  = %s at risk" % (fc.fmt(pair, stop), stop_m, dist(pair, risk_p)))
+    print("  target  %s  %s  = %s, %.2fR" % (fc.fmt(pair, target), tgt_m, dist(pair, tgt_p), plan["target_r"]))
     print("  flat by %s either way" % tstr(ev["flat"], s["zone"], cfg))
-    print("  spread  ~%.1f pips = %.2fR of cost on every trade" % (spread, spread / risk_p))
+    print("  spread  ~%s = %.2fR of cost on every trade" % (dist(pair, spread), spread / risk_p))
     if a:
-        print("  daily ATR %.1f pips; stop is %.0f%% of it" % (fc.to_pips(pair, a), 100 * risk_p / fc.to_pips(pair, a)))
+        print("  daily ATR %s; stop is %.0f%% of it" % (dist(pair, fc.to_pips(pair, a)), 100 * risk_p / fc.to_pips(pair, a)))
     for e in news:
         print("  ! %s %s during the trade: %s" % (tstr(e["t"], s["zone"], cfg), e["currency"], e["title"]))
     if args.write:
@@ -540,7 +560,7 @@ def cmd_size(args, cfg):
              "spread_pips": plan["spread_pips"], "paper": bool(cfg.get("paper", True)), "rates": rates,
              "decided_by": z["decided_by"]}
     order["fingerprint"] = fc.fingerprint(order)
-    print("SIZE %s %s: %.2f lots (%s units)" % (plan["side"].upper(), pair, z["lots"], "{:,}".format(z["units"])))
+    print("SIZE %s %s: %.2f lots (%s)" % (plan["side"].upper(), pair, z["lots"], fc.unit_label(pair, z["units"])))
     print("  balance %.2f %s, risk allowed %.2f %s (%.2f%%)" % (bal, cur, risk_amount, cur, 100 * risk_amount / bal))
     print("  one pip on 1 lot = %.2f %s; stop %.1f pips + spread %.1f = %.2f %s per lot"
           % (z["pip_value_per_lot"], cur, z["stop_pips"], plan["spread_pips"], z["loss_per_lot"], cur))
@@ -564,7 +584,7 @@ def risk_check(order, cfg, now, j, events, cal_fetched, price, live_spread=None)
         out.append({"status": st, "rule": rule, "msg": msg})
 
     nowdt = datetime.fromtimestamp(now, fc.UTC)
-    ok, why = fc.market_status(nowdt)
+    ok, why = fc.market_status(nowdt, pair)
     add("PASS" if ok else "BLOCK", "market", "open" if ok else why)
     if pair in [fc.norm_pair(p) for p in R.get("blocked_pairs", [])]:
         add("BLOCK", "blocked", "%s is on your blocked list" % pair)
@@ -707,13 +727,13 @@ def ticket_text(o, cfg):
     cur = o["currency"]
     mt = "Buy" if o["side"] == "long" else "Sell"
     return "\n".join([
-        "  %s %.2f lots %s (%s units of %s)  [%s]" % (mt.upper(), o["lots"], p, "{:,}".format(o["units"]),
-                                                      p[:3], "DEMO / PAPER" if o["paper"] else "LIVE MONEY"),
+        "  %s %.2f lots %s (%s)  [%s]" % (mt.upper(), o["lots"], p, fc.unit_label(p, o["units"]),
+                                          "DEMO / PAPER" if o["paper"] else "LIVE MONEY"),
         "  entry   %s  market order now (do not chase: re-plan if it ran away)" % fc.fmt(p, o["entry"]),
-        "  stop    %s  %.1f pips -> loss at the stop about %.2f %s" % (fc.fmt(p, o["stop"]), o["stop_pips"],
-                                                                     o["risk_amount"], cur),
-        "  target  %s  %.1f pips -> profit about %.2f %s (%.2fR)" % (fc.fmt(p, o["target"]), o["target_pips"],
-                                                                    o["reward_amount"], cur, o["target_r"]),
+        "  stop    %s  %s -> loss at the stop about %.2f %s" % (fc.fmt(p, o["stop"]), dist(p, o["stop_pips"]),
+                                                               o["risk_amount"], cur),
+        "  target  %s  %s -> profit about %.2f %s (%.2fR)" % (fc.fmt(p, o["target"]), dist(p, o["target_pips"]),
+                                                              o["reward_amount"], cur, o["target_r"]),
         "  close it by %s whatever happens" % tstr(o["flat"], fc.SETUPS.get(o["setup"], {"zone": "london"})["zone"], cfg),
         "  MT5: Symbol %s | Type %s | Volume %.2f | SL %s | TP %s | Comment fx-%s"
         % (p, mt, o["lots"], fc.fmt(p, o["stop"]), fc.fmt(p, o["target"]), o["fingerprint"][:6]),
@@ -789,7 +809,7 @@ def cmd_ticket(args, cfg):
         quote = fc.split_pair(e["pair"])[1]
         rates = dict(e.get("rates") or {})
         rates[e["pair"]] = args.exit
-        pnl = sg * (args.exit - e["entry"]) * fc.CONTRACT * e["lots"] * fc.convert(1.0, quote, e["currency"], rates)
+        pnl = sg * (args.exit - e["entry"]) * fc.contract_size(e["pair"]) * e["lots"] * fc.convert(1.0, quote, e["currency"], rates)
     e.update(status="closed", exit=args.exit, pnl=round(pnl, 2), closed_at=now,
              closed_day=fc.fx_day(now).isoformat(),
              r=round(pnl / e["risk_amount"], 2) if e.get("risk_amount") else None)

@@ -23,10 +23,21 @@ BAR_SEC = 300               # 5-minute bars
 CCY_ORDER = ["EUR", "GBP", "AUD", "NZD", "USD", "CAD", "CHF", "JPY"]
 
 
+# Metals quoted against a currency, like a pair: XAUUSD = dollars per ounce.
+# "pip" for gold is 0.10 dollar (10 points on the usual 2-digit MT5 quote);
+# for silver 0.01. One lot is 100 oz of gold, 5,000 oz of silver.
+METALS = {
+    "XAU": {"name": "gold", "contract": 100, "pip": 0.10, "digits": 2, "yahoo": "GC=F"},
+    "XAG": {"name": "silver", "contract": 5000, "pip": 0.01, "digits": 3, "yahoo": "SI=F"},
+}
+ALIASES = {"GOLD": "XAUUSD", "SILVER": "XAGUSD"}
+
+
 def norm_pair(sym):
     s = str(sym).upper().replace("/", "").replace("_", "").replace("=X", "").strip()
+    s = ALIASES.get(s, s)
     if len(s) != 6 or not s.isalpha():
-        raise ValueError("not a currency pair: %r (want six letters like EURUSD)" % sym)
+        raise ValueError("not a currency pair or metal: %r (want six letters like EURUSD or XAUUSD)" % sym)
     return s
 
 
@@ -35,12 +46,40 @@ def split_pair(sym):
     return s[:3], s[3:]
 
 
+def metal(sym):
+    """The metal's spec if `sym` is a metal (XAUUSD, XAGUSD), else None."""
+    return METALS.get(split_pair(sym)[0])
+
+
+def is_metal(sym):
+    return metal(sym) is not None
+
+
+def contract_size(sym):
+    m = metal(sym)
+    return m["contract"] if m else CONTRACT
+
+
 def pip_size(sym):
+    m = metal(sym)
+    if m:
+        return m["pip"]
     return 0.01 if split_pair(sym)[1] == "JPY" else 0.0001
 
 
 def digits(sym):
+    m = metal(sym)
+    if m:
+        return m["digits"]
     return 3 if split_pair(sym)[1] == "JPY" else 5
+
+
+def unit_label(sym, units):
+    """'5 oz of gold' or '6,000 EUR'."""
+    m = metal(sym)
+    if m:
+        return "%s oz of %s" % ("{:,}".format(units), m["name"])
+    return "%s %s" % ("{:,}".format(units), split_pair(sym)[0])
 
 
 def to_pips(sym, diff):
@@ -142,14 +181,20 @@ def hm(s):
     return int(h) * 60 + int(m)
 
 
-def market_status(u):
-    """(open?, reason). Forex runs Sunday 17:00 to Friday 17:00 New York time."""
+def market_status(u, sym=None):
+    """(open?, reason). Forex runs Sunday 17:00 to Friday 17:00 New York time.
+    Gold and silver open an hour later on Sunday (18:00) and stop for an hour
+    every day, 17:00-18:00 New York."""
     ny = to_local(u, "newyork")
     wd, t = ny.weekday(), ny.time()
-    if wd == 5 or (wd == 4 and t >= time(17)) or (wd == 6 and t < time(17)):
-        return False, "weekend: the market reopens Sunday 17:00 New York time"
+    met = sym is not None and is_metal(sym)
+    opens = time(18) if met else time(17)
+    if wd == 5 or (wd == 4 and t >= time(17)) or (wd == 6 and t < opens):
+        return False, "weekend: reopens Sunday %s New York time" % opens.strftime("%H:%M")
     if (ny.month, ny.day) in ((12, 25), (1, 1)):
         return False, "holiday: most brokers are closed on %s" % ny.strftime("%b %d")
+    if met and wd in (0, 1, 2, 3) and time(17) <= t < time(18):
+        return False, "daily break: metals trade again at 18:00 New York time"
     return True, "open"
 
 
@@ -580,6 +625,8 @@ def needed_rates(pair, account):
     base, quote = split_pair(pair)
     need = []
     for c in (quote, base):
+        if c in METALS:          # valued through its own quote (XAU -> USD -> account)
+            continue
         if c != account and market_name(c, account) != norm_pair(pair):
             need.append(market_name(c, account))
     return list(dict.fromkeys(need))
@@ -588,12 +635,12 @@ def needed_rates(pair, account):
 def pip_value(pair, account, rates, lots=1.0):
     """Value of one pip on `lots` lots, in the account currency."""
     quote = split_pair(pair)[1]
-    return CONTRACT * lots * pip_size(pair) * convert(1.0, quote, account, rates)
+    return contract_size(pair) * lots * pip_size(pair) * convert(1.0, quote, account, rates)
 
 
 def margin(pair, account, rates, lots, leverage):
     base = split_pair(pair)[0]
-    return CONTRACT * lots * convert(1.0, base, account, rates) / leverage
+    return contract_size(pair) * lots * convert(1.0, base, account, rates) / leverage
 
 
 def size_position(pair, entry, stop, account, rates, risk_amount, spread_pips,
@@ -628,7 +675,7 @@ def size_position(pair, entry, stop, account, rates, risk_amount, spread_pips,
         return out
     out["loss_at_stop"] = lots * loss_per_lot
     out["margin"] = lots * mpl
-    out["units"] = int(round(lots * CONTRACT))
+    out["units"] = int(round(lots * contract_size(pair)))
     return out
 
 

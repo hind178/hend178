@@ -234,20 +234,20 @@ def load(d, name):
         return json.load(f)
 
 
-def synthetic_csv(path, start=date(2026, 10, 26), days=46, seed=7):
+def synthetic_csv(path, start=date(2026, 10, 26), days=46, seed=7, price=1.1000, scale=1.0, sym="EURUSD"):
     """A random walk with a little intraday volatility shape, written as an MT5 export."""
     rng = random.Random(seed)
-    p = 1.1000
+    p = price
     off = fd.server_offset("mt5")
     with open(path, "w") as f:
         f.write("<DATE>\t<TIME>\t<OPEN>\t<HIGH>\t<LOW>\t<CLOSE>\t<TICKVOL>\t<VOL>\t<SPREAD>\n")
         t = datetime(start.year, start.month, start.day, tzinfo=U) - timedelta(hours=2)
         end = t + timedelta(days=days)
         while t < end:
-            ok, _ = fc.market_status(t)
+            ok, _ = fc.market_status(t, sym)
             if ok:
                 hour = t.hour
-                vol = 0.00025 if 7 <= hour < 17 else 0.0001
+                vol = (0.00025 if 7 <= hour < 17 else 0.0001) * scale
                 o = p
                 c = o + rng.gauss(0, vol)
                 h = max(o, c) + abs(rng.gauss(0, vol / 2))
@@ -257,6 +257,63 @@ def synthetic_csv(path, start=date(2026, 10, 26), days=46, seed=7):
                         % (s.strftime("%Y.%m.%d"), s.strftime("%H:%M:%S"), o, h, l, c))
                 p = c
             t += timedelta(minutes=5)
+
+
+class Gold(unittest.TestCase):
+    def test_spec(self):
+        self.assertEqual(fc.norm_pair("gold"), "XAUUSD")
+        self.assertEqual(fc.norm_pair("XAU/USD"), "XAUUSD")
+        self.assertEqual((fc.pip_size("XAUUSD"), fc.digits("XAUUSD"), fc.contract_size("XAUUSD")), (0.10, 2, 100))
+        self.assertEqual((fc.pip_size("XAGUSD"), fc.digits("XAGUSD"), fc.contract_size("XAGUSD")), (0.01, 3, 5000))
+        self.assertAlmostEqual(fc.to_pips("XAUUSD", 5.0), 50.0)          # $5 = 50 pips
+        self.assertEqual(fc.unit_label("XAUUSD", 5), "5 oz of gold")
+        self.assertEqual(fd.yahoo_symbol("XAUUSD"), "GC=F")
+        self.assertEqual(fd.yahoo_symbol("EURUSD"), "EURUSD=X")
+
+    def test_pip_value_and_size(self):
+        # 1 lot = 100 oz: a $0.10 pip = $10 a lot
+        self.assertAlmostEqual(fc.pip_value("XAUUSD", "USD", {}), 10.0)
+        # $5 stop = 50 pips + 3 pips spread = 53 x $10 = $530 a lot; $10 risk -> 0.0188 -> 0.01
+        z = fc.size_position("XAUUSD", 2650.0, 2645.0, "USD", {}, 10.0, 3.0)
+        self.assertEqual(z["lots"], 0.01)
+        self.assertAlmostEqual(z["loss_at_stop"], 5.30)
+        self.assertAlmostEqual(z["margin"], 26.50)                       # 100 oz x 2650 / 100 x 0.01
+        self.assertEqual(z["units"], 1)
+        # $20 stop with only $10 to risk: even 0.01 lot loses $20.30 -> refused
+        z = fc.size_position("XAUUSD", 2650.0, 2630.0, "USD", {}, 10.0, 3.0)
+        self.assertEqual(z["lots"], 0.0)
+
+    def test_other_account_currency(self):
+        self.assertEqual(fc.needed_rates("XAUUSD", "EUR"), ["EURUSD"])
+        rates = {"XAUUSD": 2650.0, "EURUSD": 1.10}
+        self.assertAlmostEqual(fc.pip_value("XAUUSD", "EUR", rates), 10.0 / 1.10)
+        self.assertAlmostEqual(fc.margin("XAUUSD", "EUR", rates, 1.0, 100), 2650 / 1.10)
+
+    def test_stop_target(self):
+        st = fc.stop_price("XAUUSD", "long", 2650.37, "pips:50")
+        self.assertEqual(st, 2645.37)
+        self.assertEqual(fc.target_price("XAUUSD", "long", 2650.37, st, "2R"), 2660.37)
+        st = fc.stop_price("XAUUSD", "short", 2650.37, "range-mid", 2652.0, 2641.25)
+        self.assertEqual(st, 2646.63)                                    # mid 2646.625, rounded up for a short
+
+    def test_hours(self):
+        # Monday 17:30 New York (22:30 UTC in December): gold's daily break, forex open
+        u = datetime(2026, 12, 7, 22, 30, tzinfo=U)
+        self.assertFalse(fc.market_status(u, "XAUUSD")[0])
+        self.assertTrue(fc.market_status(u, "EURUSD")[0])
+        # Sunday 17:30 New York: forex open, gold not yet
+        u = datetime(2026, 12, 6, 22, 30, tzinfo=U)
+        self.assertFalse(fc.market_status(u, "XAUUSD")[0])
+        self.assertTrue(fc.market_status(u, "EURUSD")[0])
+        self.assertTrue(fc.market_status(datetime(2026, 12, 8, 9, tzinfo=U), "XAUUSD")[0])
+
+    def test_usd_news_hits_gold(self):
+        ev = [{"t": 100, "currency": "USD", "impact": "High", "title": "CPI"}]
+        self.assertEqual(len(fc.events_for(ev, "XAUUSD", 0, 200, ["High"])), 1)
+
+    def test_exposure_counts_usd(self):
+        ex = fc.exposure([{"pair": "XAUUSD", "side": "long"}, {"pair": "EURUSD", "side": "long"}])
+        self.assertEqual((ex["XAU"], ex["USD"]), (1, -2))
 
 
 class Pipeline(unittest.TestCase):
@@ -282,7 +339,7 @@ class Pipeline(unittest.TestCase):
         now = ["--now", "2026-12-08 09:00"]           # Tuesday, London = UTC in December
         code, out = self.run_fx("sessions", *now)
         self.assertEqual(code, 0, out)
-        self.assertIn("Market: OPEN", out)
+        self.assertIn("Forex: OPEN", out)
         code, out = self.run_fx("scan", "--pairs", "EURUSD", *now)
         self.assertEqual(code, 0, out)
         self.assertIn("EURUSD", out)
@@ -377,6 +434,7 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(int(row["expires_utc"]), ep(2026, 12, 8, 9, 10))  # 10 minutes
         self.assertEqual(int(row["flat_utc"]), ep(2026, 12, 8, 16))
         self.assertEqual(row["mode"], "demo")
+        self.assertEqual((row["pip_size"], row["max_spread_pips"]), ("0.0001", "3.0"))
 
     def test_bridge_sync(self):
         mdir = os.path.join(self.tmp.name, "Files")
@@ -409,6 +467,42 @@ class Pipeline(unittest.TestCase):
         code, out = self.run_fx("ticket", "sync", "--mt5-dir", mdir, "--now", "2026-12-08 09:05")
         self.assertIn("not opened, REFUSED", out)
         self.assertEqual(load(self.dir, "state/journal.json")[0]["status"], "cancelled")
+
+    def test_gold_flow(self):
+        # broker names it GOLD: the file GOLD_M5.csv is found for XAUUSD
+        synthetic_csv(os.path.join(self.csvdir, "GOLD_M5.csv"), price=2650.0, scale=2650 / 1.1 * 1.6,
+                      seed=3, sym="XAUUSD")
+        now = ["--now", "2026-12-08 09:00"]
+        code, out = self.run_fx("scan", "--pairs", "XAUUSD", *now)
+        self.assertEqual(code, 0, out)
+        self.assertIn("XAUUSD", out)
+        code, out = self.run_fx("plan", "GOLD", "--side", "long", "--entry", "2650.00", "--at", "08:55",
+                                "--stop", "pips:60", "--target", "2R", "--write", *now)
+        self.assertEqual(code, 0, out)
+        plan = load(self.dir, "plan.json")
+        self.assertEqual((plan["pair"], plan["stop"], plan["target"]), ("XAUUSD", 2644.0, 2662.0))
+        code, out = self.run_fx("sim", "--runs", "1000", *now)
+        self.assertEqual(code, 0, out)
+        self.assertIn("TIME MACHINE LONG XAUUSD", out)
+        code, out = self.run_fx("size", "--write", "--balance", "5000", *now)
+        self.assertEqual(code, 0, out)
+        # 1% of 5000 = $50 / ((60 + 3) pips x $10) = 0.079 -> 0.07 lots = 7 oz
+        o = load(self.dir, "orders.json")[0]
+        self.assertEqual((o["lots"], o["units"]), (0.07, 7))
+        self.assertIn("7 oz of gold", out)
+        code, out = self.run_fx("risk", "--price", "2650.20", "--balance", "5000", *now)
+        self.assertIn("PASS", out.splitlines()[0], out)
+        mdir = os.path.join(self.tmp.name, "Files")
+        os.makedirs(mdir)
+        code, out = self.run_fx("ticket", "approve", "--reply", "yes", "--mt5-dir", mdir, "--balance", "5000", *now)
+        self.assertEqual(code, 0, out)
+        self.assertIn("MT5: Symbol XAUUSD | Type Buy | Volume 0.07 | SL 2644.00 | TP 2662.00", out)
+        with open(os.path.join(mdir, "fx_signals.csv"), encoding="ascii", newline="") as f:
+            row = dict(zip(fx.SIG_COLS, f.read().split("\r\n")[1].split(",")))
+        self.assertEqual((row["pip_size"], row["max_spread_pips"], row["max_dev_pips"]), ("0.1", "5.0", "15.00"))
+        # a 7 oz loss from 2650.00 to 2644.00 = -$42.00
+        code, out = self.run_fx("ticket", "result", "--id", "1", "--exit", "2644.00", "--balance", "5000", *now)
+        self.assertIn("-42.00 USD", out)
 
     def test_refuses_untriggered_plan(self):
         code, out = self.run_fx("plan", "EURUSD", "--side", "long", "--now", "2026-12-08 06:00")

@@ -28,9 +28,10 @@ input string ResultsFile     = "fx_results.csv";
 input string DoneFile        = "fx_done.csv";
 input string SymbolPrefix    = "";              // broker symbol prefix, if any
 input string SymbolSuffix    = "";              // e.g. ".m" or "m" for EURUSD.m / EURUSDm
+input string SymbolMap       = "";              // exact names, e.g. "XAUUSD=GOLD;XAGUSD=SILVER"
 input double MaxRiskPercent  = 2.0;             // refuse if the loss at SL > this % of equity
 input double MaxLots         = 2.0;             // refuse anything bigger
-input double MaxSpreadPips   = 3.0;             // wait while the spread is wider
+input double MaxSpreadPips   = 3.0;             // wait while the spread is wider (if the ticket sets none)
 input int    SlippagePoints  = 20;              // max slippage for the market order
 input int    PollSeconds     = 2;
 input bool   CloseAtFlatTime = true;            // close at the ticket's flat-by time
@@ -50,6 +51,8 @@ struct Signal
    datetime expires;
    datetime flat;
    string   mode;
+   double   pip;        // pip size from fx.py: 0.0001, 0.01 for JPY, 0.10 for gold
+   double   maxspread;  // spread limit in pips from fx.py's config
   };
 
 struct Tracked
@@ -182,6 +185,28 @@ void Wait(Signal &s, const string why)
    g_wait_why = why;
   }
 
+// fx.py's name -> the broker's name: SymbolMap first, else prefix + name + suffix.
+string BrokerSymbol(const string pair)
+  {
+   string items[];
+   int n = StringSplit(SymbolMap, ';', items);
+   for(int i = 0; i < n; i++)
+     {
+      string kv[];
+      if(StringSplit(items[i], '=', kv) == 2)
+        {
+         string k = kv[0], v = kv[1];
+         StringTrimLeft(k);
+         StringTrimRight(k);
+         StringTrimLeft(v);
+         StringTrimRight(v);
+         if(k == pair && StringLen(v) > 0)
+            return(v);
+        }
+     }
+   return(SymbolPrefix + pair + SymbolSuffix);
+  }
+
 bool ParseSignal(const string line, Signal &s)
   {
    string f[];
@@ -199,6 +224,8 @@ bool ParseSignal(const string line, Signal &s)
    s.expires = (datetime)StringToInteger(f[9]);
    s.flat    = (datetime)StringToInteger(f[10]);
    s.mode    = f[11];
+   s.pip       = (ArraySize(f) > 12) ? StringToDouble(f[12]) : 0.0;
+   s.maxspread = (ArraySize(f) > 13) ? StringToDouble(f[13]) : 0.0;
    return(StringLen(s.id) > 0);
   }
 
@@ -240,10 +267,10 @@ void Execute(Signal &s)
       Finish(s, "REFUSED", "unknown side " + s.side);
       return;
      }
-   string sym = SymbolPrefix + s.pair + SymbolSuffix;
+   string sym = BrokerSymbol(s.pair);
    if(!SymbolSelect(sym, true))
      {
-      Finish(s, "REFUSED", "symbol " + sym + " not found: set SymbolPrefix/SymbolSuffix");
+      Finish(s, "REFUSED", "symbol " + sym + " not found: set SymbolPrefix/SymbolSuffix or SymbolMap");
       return;
      }
    if(!TerminalInfoInteger(TERMINAL_TRADE_ALLOWED) || !MQLInfoInteger(MQL_TRADE_ALLOWED))
@@ -259,13 +286,14 @@ void Execute(Signal &s)
      }
    int    digits = (int)SymbolInfoInteger(sym, SYMBOL_DIGITS);
    double point  = SymbolInfoDouble(sym, SYMBOL_POINT);
-   double pip    = (digits == 3 || digits == 5) ? point * 10.0 : point;
+   double pip    = (s.pip > 0) ? s.pip : ((digits == 3 || digits == 5) ? point * 10.0 : point);
+   double spmax  = (s.maxspread > 0) ? s.maxspread : MaxSpreadPips;
    bool   buy    = (s.side == "long");
    double price  = buy ? tk.ask : tk.bid;
    double spread = (tk.ask - tk.bid) / pip;
-   if(spread > MaxSpreadPips)
+   if(spread > spmax)
      {
-      Wait(s, StringFormat("spread %.1f pips is over %.1f", spread, MaxSpreadPips));
+      Wait(s, StringFormat("spread %.1f pips is over %.1f", spread, spmax));
       return;
      }
    // no chasing: the price may not have run past the planned entry by more than maxdev

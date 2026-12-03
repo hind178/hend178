@@ -17,7 +17,8 @@ description: >-
   "pip value", "حجم اللوت", "كم لوت", "خطة صفقة", "وقف الخسارة", "is there
   news on USD", "economic calendar", "الأخبار الاقتصادية", "simulate this
   trade", "time machine", "risk check", "my trading journal", or
-  "adapt the day trader to forex".
+  "adapt the day trader to forex", "gold", "XAUUSD", "الذهب", "نقاط
+  بيع وشراء الذهب".
 argument-hint: "[command] [PAIR]"
 ---
 
@@ -125,6 +126,30 @@ times the daily ATR), `price:P`. Target rules: `2R` (default), `pips:N`,
 8. **News is a rule, not a footnote.** If no calendar is loaded, say so
    plainly and suggest checking one before entering.
 
+## Gold and silver (XAUUSD, XAGUSD)
+
+Metals run through the same steps as pairs: `scan --pairs XAUUSD`,
+`plan GOLD ...` (GOLD and SILVER are accepted names). What differs:
+
+| | gold XAUUSD | silver XAGUSD |
+| --- | --- | --- |
+| 1 lot | 100 oz | 5,000 oz |
+| pip | $0.10 (10 points on a 2-digit quote) | $0.01 |
+| pip value, 1 lot | $10 | $50 |
+| typical spread (config) | 3 pips = $0.30 | 3 pips = $0.03 |
+| hours | Sunday 18:00 to Friday 17:00 New York, daily break 17:00-18:00 | same |
+
+Brokers count gold "pips" differently, so the tool always prints the dollar
+distance beside it: `30.3 pips ($3.03)`. Gold is a dollar instrument: every
+high-impact USD event (NFP, CPI, FOMC) is news for it, and long gold counts
+as short USD in the exposure rule. Gold moves 2-3 times more than EURUSD in
+pips, so a small account often reaches only 0.01-0.03 lots at 1% risk, and
+`size` refuses a stop the minimum lot cannot afford: say so plainly, never
+raise the risk to make it fit. Yahoo has no spot gold, so it falls back to
+COMEX futures (GC=F), a few dollars away from spot; for real levels use the
+broker's MT5 bars (`--csv-dir`, a file named `XAUUSD_M5.csv` or `GOLD_M5.csv`).
+In the EA, set `SymbolMap` to `XAUUSD=GOLD` if the broker calls it GOLD.
+
 ## The MT5 bridge (FxTicketBridge EA)
 
 `mt5/FxTicketBridge.mq5` is an Expert Advisor that opens only approved
@@ -135,6 +160,7 @@ tickets. Set it up once on the user's Windows PC:
 2. Attach it to any one chart (one chart is enough: it handles every pair).
    Tick "Allow Algo Trading" and switch on the Algo Trading button.
 3. Inputs: `SymbolSuffix` if the broker names pairs like `EURUSD.m`;
+   `SymbolMap` for different names, e.g. `XAUUSD=GOLD`;
    `MaxRiskPercent`, `MaxLots`, `MaxSpreadPips` as a second line of
    defence; `AllowLive` stays false.
 4. In `forex/config.json` set `"mt5": {"common_dir": "auto"}` (or the full
