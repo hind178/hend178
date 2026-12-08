@@ -104,7 +104,8 @@ for (const c of sc.chords) {
 
 // ---- the influencer's jingle: bright, quick, mechanical (music box + a hollow bell) ----
 for (const n of sc.jingle) {
-  const t = clearT(n.t);
+  if (CLEAR.some((c) => Math.abs(n.t - c) < 0.2)) continue; // leave the shutter clicks alone
+  const t = n.t;
   const mb = I.musicBox(n.midi, { decay: 0.6 });
   shine.addMono(mb, t, 0.22, 0.25); dly.addMono(mb, t, 0.06);
   if (Math.abs(t - Math.round(t)) < 0.01) shine.addMono(I.bell(mtof(n.midi - 12), 0.25, 1.4, 2), t, 0.06, -0.2);
