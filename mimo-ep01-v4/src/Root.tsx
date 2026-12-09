@@ -35,6 +35,9 @@ export const Root: React.FC = () => (
 		{/* Episode 02: 122.279 s narration */}
 		<Composition id="MimoEP02" component={Episode02} durationInFrames={EP02_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="StoryReel" component={StoryReel} durationInFrames={REEL_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="StoryReelInk" component={StoryReel} defaultProps={{look: 'ink' as const}} durationInFrames={REEL_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="StoryReelPaper" component={StoryReel} defaultProps={{look: 'paper' as const}} durationInFrames={REEL_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="StoryReelDream" component={StoryReel} defaultProps={{look: 'dream' as const}} durationInFrames={REEL_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="MimoEP03" component={Episode03} durationInFrames={EP03_FRAMES} fps={30} width={1080} height={1920} />
 	</>
 );

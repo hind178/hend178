@@ -21,6 +21,8 @@ const toScreen = (p: number[], x: number, y: number, s: number) => [x + (p[0] - 
 const H34 = (x: number, y: number, s: number) => (p: number[]) => [x + (p[0] - 560) * s, y + (p[1] - 700) * s];
 const F_REST: A3 = [-6, 12, 0], N_REST: A3 = [6, -10, 0], N_CHEST: A3 = [-8, -125, 0];
 const INK = '#5a3a22';
+export type Look = 'base' | 'ink' | 'paper' | 'dream';
+const LookCtx = React.createContext<Look>('base');
 
 const Stage: React.FC<{children: React.ReactNode; cam?: string}> = ({children, cam}) => (
 	<svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{position: 'absolute'}}>
@@ -435,22 +437,29 @@ const Envelope: React.FC<{t: number}> = ({t}) => {
 		<path d="M 0,40 C -26,20 -26,0 -10,-2 C -3,-3 0,4 0,7 C 0,4 3,-3 10,-2 C 26,0 26,20 0,40 Z" fill="#e8605a" transform="translate(0,6)" />
 	</g>);
 };
+const CARD: Record<Look, {bg: string; glow: string; title: string; tf: string; tsize: number; tshadow: string; l2: string; f2: string; l3: string; line: string; env: string}> = {
+	base: {bg: 'radial-gradient(ellipse at 50% 40%, #6a3e22 0%, #3a2214 55%, #1e120a 100%)', glow: '#ffcf86', title: '#ffe2a8', tf: 'Aref Ruqaa', tsize: 92, tshadow: '0 4px 30px rgba(255,180,90,0.45)', l2: '#fbf3e1', f2: 'Tajawal', l3: '#f2c38a', line: '#c99a5c', env: 'none'},
+	ink: {bg: 'radial-gradient(ellipse at 50% 45%, #fbf3e1 0%, #efe0c2 60%, #d9c49a 100%)', glow: '#c9a46a', title: '#3a2414', tf: 'Amiri', tsize: 96, tshadow: 'none', l2: '#5a3a22', f2: 'Tajawal', l3: '#8a5a34', line: '#8a5a34', env: 'sepia(0.6)'},
+	paper: {bg: 'linear-gradient(180deg, #d9744a 0%, #c45a36 55%, #9a3e24 100%)', glow: '#ffd9a8', title: '#fff6e6', tf: 'Alexandria', tsize: 84, tshadow: '0 6px 0 rgba(90,30,10,0.45)', l2: '#fff6e6', f2: 'Alexandria', l3: '#ffe0b8', line: '#fff6e6', env: 'none'},
+	dream: {bg: 'radial-gradient(ellipse at 50% 35%, #3a4a8a 0%, #1e2450 50%, #0c0f26 100%)', glow: '#bcd0ff', title: '#e8eeff', tf: 'Aref Ruqaa', tsize: 92, tshadow: '0 0 30px rgba(160,190,255,0.85), 0 0 60px rgba(120,140,255,0.5)', l2: '#e8eeff', f2: 'Tajawal', l3: '#b8c8ff', line: '#9fb4ff', env: 'hue-rotate(185deg) saturate(0.7) brightness(1.1)'},
+};
 const F: React.FC = () => {
+	const look = React.useContext(LookCtx); const C = CARD[look];
 	const t = useT();
 	const l1 = ez(t, 0.2, 1.2, 0, 1), l2 = ez(t, 2.2, 3.0, 0, 1), l3 = ez(t, 3.0, 3.8, 0, 1);
 	const out = ez(t, 5.2, 5.7, 0, 1);
 	return (<AbsoluteFill>
-		<Fade d={10}><AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 40%, #6a3e22 0%, #3a2214 55%, #1e120a 100%)'}}>
+		<Fade d={10}><AbsoluteFill style={{background: C.bg}}>
 			<svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{position: 'absolute'}}>
 				<Defs /><SetDefs />
 				<defs><radialGradient id="rWarm" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stopColor="#ffe2a8" stopOpacity={0.9} /><stop offset="1" stopColor="#ffb860" stopOpacity={0} /></radialGradient></defs>
-				{Array.from({length: 26}, (_, i) => <circle key={i} cx={rnd(i, 1) * 1080} cy={((rnd(i, 2) * 1920 - t * (20 + 30 * rnd(i, 4))) % 1920 + 1920) % 1920} r={8 + 26 * rnd(i, 3)} fill="#ffcf86" opacity={0.08 + 0.08 * wave(t, 0.3 + rnd(i, 5), i)} filter="url(#sB12)" />)}
-				<Envelope t={t} />
+				{Array.from({length: 26}, (_, i) => <circle key={i} cx={rnd(i, 1) * 1080} cy={((rnd(i, 2) * 1920 - t * (20 + 30 * rnd(i, 4))) % 1920 + 1920) % 1920} r={(look === 'dream' ? 3 : 8) + (look === 'dream' ? 6 : 26) * rnd(i, 3)} fill={C.glow} opacity={(look === 'dream' ? 0.3 : 0.08) + 0.08 * wave(t, 0.3 + rnd(i, 5), i)} filter="url(#sB12)" />)}
+				<g style={{filter: C.env}}><Envelope t={t} /></g>
 			</svg>
-			<div dir="rtl" style={{position: 'absolute', top: 900, width: 1080, textAlign: 'center', fontFamily: 'Aref Ruqaa', fontWeight: 700, fontSize: 92, lineHeight: 1.45, color: '#ffe2a8', textShadow: '0 4px 30px rgba(255,180,90,0.45)', opacity: l1, transform: `translateY(${(1 - l1) * 30}px)`, padding: '0 60px', boxSizing: 'border-box'}}>يمكن القصة الجاية<br />تكون قصتك</div>
-			<div dir="rtl" style={{position: 'absolute', top: 1290, width: 1080, textAlign: 'center', fontFamily: 'Tajawal', fontWeight: 700, fontSize: 50, color: '#fbf3e1', opacity: l2, transform: `translateY(${(1 - l2) * 24}px)`}}>أرسل قصتك الحقيقية برسالة خاصة</div>
-			<div style={{position: 'absolute', top: 1378, width: 1080, height: 4, display: 'flex', justifyContent: 'center', opacity: l2}}><div style={{width: 420 * l2, height: 3, background: 'linear-gradient(90deg, transparent, #c99a5c, transparent)'}} /></div>
-			<div dir="rtl" style={{position: 'absolute', top: 1420, width: 1080, textAlign: 'center', fontFamily: 'Tajawal', fontWeight: 400, fontSize: 46, color: '#f2c38a', opacity: l3, transform: `translateY(${(1 - l3) * 24}px)`}}>قصصكم… نحوّلها إلى أنيميشن.</div>
+			<div dir="rtl" style={{position: 'absolute', top: 900, width: 1080, textAlign: 'center', fontFamily: C.tf, fontWeight: 700, fontSize: C.tsize, lineHeight: 1.45, color: C.title, textShadow: C.tshadow, opacity: l1, transform: `translateY(${(1 - l1) * 30}px)`, padding: '0 60px', boxSizing: 'border-box'}}>يمكن القصة الجاية<br />تكون قصتك</div>
+			<div dir="rtl" style={{position: 'absolute', top: 1290, width: 1080, textAlign: 'center', fontFamily: C.f2, fontWeight: 700, fontSize: 50, color: C.l2, opacity: l2, transform: `translateY(${(1 - l2) * 24}px)`}}>أرسل قصتك الحقيقية برسالة خاصة</div>
+			<div style={{position: 'absolute', top: 1378, width: 1080, height: 4, display: 'flex', justifyContent: 'center', opacity: l2}}><div style={{width: 420 * l2, height: 3, background: `linear-gradient(90deg, transparent, ${C.line}, transparent)`}} /></div>
+			<div dir="rtl" style={{position: 'absolute', top: 1420, width: 1080, textAlign: 'center', fontFamily: C.f2, fontWeight: look === 'paper' ? 500 : 400, fontSize: 46, color: C.l3, opacity: l3, transform: `translateY(${(1 - l3) * 24}px)`}}>قصصكم… نحوّلها إلى أنيميشن.</div>
 		</AbsoluteFill></Fade>
 		<AbsoluteFill style={{background: '#000', opacity: out}} />
 	</AbsoluteFill>);
@@ -461,6 +470,8 @@ const FONTS = [
 	['Aref Ruqaa', 'fonts/aref-ruqaa-arabic-700-normal.woff2', '700'],
 	['Tajawal', 'fonts/tajawal-arabic-700-normal.woff2', '700'],
 	['Tajawal', 'fonts/tajawal-arabic-400-normal.woff2', '400'],
+	['Amiri', 'fonts/amiri-arabic-700-normal.woff2', '700'],
+	['Alexandria', 'fonts/alexandria-arabic-wght-normal.woff2', '100 900'],
 ];
 const useFonts = () => {
 	const [handle] = useState(() => delayRender('fonts'));
@@ -479,14 +490,76 @@ const SCENES: [React.FC, number, number][] = [
 ];
 export const REEL_FRAMES = 1710; // 57 s × 30
 
-export const StoryReel: React.FC = () => {
+/* whole-film looks: each one restyles every drawing through an SVG filter, plus its own overlays */
+const LookFilters: React.FC = () => (
+	<svg width={0} height={0} style={{position: 'absolute'}}>
+		<defs>
+			{/* ink & watercolour: ink outlines (edge detection) over a soft, paler colour wash, on rough paper */}
+			<filter id="lkInk" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+				<feColorMatrix in="SourceGraphic" type="saturate" values="0.62" result="desat" />
+				<feGaussianBlur in="desat" stdDeviation="2.2" result="wash0" />
+				<feComponentTransfer in="wash0" result="wash"><feFuncR type="linear" slope="0.78" intercept="0.24" /><feFuncG type="linear" slope="0.78" intercept="0.22" /><feFuncB type="linear" slope="0.75" intercept="0.18" /></feComponentTransfer>
+				<feColorMatrix in="SourceGraphic" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 1 0" result="gray" />
+				<feConvolveMatrix in="gray" order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true" result="edge" />
+				<feComponentTransfer in="edge" result="lines"><feFuncR type="linear" slope="-5" intercept="1" /><feFuncG type="linear" slope="-5.2" intercept="1" /><feFuncB type="linear" slope="-5.6" intercept="1" /></feComponentTransfer>
+				<feBlend in="wash" in2="lines" mode="multiply" result="drawn" />
+				<feTurbulence type="fractalNoise" baseFrequency="0.035 0.05" numOctaves="3" seed="4" result="noise" />
+				<feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.96  0 0 0 0 0.9  0 0 0 0 0.78  0 0 0 0.55 0.45" result="paper" />
+				<feBlend in="drawn" in2="paper" mode="multiply" />
+			</filter>
+			{/* paper cut: flattened shapes, few bold colour levels, a crisp cut edge */}
+			<filter id="lkPaper" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+				<feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="soft" />
+				<feColorMatrix in="soft" type="saturate" values="1.35" result="sat" />
+				<feComponentTransfer in="sat" result="post"><feFuncR type="discrete" tableValues="0.12 0.35 0.58 0.78 0.94 1" /><feFuncG type="discrete" tableValues="0.1 0.3 0.5 0.7 0.88 0.98" /><feFuncB type="discrete" tableValues="0.1 0.26 0.44 0.62 0.82 0.95" /></feComponentTransfer>
+				<feColorMatrix in="post" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 1 0" result="pg" />
+				<feConvolveMatrix in="pg" order="3" kernelMatrix="-1 -1 0 -1 3 0 0 0 0" preserveAlpha="true" result="cut" />
+				<feComponentTransfer in="cut" result="shade"><feFuncR type="linear" slope="-1.6" intercept="1" /><feFuncG type="linear" slope="-1.7" intercept="1" /><feFuncB type="linear" slope="-1.8" intercept="1" /></feComponentTransfer>
+				<feBlend in="post" in2="shade" mode="multiply" result="cutout" />
+				<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="9" result="fib" />
+				<feColorMatrix in="fib" type="matrix" values="0 0 0 0 1  0 0 0 0 0.97  0 0 0 0 0.92  0 0 0 0.25 0.75" result="fiber" />
+				<feBlend in="cutout" in2="fiber" mode="multiply" />
+			</filter>
+			{/* moonlit dream: blue-violet night grade with a soft bloom on the lights */}
+			<filter id="lkDream" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+				<feColorMatrix in="SourceGraphic" type="matrix" values="0.46 0.12 0.03 0 0  0.06 0.5 0.1 0 0  0.1 0.18 0.72 0 0.05  0 0 0 1 0" result="night" />
+				<feComponentTransfer in="SourceGraphic" result="hi"><feFuncR type="linear" slope="4" intercept="-3.3" /><feFuncG type="linear" slope="4" intercept="-3.3" /><feFuncB type="linear" slope="4" intercept="-3.1" /></feComponentTransfer>
+				<feGaussianBlur in="hi" stdDeviation="14" result="bloom0" />
+				<feColorMatrix in="bloom0" type="matrix" values="0.45 0 0 0 0  0 0.5 0 0 0  0 0 0.65 0 0  0 0 0 1 0" result="bloom" />
+				<feBlend in="night" in2="bloom" mode="screen" />
+			</filter>
+		</defs>
+	</svg>
+);
+const FILTER: Record<Look, string> = {base: 'none', ink: 'url(#lkInk)', paper: 'url(#lkPaper)', dream: 'url(#lkDream)'};
+const DreamSky: React.FC = () => {
+	const t = useT();
+	return (<svg viewBox="0 0 1080 1920" width={1080} height={1920} style={{position: 'absolute', mixBlendMode: 'screen'}}>
+		<defs><radialGradient id="dmG" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stopColor="#dfe8ff" stopOpacity={0.9} /><stop offset="1" stopColor="#9fb4ff" stopOpacity={0} /></radialGradient></defs>
+		{Array.from({length: 46}, (_, i) => {const x = rnd(i, 11) * 1080, y = ((rnd(i, 12) * 1920 - t * (14 + 30 * rnd(i, 13))) % 1920 + 1920) % 1920; return <circle key={i} cx={x + 20 * Math.sin(t * 0.5 + i)} cy={y} r={3 + 9 * rnd(i, 14)} fill="url(#dmG)" opacity={0.25 + 0.35 * Math.abs(Math.sin(t * (0.6 + rnd(i, 15)) + i))} />;})}
+	</svg>);
+};
+const LookOverlay: React.FC<{look: Look}> = ({look}) => {
+	if (look === 'ink') return <AbsoluteFill style={{boxShadow: 'inset 0 0 180px 40px rgba(120,80,30,0.35)'}} />;
+	if (look === 'paper') return <AbsoluteFill style={{boxShadow: 'inset 0 0 0 18px #f4ead6, inset 0 0 60px 30px rgba(60,20,0,0.25)'}} />;
+	if (look === 'dream') return <AbsoluteFill><DreamSky /><AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(8,10,30,0.55) 100%)'}} /></AbsoluteFill>;
+	return null;
+};
+
+export const StoryReel: React.FC<{look?: Look}> = ({look = 'base'}) => {
 	useFonts();
-	return (<AbsoluteFill style={{background: '#1a120c'}}>
-		{SCENES.map(([Comp, a, b], i) => (
-			<Sequence key={i} from={S_(a)} durationInFrames={Math.min(REEL_FRAMES, S_(b)) - S_(a) + (i < SCENES.length - 1 ? 6 : 0)}>
-				<Comp />
-			</Sequence>
-		))}
-		<Img src={staticFile('grain.png')} style={{position: 'absolute', width: 1080, height: 1920, mixBlendMode: 'multiply', opacity: 0.12}} />
-	</AbsoluteFill>);
+	const last = SCENES.length - 1;
+	return (<LookCtx.Provider value={look}><AbsoluteFill style={{background: '#1a120c'}}>
+		<LookFilters />
+		<AbsoluteFill style={{filter: FILTER[look]}}>
+			{SCENES.slice(0, last).map(([Comp, a, b], i) => (
+				<Sequence key={i} from={S_(a)} durationInFrames={Math.min(REEL_FRAMES, S_(b)) - S_(a) + 6}>
+					<Comp />
+				</Sequence>
+			))}
+		</AbsoluteFill>
+		<Sequence from={0} durationInFrames={S_(SCENES[last][1]) + 6}><LookOverlay look={look} /></Sequence>
+		<Sequence from={S_(SCENES[last][1])} durationInFrames={REEL_FRAMES - S_(SCENES[last][1])}>{React.createElement(SCENES[last][0])}</Sequence>
+		<Img src={staticFile('grain.png')} style={{position: 'absolute', width: 1080, height: 1920, mixBlendMode: 'multiply', opacity: look === 'paper' ? 0.2 : 0.12}} />
+	</AbsoluteFill></LookCtx.Provider>);
 };
