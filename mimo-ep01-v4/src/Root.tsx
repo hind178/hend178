@@ -7,6 +7,7 @@ import {Preview5} from './Preview5';
 import {Episode5} from './Episode5';
 import {Episode02, EP02_FRAMES} from './Episode02';
 import {Episode03, EP03_FRAMES} from './Episode03';
+import {StoryReel, REEL_FRAMES} from './StoryReel';
 import {Preview} from './Preview';
 import {HindSheet} from './hind2/Sheet';
 import {Lineup} from './Lineup';
@@ -33,6 +34,7 @@ export const Root: React.FC = () => (
 		<Composition id="MimoEP01v5" component={Episode5} durationInFrames={2928} fps={30} width={1080} height={1920} />
 		{/* Episode 02: 122.279 s narration */}
 		<Composition id="MimoEP02" component={Episode02} durationInFrames={EP02_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="StoryReel" component={StoryReel} durationInFrames={REEL_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="MimoEP03" component={Episode03} durationInFrames={EP03_FRAMES} fps={30} width={1080} height={1920} />
 	</>
 );

@@ -141,6 +141,27 @@ export const NeighbourBoy = makeCharacter({
 	},
 });
 
+/* an elderly man (story reel): the father's code, grey beard and hair, olive cardigan */
+export const Grandpa = makeCharacter({
+	key: 'gp', head: 'male', hem: 1080, pockets: true, shoeBrown: true,
+	swap: {
+		'#4a362b': '#cfc9c0', '#2a1c15': '#9c968d', '#2c1e17': '#b4ada4', '#1c120c': '#6e6860', '#6e5a4e': '#8a847c', '#8a7a6e': '#a8a298',
+		'#33241c': '#bdb6ac', '#5d473a': '#e0dad2', '#8d8279': '#f0ece6',
+		'#7b2232': '#6a6a44', '#9c3c4d': '#87875c', '#5a1622': '#4e4e32', '#3f0d17': '#383824', '#2c0810': '#26261a',
+		'#4e6e9f': '#5a4e44', '#7593c2': '#7a6e62', '#37527c': '#463c34', '#253c5e': '#30281f', '#1c2c47': '#201a14',
+		'#fbfaf7': '#efe6d2', '#dfd9ce': '#d4c6a8', '#948a7b': '#8a7a5a',
+	},
+});
+/* a friend (story reel): same family code, rose hijab, teal cardigan */
+export const Friend = makeCharacter({
+	key: 'fr', head: 'hijab', hem: 1000, pockets: false,
+	swap: {
+		'#f4ecdc': '#ecc9c6', '#fffcf5': '#f8e2e0', '#e4d7bf': '#d9aeaa', '#c4b08f': '#bb8a86', '#9a8564': '#8a5c58',
+		'#7b2232': '#2f6e6a', '#9c3c4d': '#4a8f8a', '#5a1622': '#22524e', '#3f0d17': '#173b38', '#2c0810': '#0f2826',
+		'#b9834d': '#4a2c1c', '#5a3017': '#2a170d',
+	},
+});
+
 /* kids' busts (young Hind, sister, brother) — head space, x=centre, y=chin line */
 const kidCache: Record<string, string> = {};
 export const Bust: React.FC<{who: 'hind' | 'sister' | 'brother'; x: number; y: number; scale: number; t: number; gx?: number; gy?: number; smile?: number; browUp?: number; browIn?: number; mouthO?: number; tilt?: number}> = (pr) => {
