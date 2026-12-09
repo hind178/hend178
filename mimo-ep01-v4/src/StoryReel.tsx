@@ -11,7 +11,8 @@ import {SpringTree} from './SetsEp3';
 
 /* "يمكن القصة الجاية تكون قصتك" — story invitation reel. Same Hind & Mimo engine; timed to the supplied voice-over (53.55 s) + end card. */
 type A3 = [number, number, number];
-const useT = () => useCurrentFrame() / FPS;
+const TimeCtx = React.createContext({k: 1, o: 0});
+const useT = () => {const c = React.useContext(TimeCtx); return (useCurrentFrame() / FPS) * c.k + c.o;};
 const S_ = (s: number) => Math.round(s * FPS);
 const blinkAt = (t: number, k = 0) => ((t + 0.4 + k) % 3.3 < 0.12 ? 0.1 : 1);
 const camOn = (fx: number, fy: number, z: number) => `translate(540,960) scale(${z}) translate(${-fx},${-fy})`;
@@ -561,5 +562,53 @@ export const StoryReel: React.FC<{look?: Look}> = ({look = 'base'}) => {
 		<Sequence from={0} durationInFrames={S_(SCENES[last][1]) + 6}><LookOverlay look={look} /></Sequence>
 		<Sequence from={S_(SCENES[last][1])} durationInFrames={REEL_FRAMES - S_(SCENES[last][1])}>{React.createElement(SCENES[last][0])}</Sequence>
 		<Img src={staticFile('grain.png')} style={{position: 'absolute', width: 1080, height: 1920, mixBlendMode: 'multiply', opacity: look === 'paper' ? 0.2 : 0.12}} />
+	</AbsoluteFill></LookCtx.Provider>);
+};
+
+/* ================= SHORT CUT (≈26 s): the invitation first, captions throughout ================= */
+const TS: React.FC<{k?: number; o?: number; children: React.ReactNode}> = ({k = 1, o = 0, children}) => <TimeCtx.Provider value={{k, o}}>{children}</TimeCtx.Provider>;
+const Hook: React.FC = () => {
+	const f = useCurrentFrame();
+	const t = f / FPS;
+	return (<AbsoluteFill>
+		{t < 1.75 ? <TS k={1.6} o={0.55}><D3 /></TS> : <Sequence from={S_(1.7)}><TS><D4 /></TS></Sequence>}
+	</AbsoluteFill>);
+};
+const CAPS: [number, number, string][] = [
+	[0.15, 1.92, 'أرسلوا لي قصصكم الحقيقية'], [1.92, 2.94, 'برسالة على الخاص'], [2.94, 4.82, 'وأنا راح أختار منها قصص'], [4.82, 7.05, 'وأحوّلها إلى فيديوهات أنيميشن'],
+	[7.35, 9.55, 'ويمكن قصة إنت تشوفها عادية'], [9.55, 11.41, 'تلمس قلب إنسان ثاني'], [11.41, 13.15, 'وتغيّر نظرته للحياة'],
+	[13.45, 15.92, 'وإذا ما تحبون تذكرون أساميكم… عادي'], [15.92, 17.87, 'نگدر نحچي القصة بدون أسماء'],
+	[18.17, 20.7, 'لأن يمكن الحكاية الجاية اللي راح أحچيها…'],
+];
+const Captions: React.FC = () => {
+	const t = useCurrentFrame() / FPS;
+	const c = CAPS.find(([a, b]) => t >= a && t < b);
+	if (!c) return null;
+	const k = Math.min(1, (t - c[0]) * 8);
+	return (<div dir="rtl" style={{position: 'absolute', top: 1500, width: 1080, display: 'flex', justifyContent: 'center', opacity: k, transform: `translateY(${(1 - k) * 14}px)`}}>
+		<div style={{maxWidth: 940, padding: '18px 38px', borderRadius: 28, background: 'rgba(30,18,10,0.62)', fontFamily: 'Tajawal', fontWeight: 700, fontSize: 58, lineHeight: 1.35, color: '#fff6e6', textAlign: 'center', boxShadow: '0 8px 30px rgba(0,0,0,0.25)'}}>{c[2]}</div>
+	</div>);
+};
+const Headline: React.FC = () => {
+	const t = useCurrentFrame() / FPS;
+	const out = 1 - Math.min(1, Math.max(0, (t - 6.7) / 0.35));
+	const pop = 1 + 0.03 * Math.sin(t * 4);
+	return (<div dir="rtl" style={{position: 'absolute', top: 150, width: 1080, display: 'flex', justifyContent: 'center', opacity: out}}>
+		<div style={{transform: `scale(${pop})`, padding: '22px 46px', borderRadius: 40, background: 'linear-gradient(135deg, #f2a65a, #d9744a)', boxShadow: '0 10px 40px rgba(120,50,10,0.45)', fontFamily: 'Tajawal', fontWeight: 700, fontSize: 64, color: '#fff', textAlign: 'center', lineHeight: 1.3}}>
+			أرسل قصتك… وأحوّلها أنيميشن
+		</div>
+	</div>);
+};
+export const SHORT_FRAMES = 786; // 26.2 s
+export const StoryReelShort: React.FC = () => {
+	useFonts();
+	return (<LookCtx.Provider value="base"><AbsoluteFill style={{background: '#1a120c'}}>
+		<Sequence from={0} durationInFrames={S_(7.05) + 6}><Hook /></Sequence>
+		<Sequence from={S_(7.05)} durationInFrames={S_(13.15) - S_(7.05) + 6}><TS k={6.08 / 6.1}><C3 /></TS></Sequence>
+		<Sequence from={S_(13.15)} durationInFrames={S_(20.7) - S_(13.15) + 6}><TS k={1.55}><E /></TS></Sequence>
+		<Sequence from={S_(20.7)} durationInFrames={SHORT_FRAMES - S_(20.7)}><TS o={0.6}><F /></TS></Sequence>
+		<Img src={staticFile('grain.png')} style={{position: 'absolute', width: 1080, height: 1920, mixBlendMode: 'multiply', opacity: 0.12}} />
+		<Sequence from={0} durationInFrames={S_(7.05)}><Headline /></Sequence>
+		<Captions />
 	</AbsoluteFill></LookCtx.Provider>);
 };
