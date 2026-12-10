@@ -11,6 +11,7 @@ export type PersonProps = {
 	blink?: number; mouth?: Mouth; talk?: number; look?: [number, number]; tilt?: number;
 	tears?: number; brows?: number; // brows: -1 worried, 0 neutral, 1 determined
 	sparkle?: number; phone?: 'R' | 'L' | 'ear'; flip?: boolean; opacity?: number; legsOff?: boolean;
+	itemL?: React.ReactNode; itemR?: React.ReactNode; armsFront?: boolean; front?: React.ReactNode; overHead?: React.ReactNode;
 };
 
 type Cfg = {
@@ -33,7 +34,7 @@ const C: Record<Who, Cfg> = {
 const rad = (d: number) => (d * Math.PI) / 180;
 
 /* one arm: shoulder at (sx,sy). side = -1 (character's right, viewer left) / +1 */
-const Arm: React.FC<{sx: number; sy: number; side: number; a: [number, number]; cf: Cfg; len: number; phone?: boolean}> = ({sx, sy, side, a, cf, len, phone}) => {
+const Arm: React.FC<{sx: number; sy: number; side: number; a: [number, number]; cf: Cfg; len: number; phone?: boolean; item?: React.ReactNode}> = ({sx, sy, side, a, cf, len, phone, item}) => {
 	const L1 = len * 0.5, L2 = len * 0.5;
 	const a1 = rad(a[0]) * side, a2 = rad(a[0] + a[1]) * side;
 	const ex = sx + Math.sin(a1) * L1, ey = sy + Math.cos(a1) * L1;
@@ -47,6 +48,7 @@ const Arm: React.FC<{sx: number; sy: number; side: number; a: [number, number]; 
 		{cf.sleeve === 'short' && <circle cx={sx} cy={sy + 6} r={w * 0.62} fill={side > 0 ? cf.topS : cf.top} />}
 		{cf.sleeve === 'rolled' && <line x1={ex - Math.sin(a1) * 10} y1={ey - Math.cos(a1) * 10} x2={ex} y2={ey} stroke={cf.topS} strokeWidth={w + 6} strokeLinecap="round" />}
 		<line x1={ex} y1={ey} x2={hx} y2={hy} stroke={side > 0 && cf.sleeve === 'long' ? cf.topS : side > 0 ? cf.skinS : fore} strokeWidth={w * 0.92} strokeLinecap="round" />
+		{item && <g transform={`translate(${hx},${hy})`}>{item}</g>}
 		<circle cx={hx} cy={hy} r={w * 0.5} fill={cf.skin} />
 		{phone && <g transform={`translate(${hx},${hy - 18}) rotate(${(a[0] + a[1]) * side * 0.2})`}>
 			<rect x={-22} y={-40} width={44} height={78} rx={8} fill="#1d1f2a" />
@@ -113,6 +115,10 @@ export const Person: React.FC<PersonProps> = (p) => {
 		if (mouth === 'grin') return <path d={`M-16,${my - 3} Q0,${my + 16} 16,${my - 3} Z`} fill="#7a2e2e" stroke="#7a2e2e" strokeWidth={2} strokeLinejoin="round" />;
 		return <path d={`M-12,${my - 2} Q0,${my + 9} 12,${my - 2}`} fill="none" stroke="#7a3a30" strokeWidth={3.5} strokeLinecap="round" />;
 	};
+	const armsEl = (<>
+		<Arm sx={-sw + 18} sy={shY + 22} side={-1} a={armR} cf={cf} len={armLen} phone={p.phone === 'R'} item={p.itemR} />
+		<Arm sx={sw - 18} sy={shY + 22} side={1} a={armL} cf={cf} len={armLen} phone={p.phone === 'L'} item={p.itemL} />
+	</>);
 	return (<g transform={`translate(${x},${y}) scale(${(p.flip ? -1 : 1) * s},${s})`} opacity={p.opacity ?? 1}>
 		<ellipse cx={0} cy={0} rx={sw + 40} ry={16} fill="#000" opacity={0.12} />
 		{hairBack()}
@@ -143,9 +149,8 @@ export const Person: React.FC<PersonProps> = (p) => {
 		{p.who === 'um' && <path d={`M${-30},${shY + 90} L0,${shY + 130} L30,${shY + 90}`} fill="none" stroke="#4a1a22" strokeWidth={3} opacity={0} />}
 		{/* neck */}
 		<rect x={-17 * hs} y={shY - neckH - 4} width={34 * hs} height={neckH + 14} fill={cf.skinS} />
-		{/* arms */}
-		<Arm sx={-sw + 18} sy={shY + 22} side={-1} a={armR} cf={cf} len={armLen} phone={p.phone === 'R'} />
-		<Arm sx={sw - 18} sy={shY + 22} side={1} a={armL} cf={cf} len={armLen} phone={p.phone === 'L'} />
+		{p.front}
+		{!p.armsFront && armsEl}
 		{cf.hairStyle === 'hijab' && <path d={`M${-104 * hs},${faceCY + 10} L${-112 * hs},${shY + 95} Q0,${shY + 120} ${112 * hs},${shY + 95} L${104 * hs},${faceCY + 10} Z`} fill={cf.hair} />}
 		{/* head */}
 		<g transform={`rotate(${tilt} 0 ${shY - neckH})`}>
@@ -192,6 +197,8 @@ export const Person: React.FC<PersonProps> = (p) => {
 					<ellipse cx={sd * 30 * hs + sd * 1} cy={faceCY + 46 + k * 30} rx={5} ry={7} fill="#bfe6fb" />
 				</g>;
 			})}
+			{p.overHead}
 		</g>
+		{p.armsFront && armsEl}
 	</g>);
 };

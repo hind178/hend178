@@ -16,7 +16,7 @@ const FONTS = [
 	['Tajawal', 'fonts/tajawal-arabic-700-normal.woff2', '700'],
 	['Tajawal', 'fonts/tajawal-arabic-400-normal.woff2', '400'],
 ];
-const useFonts = () => {
+export const useFonts = () => {
 	const [handle] = useState(() => delayRender('fonts'));
 	React.useEffect(() => {
 		Promise.all(FONTS.map(([fam, src, w]) => {const f = new FontFace(fam, `url(${staticFile(src)})`, {weight: w}); return f.load().then((ff) => {document.fonts.add(ff);});}))
@@ -25,13 +25,13 @@ const useFonts = () => {
 };
 
 /* ---------- camera + text helpers ---------- */
-const Cam: React.FC<{fx: number; fy: number; z: number; children: React.ReactNode; rot?: number}> = ({fx, fy, z, rot = 0, children}) => (
+export const Cam: React.FC<{fx: number; fy: number; z: number; children: React.ReactNode; rot?: number}> = ({fx, fy, z, rot = 0, children}) => (
 	<g transform={`translate(540,960) rotate(${rot}) scale(${z}) translate(${-fx},${-fy})`}>{children}</g>
 );
-const Svg: React.FC<{children: React.ReactNode; bg?: string}> = ({children, bg = '#000'}) => (
+export const Svg: React.FC<{children: React.ReactNode; bg?: string}> = ({children, bg = '#000'}) => (
 	<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', background: bg}}>{children}</svg>
 );
-const Pop: React.FC<{t: number; at: number; out?: number; x: number; y: number; size: number; color?: string; font?: string; children: React.ReactNode; bg?: string; shadow?: boolean}> = ({t, at, out = 99, x, y, size, color = '#fff', font = 'Tajawal', children, bg, shadow = true}) => {
+export const Pop: React.FC<{t: number; at: number; out?: number; x: number; y: number; size: number; color?: string; font?: string; children: React.ReactNode; bg?: string; shadow?: boolean}> = ({t, at, out = 99, x, y, size, color = '#fff', font = 'Tajawal', children, bg, shadow = true}) => {
 	const a = k(t, at, at + 0.35) * (1 - k(t, out, out + 0.3));
 	if (a <= 0) return null;
 	const sc = 0.7 + 0.3 * (1 - Math.pow(1 - k(t, at, at + 0.35), 3)) + 0.06 * Math.sin(Math.min(1, (t - at) * 3) * Math.PI);
@@ -41,14 +41,14 @@ const Pop: React.FC<{t: number; at: number; out?: number; x: number; y: number; 
 };
 
 /* ---------- sets ---------- */
-const Rain: React.FC<{t: number; x0: number; y0: number; w: number; h: number; n?: number; op?: number}> = ({t, x0, y0, w, h, n = 70, op = 0.5}) => (<g opacity={op}>
+export const Rain: React.FC<{t: number; x0: number; y0: number; w: number; h: number; n?: number; op?: number}> = ({t, x0, y0, w, h, n = 70, op = 0.5}) => (<g opacity={op}>
 	{Array.from({length: n}).map((_, i) => {
 		const sp = 900 + rnd(i, 2) * 700; const yy = y0 + ((rnd(i, 3) * h + t * sp) % h); const xx = x0 + rnd(i, 1) * w;
 		return <line key={i} x1={xx} y1={yy} x2={xx - 6} y2={yy + 40 + rnd(i, 4) * 40} stroke="#cfe0ff" strokeWidth={2.2} strokeLinecap="round" />;
 	})}
 </g>);
 
-const Bedroom: React.FC<{t: number; flash?: number}> = ({t, flash = 0}) => (<g>
+export const Bedroom: React.FC<{t: number; flash?: number}> = ({t, flash = 0}) => (<g>
 	<rect x={-600} y={-400} width={2400} height={3000} fill="#222849" />
 	<rect x={-600} y={1500} width={2400} height={1200} fill="#191d36" />
 	<rect x={-600} y={1490} width={2400} height={14} fill="#2d3358" />
@@ -79,7 +79,7 @@ const Bedroom: React.FC<{t: number; flash?: number}> = ({t, flash = 0}) => (<g>
 	<rect x={20} y={1240} width={140} height={260} rx={10} fill="#4b3f62" />
 </g>);
 
-const SkyDefs: React.FC = () => (<defs>
+export const SkyDefs: React.FC = () => (<defs>
 	<linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0d1230" /><stop offset="1" stopColor="#2d3a6e" /></linearGradient>
 	<radialGradient id="lampGlow"><stop offset="0" stopColor="#ffd88a" stopOpacity="0.55" /><stop offset="1" stopColor="#ffd88a" stopOpacity="0" /></radialGradient>
 	<linearGradient id="daySky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9fd0ec" /><stop offset="1" stopColor="#e8f4f6" /></linearGradient>
@@ -89,7 +89,7 @@ const SkyDefs: React.FC = () => (<defs>
 	<radialGradient id="warmGlow"><stop offset="0" stopColor="#fff0c8" stopOpacity="0.9" /><stop offset="1" stopColor="#fff0c8" stopOpacity="0" /></radialGradient>
 </defs>);
 
-const Courtyard: React.FC<{t: number; dusk?: boolean}> = ({t, dusk}) => (<g>
+export const Courtyard: React.FC<{t: number; dusk?: boolean}> = ({t, dusk}) => (<g>
 	<rect x={-800} y={-600} width={2700} height={1700} fill={dusk ? 'url(#duskSky)' : 'url(#daySky)'} />
 	<ellipse cx={850} cy={280} rx={80} ry={80} fill={dusk ? '#ffd27a' : '#fff6cf'} opacity={0.9} />
 	{/* palm */}
@@ -116,7 +116,7 @@ const Courtyard: React.FC<{t: number; dusk?: boolean}> = ({t, dusk}) => (<g>
 </g>);
 
 /* bicycle: broken = rear wheel drops & chain hangs */
-const Bike: React.FC<{x: number; y: number; s?: number; broken?: number; fixed?: number}> = ({x, y, s = 1, broken = 0, fixed = 0}) => {
+export const Bike: React.FC<{x: number; y: number; s?: number; broken?: number; fixed?: number}> = ({x, y, s = 1, broken = 0, fixed = 0}) => {
 	const b = broken * (1 - fixed);
 	return (<g transform={`translate(${x},${y}) scale(${s})`}>
 		<ellipse cx={0} cy={0} rx={190} ry={14} fill="#000" opacity={0.12} />
@@ -132,7 +132,7 @@ const Bike: React.FC<{x: number; y: number; s?: number; broken?: number; fixed?:
 };
 
 /* big phone held in a hand (close-up) */
-const PhoneClose: React.FC<{t: number; mode: 'idle' | 'calling'; press: number; tremble: number}> = ({t, mode, press, tremble}) => {
+export const PhoneClose: React.FC<{t: number; mode: 'idle' | 'calling'; press: number; tremble: number}> = ({t, mode, press, tremble}) => {
 	const sh = tremble * (Math.sin(t * 47) * 3 + Math.sin(t * 31) * 2);
 	return (<g transform={`translate(540,1060) rotate(-4)`}>
 		<ellipse cx={0} cy={60} rx={520} ry={600} fill="url(#phoneGlow)" />
@@ -289,7 +289,7 @@ const S7: React.FC = () => { // 29.9 – 32.86 back to chatting with her father 
 	</Cam></Svg></AbsoluteFill>);
 };
 
-const Book: React.FC<{t: number; glow: number}> = ({t, glow}) => (<g>
+export const Book: React.FC<{t: number; glow: number}> = ({t, glow}) => (<g>
 	<path d="M90,1720 Q300,1620 540,1700 L540,1880 Q300,1800 90,1900 Z" fill="#f7ecd6" />
 	<path d="M990,1720 Q780,1620 540,1700 L540,1880 Q780,1800 990,1900 Z" fill="#efe0c4" />
 	<path d="M540,1700 L540,1880" stroke="#c9a676" strokeWidth={6} />
