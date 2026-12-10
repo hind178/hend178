@@ -11,6 +11,8 @@ import {StoryReel, REEL_FRAMES, StoryReelShort, SHORT_FRAMES} from './StoryReel'
 import {Preview} from './Preview';
 import {HindSheet} from './hind2/Sheet';
 import {Lineup} from './Lineup';
+import {CastTest} from './lastcall/CastTest';
+import {LastCallEP01, LC1_FRAMES} from './lastcall/LastCallEP01';
 
 const fontHandle = typeof window !== 'undefined' ? delayRender('fonts') : null;
 if (typeof window !== 'undefined') {
@@ -40,5 +42,7 @@ export const Root: React.FC = () => (
 		<Composition id="StoryReelPaper" component={StoryReel} defaultProps={{look: 'paper' as const}} durationInFrames={REEL_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="StoryReelDream" component={StoryReel} defaultProps={{look: 'dream' as const}} durationInFrames={REEL_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="MimoEP03" component={Episode03} durationInFrames={EP03_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="LCCast" component={CastTest} durationInFrames={1} fps={30} width={2000} height={1250} />
+		<Composition id="LastCallEP01" component={LastCallEP01} durationInFrames={LC1_FRAMES} fps={30} width={1080} height={1920} />
 	</>
 );
