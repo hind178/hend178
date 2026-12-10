@@ -6,7 +6,7 @@ import {FPS, blink as blinkFn, rnd} from '../kit';
 import {Person} from './Person';
 import {Bedroom, Bike, Book, Cam, Pop, Rain, SkyDefs, Svg, useFonts} from './LastCallEP01';
 
-export const LC2_FRAMES = 2850; // 95 s
+export const LC2_FRAMES = 2922; // 97.4 s
 const S_ = (s: number) => Math.round(s * FPS);
 const useLT = () => useCurrentFrame() / FPS;
 const cl = (x: number) => Math.max(0, Math.min(1, x));
@@ -14,7 +14,7 @@ const k = (t: number, a: number, b: number) => {const x = cl((t - a) / (b - a));
 const L = (a: number, b: number, x: number) => a + (b - a) * x;
 const bl = (t: number, seed = 0) => 1 - blinkFn(t, seed);
 // narration pauses: [original time, inserted seconds]
-const GAPS: [number, number][] = [[20.85, 3.0], [37.65, 1.5], [40.45, 2.0], [57.65, 1.5], [68.85, 4.0]];
+const GAPS: [number, number][] = [[20.85, 5.4], [37.65, 1.5], [40.45, 2.0], [57.65, 1.5], [68.85, 4.0]];
 const M = (t: number) => t + GAPS.filter(([a]) => t >= a).reduce((s, [, g]) => s + g, 0);
 
 /* ---------- shared bits ---------- */
@@ -163,13 +163,13 @@ const C: React.FC = () => { // 9.02 – 16.5
 	</AbsoluteFill>);
 };
 
-const D: React.FC = () => { // 16.5 – 20.85 + 3 s silence: "آني... من زمان أحبك" then the clock
+const D: React.FC = () => { // 16.5 – 20.85 + 3 s silence: "آني أحبك من زمان" then the clock
 	const t = useLT(); const T = t + 16.5; // original timeline until 20.85, then pause
-	const clockK = k(t, 4.4, 5.0);
+	const clockK = k(t, 6.85, 7.4); // her recorded line plays t 4.55–6.75
 	return (<AbsoluteFill><Svg><SkyDefs />
 		<g opacity={1 - clockK}><Cam fx={560} fy={1000} z={3.4 + t * 0.06}>
 			<Bedroom t={t} />
-			<Person id="d1" who="reem18" x={560} y={1640} front={<Pillow />} {...hugArms} blink={t > 2.9 && t < 3.6 ? 1 : bl(t, 3) * 0.3} brows={-1} mouth={t > 1.0 && t < 3.0 ? 'talk' : 'flat'} talk={t > 1.0 && t < 3.0 ? t : 0} look={[0, 0.3]} tears={k(t, 3.0, 3.8) + ((t * 1.1) % 1)} />
+			<Person id="d1" who="reem18" x={560} y={1640} front={<Pillow />} {...hugArms} blink={t > 6.8 && t < 7.4 ? 1 : bl(t, 3) * 0.3} brows={-1} mouth={t > 4.55 && t < 6.75 ? 'talk' : 'flat'} talk={t > 4.55 && t < 6.75 ? t : 0} look={[0, 0.3]} tears={k(t, 5.6, 6.4) + ((t * 1.1) % 1)} />
 			<EarPhone x={624} y={1012} side={1} sleeve="#848bb5" skin="#f6d6bc" />
 		</Cam></g>
 		<g opacity={clockK}><rect width={1080} height={1920} fill="#1c2140" /><rect x={0} y={1300} width={1080} height={620} fill="#181c36" />
@@ -177,8 +177,8 @@ const D: React.FC = () => { // 16.5 – 20.85 + 3 s silence: "آني... من ز�
 		</g>
 		<Vignette o={0.7} />
 	</Svg>
-		<Say t={T} a={17.4} b={20.85} who="ريم" y={360} size={84}>آني... من زمان أحبك</Say>
-		<Pop t={t} at={4.9} out={7.1} x={540} y={1300} size={70} color="#cfd6ff">تك… تك… تك…</Pop>
+		<Say t={T} a={21.0} b={23.6} who="ريم" y={360} size={84}>آني أحبك من زمان</Say>
+		<Pop t={t} at={7.3} out={9.5} x={540} y={1300} size={70} color="#cfd6ff">تك… تك… تك…</Pop>
 	</AbsoluteFill>);
 };
 
@@ -396,7 +396,7 @@ const CAPS0: [number, number, string][] = [
 	[0.0, 2.7, 'بالحلقة اللي فاتت، ريم سوّت أول اتصال'], [2.7, 5.55, 'بعد ست سنين من السكوت'],
 	[5.6, 9.0, 'گال: ألو؟ وحسّت قلبها وگف'], [9.02, 11.2, 'گالت له اسمها، وهو خاف'], [11.2, 13.95, 'وسألها: خير؟ صاير شي بالبيت؟'],
 	[13.98, 16.45, 'گالت: لا… الشي بيّه آني'], [16.5, 20.8, 'وبعدين گالتها، الجملة اللي شالتها ست سنين'],
-	[20.8, 26.45, 'سكت سكوت طويل… حتى صوت ساعة الحايط صار مسموع'], [26.5, 29.2, 'وبعدين حچى بهدوء واحترام'],
+	[20.85, 26.45, 'سكت سكوت طويل… حتى صوت ساعة الحايط صار مسموع'], [26.5, 29.2, 'وبعدين حچى بهدوء واحترام'],
 	[29.24, 32.75, 'انتِ خوش بنية، بس آني ما أريد أسوّي علاقة وياج'], [32.78, 36.4, 'انتِ بأول حياتج، وآني أكبر منج بأربعطعش سنة'], [36.44, 37.45, 'هذا مو صح'],
 	[37.46, 40.2, 'سدّت الخط… وبچت للصبح'], [40.22, 43.85, 'بالأيام اللي بعدها، لا تاكل ولا تنام'], [43.9, 46.1, 'كل ما يرن موبايلها ترتعب'],
 	[46.12, 49.05, 'خافت يحچي لأحد… خافت أهلها يعرفون'], [49.08, 54.0, 'فكتبت له آخر رسالة: أرجوك لا تحچي لأحد باللي گلتلك'],
@@ -418,7 +418,7 @@ const Captions: React.FC = () => {
 const SC: [React.FC, number, number][] = [
 	[A, 0, 5.6], [B, 5.6, 9.02], [C, 9.02, 16.5], [D, 16.5, M(20.85)], [E, M(20.85), M(26.5)], [F, M(26.5), M(37.65) - 1.5],
 	[G, M(37.65) - 1.5, M(40.45)], [H, M(40.45), M(49.08)], [I, M(49.08), M(61.06)], [J, M(61.06), M(64.16)], [K, M(64.16), M(68.85)],
-	[N, M(68.85), M(78.6)], [Z, M(78.6), 95],
+	[N, M(68.85), M(78.6)], [Z, M(78.6), 97.4],
 ];
 export const LastCallEP02: React.FC = () => {
 	useFonts();

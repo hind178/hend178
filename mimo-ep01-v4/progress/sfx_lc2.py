@@ -1,7 +1,8 @@
 # Procedural, gentle SFX bed (no SFX library was supplied). Narration is mixed separately, unchanged.
 import numpy as np, wave
-SR=44100; DUR=95.0; N=int(SR*DUR)+1; out=np.zeros(N,np.float32); rng=np.random.default_rng(1)
+SR=44100; DUR=97.4; N=int(SR*DUR)+1; out=np.zeros(N,np.float32); rng=np.random.default_rng(1)
 def add(t, sig, g=1.0):
+    t=t+2.4 if t>=20.88 else t
     i=int(t*SR); j=min(N,i+len(sig)); out[i:j]+=sig[:j-i]*g
 def env(n, a=0.01, r=0.3):
     t=np.arange(n)/SR; e=np.minimum(1,t/max(a,1e-4))*np.exp(-t/max(r,1e-4)); return e.astype(np.float32)
@@ -58,6 +59,7 @@ def slam(t,g=0.8):
     nn=int(SR*0.4); tt=np.arange(nn)/SR; add(t,(np.sin(2*np.pi*70*tt)*np.exp(-tt/0.12)).astype(np.float32),g)
 music=np.zeros(N,np.float32)
 def padd(t,sig,g):
+    t=t+2.4 if t>=20.88 else t
     i=int(t*SR); j=min(N,i+len(sig)); music[i:j]+=sig[:j-i]*g
 # sad piano: Am – F – C – G (and Dm) arpeggios, ~68 bpm eighths
 NOTE={'A2':110,'C3':130.8,'D3':146.8,'E3':164.8,'F3':174.6,'G3':196,'A3':220,'B3':246.9,'C4':261.6,'D4':293.7,'E4':329.6,'F4':349.2,'G4':392,'A4':440,'C5':523.3,'E5':659.3}
@@ -71,7 +73,7 @@ def play(t0,t1,g=0.11,start=0):
         t+=step; i+=1
 play(0.3,5.6,0.10); play(9.0,20.9,0.10,1)
 play(29.5,42.2,0.11,2); play(46.95,55.6,0.10,4); play(61.4,69.0,0.10,0); play(72.2,79.16,0.10,1)
-music[int(79.16*SR):]=0          # the cup stops → music cuts dead
+music[int(81.56*SR):]=0          # the cup stops → music cuts dead
 for a in [92.0]: [padd(a+j*0.6,piano(NOTE[n],3.0),0.10) for j,n in enumerate(['A3','C4','E4'])]
 # heartbeats
 for x in np.arange(5.7,9.0,0.85): heart(x,0.5)
@@ -82,7 +84,7 @@ for x in np.arange(83.2,90.2,0.62): heart(x,0.55)
 for x in np.arange(20.9,29.5,1.0): tick(x,0.18)
 for x in np.arange(79.2,80.85,1.0): tick(x,0.18)
 # rain / room
-rain(0,20.9,0.06); rain(20.9,8.6,0.04); rain(29.5,12.7,0.05); rain(42.2,4.8,0.11); thunder(43.0,0.32)
+rain(0,20.87,0.06); rain(20.87,2.4,0.06); rain(20.9,8.6,0.04); rain(29.5,12.7,0.05); rain(42.2,4.8,0.11); thunder(43.0,0.32)
 tap(42.25,0.3)  # hang up
 amb(46.95,8.6,0.04); ding(50.9,0.18)
 # typing / deleting / send
