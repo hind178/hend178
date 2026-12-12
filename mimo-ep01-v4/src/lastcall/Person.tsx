@@ -2,7 +2,7 @@
 // front view, big anime eyes, two-tone shading (right half darker), rounded limbs.
 import React from 'react';
 
-export type Who = 'reem12' | 'reem18' | 'reemUni' | 'zaid' | 'sara' | 'abu' | 'um';
+export type Who = 'reem12' | 'reem18' | 'reemUni' | 'reem19' | 'zaid' | 'sara' | 'abu' | 'um' | 'brother' | 'haidar';
 export type Mouth = 'smile' | 'o' | 'sad' | 'flat' | 'talk' | 'grin';
 
 export type PersonProps = {
@@ -17,7 +17,7 @@ export type PersonProps = {
 type Cfg = {
 	leg: number; torso: number; sw: number; hs: number; skin: string; skinS: string; hair: string; hairHi: string;
 	top: string; topS: string; low: string; lowS: string; shoe: string; long?: 'dress' | 'skirt' | 'robe' | 'kid';
-	sleeve: 'long' | 'rolled' | 'short'; hairStyle: 'long' | 'braids' | 'short' | 'bob' | 'bald' | 'hijab';
+	sleeve: 'long' | 'rolled' | 'short'; hairStyle: 'long' | 'braids' | 'short' | 'bob' | 'bald' | 'hijab' | 'spiky'; clip?: boolean;
 	beard?: string; moustache?: string; glasses?: boolean; dots?: boolean; inner?: string; buttons?: boolean; blushA?: number; lines?: boolean;
 };
 
@@ -25,6 +25,9 @@ const C: Record<Who, Cfg> = {
 	reem12: {leg: 250, torso: 150, sw: 60, hs: 0.93, skin: '#f6d6bc', skinS: '#e9c2a5', hair: '#16132a', hairHi: '#3b3d6a', top: '#f2c14e', topS: '#d6a534', low: '#f6d6bc', lowS: '#e9c2a5', shoe: '#e0464f', long: 'kid', sleeve: 'short', hairStyle: 'braids', blushA: 0.55},
 	reem18: {leg: 330, torso: 205, sw: 78, hs: 1, skin: '#f6d6bc', skinS: '#e9c2a5', hair: '#16132a', hairHi: '#3b3d6a', top: '#9ba2c6', topS: '#848bb5', low: '#9ba2c6', lowS: '#848bb5', shoe: '#efe9e4', sleeve: 'long', hairStyle: 'long', dots: true, blushA: 0.45},
 	reemUni: {leg: 330, torso: 205, sw: 80, hs: 1, skin: '#f6d6bc', skinS: '#e9c2a5', hair: '#16132a', hairHi: '#3b3d6a', top: '#eadbc5', topS: '#d6c3a6', low: '#2c3550', lowS: '#232a42', shoe: '#5a3a2c', long: 'skirt', sleeve: 'long', hairStyle: 'long', inner: '#407c85', blushA: 0.45},
+	reem19: {leg: 330, torso: 205, sw: 80, hs: 1, skin: '#f6d6bc', skinS: '#e9c2a5', hair: '#16132a', hairHi: '#3b3d6a', top: '#7b2d3a', topS: '#5e1f2b', low: '#2c3550', lowS: '#232a42', shoe: '#5a3a2c', long: 'skirt', sleeve: 'long', hairStyle: 'long', clip: true, blushA: 0.5},
+	brother: {leg: 345, torso: 230, sw: 92, hs: 1.02, skin: '#dcae86', skinS: '#c99772', hair: '#141214', hairHi: '#3a3638', top: '#2e4d40', topS: '#223a30', low: '#3c3f49', lowS: '#30333c', shoe: '#efeae6', sleeve: 'long', hairStyle: 'spiky', blushA: 0},
+	haidar: {leg: 345, torso: 232, sw: 94, hs: 1.02, skin: '#d9a982', skinS: '#c4936c', hair: '#18140f', hairHi: '#3a3328', top: '#4b5068', topS: '#3a3e54', low: '#2a2e3a', lowS: '#21242e', shoe: '#5a3a2c', sleeve: 'long', hairStyle: 'short', inner: '#f4f2ee', blushA: 0},
 	zaid: {leg: 345, torso: 235, sw: 96, hs: 1.03, skin: '#dcae86', skinS: '#c99772', hair: '#141214', hairHi: '#3a3638', top: '#a9c4dd', topS: '#8fb0d0', low: '#3c3f49', lowS: '#30333c', shoe: '#2b2522', sleeve: 'rolled', hairStyle: 'short', beard: '#7d463b', buttons: true, blushA: 0},
 	sara: {leg: 320, torso: 200, sw: 76, hs: 0.98, skin: '#f1c9a8', skinS: '#e2b493', hair: '#4a2f21', hairHi: '#6e4a36', top: '#6e7f50', topS: '#5a6a40', low: '#2a2c33', lowS: '#202228', shoe: '#2a2c33', sleeve: 'long', hairStyle: 'bob', glasses: true, inner: '#f3efe6', blushA: 0.3},
 	abu: {leg: 340, torso: 235, sw: 94, hs: 1.03, skin: '#c99a72', skinS: '#b5875f', hair: '#6d6c68', hairHi: '#86857f', top: '#cfcac1', topS: '#b4aea4', low: '#cfcac1', lowS: '#b4aea4', shoe: '#5a3a2c', long: 'robe', sleeve: 'long', hairStyle: 'bald', moustache: '#9c9c98', buttons: true, blushA: 0, lines: true},
@@ -142,6 +145,7 @@ export const Person: React.FC<PersonProps> = (p) => {
 		{shade(torsoD, cf.top, cf.topS, 'to')}
 		{cf.inner && <rect x={-sw * 0.28} y={shY + 2} width={sw * 0.56} height={(cf.long === 'skirt' ? hipY - 20 : hipY) - shY} fill={cf.inner} />}
 		{cf.inner && cf.who !== 'reemUni' && null}
+		{p.who === 'reem19' && Array.from({length: 8}).map((_, i) => <line key={'st' + i} x1={-sw + 6} y1={shY + 40 + i * 18} x2={sw - 6} y2={shY + 40 + i * 18} stroke={cf.topS} strokeWidth={2} opacity={0.5} />)}
 		{cf.dots && Array.from({length: 30}).map((_, i) => {const r1 = Math.sin(i * 127.1) * 43758.5; const r2 = Math.sin(i * 311.7) * 23421.6; return <circle key={i} cx={-sw + 12 + (r1 - Math.floor(r1)) * (sw * 2 - 24)} cy={shY + 18 + (r2 - Math.floor(r2)) * (cf.torso - 10)} r={3} fill="#fff" opacity={0.8} />;})}
 		{cf.buttons && <g><line x1={0} y1={shY + 8} x2={0} y2={cf.long === 'robe' ? shY + 150 : hipY} stroke={cf.topS} strokeWidth={3} />
 			{Array.from({length: cf.long === 'robe' ? 4 : 6}).map((_, i) => <circle key={i} cx={0} cy={shY + 26 + i * 34} r={3.5} fill="#f4f6fa" />)}
@@ -154,7 +158,7 @@ export const Person: React.FC<PersonProps> = (p) => {
 		{cf.hairStyle === 'hijab' && <path d={`M${-104 * hs},${faceCY + 10} L${-112 * hs},${shY + 95} Q0,${shY + 120} ${112 * hs},${shY + 95} L${104 * hs},${faceCY + 10} Z`} fill={cf.hair} />}
 		{/* head */}
 		<g transform={`rotate(${tilt} 0 ${shY - neckH})`}>
-			{cf.hairStyle === 'short' || cf.hairStyle === 'bald' ? <>
+			{cf.hairStyle === 'short' || cf.hairStyle === 'bald' || cf.hairStyle === 'spiky' ? <>
 				<ellipse cx={-62 * hs} cy={faceCY + 2} rx={11} ry={16} fill={cf.skin} /><ellipse cx={62 * hs} cy={faceCY + 2} rx={11} ry={16} fill={cf.skinS} />
 			</> : null}
 			<path d={faceD(hs)} fill={cf.skin} />
@@ -173,6 +177,10 @@ export const Person: React.FC<PersonProps> = (p) => {
 				<path d={`M${-66 * hs},${faceCY - 6} L${-68 * hs},${faceCY - 70 * hs} Q${-64 * hs},${faceCY - 125 * hs} 0,${faceCY - 125 * hs} Q${64 * hs},${faceCY - 125 * hs} ${68 * hs},${faceCY - 70 * hs} L${66 * hs},${faceCY - 6} L${58 * hs},${faceCY - 6} L${56 * hs},${faceCY - 52 * hs} L${-56 * hs},${faceCY - 52 * hs} L${-58 * hs},${faceCY - 6} Z`} fill={cf.hair} />
 				<ellipse cx={-16} cy={faceCY - 106 * hs} rx={30} ry={9} fill={cf.hairHi} />
 			</g>}
+			{cf.hairStyle === 'spiky' && <g>
+				<path d={`M${-66 * hs},${faceCY - 6} L${-70 * hs},${faceCY - 80 * hs} L${-60 * hs},${faceCY - 120 * hs} L${-30 * hs},${faceCY - 112 * hs} L${-14 * hs},${faceCY - 142 * hs} L${8 * hs},${faceCY - 116 * hs} L${34 * hs},${faceCY - 150 * hs} L${44 * hs},${faceCY - 114 * hs} L${70 * hs},${faceCY - 124 * hs} L${68 * hs},${faceCY - 70 * hs} L${66 * hs},${faceCY - 6} L${58 * hs},${faceCY - 6} L${56 * hs},${faceCY - 52 * hs} L${-56 * hs},${faceCY - 52 * hs} L${-58 * hs},${faceCY - 6} Z`} fill={cf.hair} />
+			</g>}
+			{cf.clip && <rect x={34 * hs} y={faceCY - 92 * hs} width={34} height={10} rx={4} fill="#e8c160" transform={`rotate(30 ${50 * hs} ${faceCY - 88 * hs})`} />}
 			{cf.hairStyle === 'bob' && <g>
 				<path d={`M${-78 * hs},${faceCY + 20} Q${-82 * hs},${faceCY - 120 * hs} 0,${faceCY - 118 * hs} Q${82 * hs},${faceCY - 120 * hs} ${78 * hs},${faceCY + 20} L${62 * hs},${faceCY - 30} Q${0},${faceCY - 70 * hs} ${-62 * hs},${faceCY - 30} Z`} fill={cf.hair} />
 				<ellipse cx={-14} cy={faceCY - 98 * hs} rx={32} ry={10} fill={cf.hairHi} />

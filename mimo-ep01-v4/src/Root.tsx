@@ -14,6 +14,7 @@ import {Lineup} from './Lineup';
 import {CastTest} from './lastcall/CastTest';
 import {LastCallEP01, LC1_FRAMES} from './lastcall/LastCallEP01';
 import {LastCallEP02, LC2_FRAMES} from './lastcall/LastCallEP02';
+import {LastCallEP03, LC3_FRAMES} from './lastcall/LastCallEP03';
 
 const fontHandle = typeof window !== 'undefined' ? delayRender('fonts') : null;
 if (typeof window !== 'undefined') {
@@ -46,5 +47,6 @@ export const Root: React.FC = () => (
 		<Composition id="LCCast" component={CastTest} durationInFrames={1} fps={30} width={2000} height={1250} />
 		<Composition id="LastCallEP01" component={LastCallEP01} durationInFrames={LC1_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="LastCallEP02" component={LastCallEP02} durationInFrames={LC2_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="LastCallEP03" component={LastCallEP03} durationInFrames={LC3_FRAMES} fps={30} width={1080} height={1920} />
 	</>
 );
