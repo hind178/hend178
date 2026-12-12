@@ -4,7 +4,7 @@ import React from 'react';
 import {AbsoluteFill, Img, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {FPS, blink as blinkFn, rnd} from '../kit';
 import {Person} from './Person';
-import {Bedroom, Bike, Book, Cam, Pop, Rain, SkyDefs, Svg, useFonts} from './LastCallEP01';
+import {Bedroom, Bike, Book, Cam, Pop, Rain, SkyDefs, Svg, useFonts, FR, Grain, WideCtx} from './LastCallEP01';
 
 export const LC2_FRAMES = 2922; // 97.4 s
 const S_ = (s: number) => Math.round(s * FPS);
@@ -21,7 +21,7 @@ const M = (t: number) => t + GAPS.filter(([a]) => t >= a).reduce((s, [, g]) => s
 const Grade: React.FC<{c: string; o: number}> = ({c, o}) => <rect x={-2000} y={-2000} width={6000} height={6000} fill={c} opacity={o} style={{mixBlendMode: 'multiply'}} />;
 const Vignette: React.FC<{o?: number}> = ({o = 0.6}) => (<>
 	<defs><radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset="0.55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity="1" /></radialGradient></defs>
-	<rect width={1080} height={1920} fill="url(#vig)" opacity={o} />
+	<FR fill="url(#vig)" opacity={o} />
 </>);
 
 /* speaker line: who-coloured, on screen while the narration recounts it */
@@ -172,7 +172,7 @@ const D: React.FC = () => { // 16.5 – 20.85 + 3 s silence: "آني أحبك م
 			<Person id="d1" who="reem18" x={560} y={1640} front={<Pillow />} {...hugArms} blink={t > 6.8 && t < 7.4 ? 1 : bl(t, 3) * 0.3} brows={-1} mouth={t > 4.55 && t < 6.75 ? 'talk' : 'flat'} talk={t > 4.55 && t < 6.75 ? t : 0} look={[0, 0.3]} tears={k(t, 5.6, 6.4) + ((t * 1.1) % 1)} />
 			<EarPhone x={624} y={1012} side={1} sleeve="#848bb5" skin="#f6d6bc" />
 		</Cam></g>
-		<g opacity={clockK}><rect width={1080} height={1920} fill="#1c2140" /><rect x={0} y={1300} width={1080} height={620} fill="#181c36" />
+		<g opacity={clockK}><rect x={-1500} y={-600} width={4080} height={3120} fill="#1c2140" /><rect x={0} y={1300} width={1080} height={620} fill="#181c36" />
 			<Clock t={t} x={540} y={820} r={260} />
 		</g>
 		<Vignette o={0.7} />
@@ -226,7 +226,7 @@ const G: React.FC = () => { // M(37.65) – M(40.45)+2  "…تمام", hangs up,
 			<Bedroom t={t * 1.6} flash={t > 1.3 && t < 1.5 ? 1 : 0} />
 			<Person id="g1" who="reem18" x={560} y={1640} front={<Pillow />} {...hugArms} blink={0.6} brows={-1} mouth="sad" tears={1 + ((t * 1.2) % 1)} tilt={-8} />
 		</Cam> : <g>
-			<rect width={1080} height={1920} fill={`rgb(${Math.round(L(30, 120, dawn))},${Math.round(L(36, 126, dawn))},${Math.round(L(70, 136, dawn))})`} />
+			<rect x={-1500} y={-600} width={4080} height={3120} fill={`rgb(${Math.round(L(30, 120, dawn))},${Math.round(L(36, 126, dawn))},${Math.round(L(70, 136, dawn))})`} />
 			<Rain t={t * 1.6} x0={0} y0={0} w={1080} h={1920} n={110} op={0.35 * (1 - dawn * 0.6)} />
 			<rect x={0} y={1250} width={1080} height={670} fill="#3b3550" opacity={0.9} />
 			<g transform={`translate(540,${L(300, 1330, fall)}) rotate(${L(-30, 0, fall)})`}>
@@ -255,7 +255,7 @@ const H: React.FC = () => { // M(40.45)+… → M(49.08): heavy days montage (gr
 	return (<AbsoluteFill><Svg bg="#8d9196"><SkyDefs />
 		{T < 43.9 ? <g>
 			{/* top-down: lying on the bed, staring at the ceiling */}
-			<rect width={1080} height={1920} fill="#9a9ea4" />
+			<rect x={-1500} y={-600} width={4080} height={3120} fill="#9a9ea4" />
 			<rect x={140} y={260} width={800} height={1480} rx={40} fill="#6e6c8e" />
 			<rect x={180} y={300} width={720} height={260} rx={50} fill="#e7e5ee" />
 			<g transform="translate(540,1760) scale(1.5)"><Person id="h1" who="reem18" legsOff blink={bl(t, 3) * 0.4} look={[0, 0]} brows={-0.8} mouth="flat" armL={[12, 0]} armR={[12, 0]} /></g>
@@ -269,7 +269,7 @@ const H: React.FC = () => { // M(40.45)+… → M(49.08): heavy days montage (gr
 			{notif && <g opacity={k(T, 44.3, 44.45)} transform={`translate(0,${-40 * (1 - k(T, 44.3, 44.6))})`}><rect x={120} y={140} width={840} height={140} rx={34} fill="#f4f6fa" opacity={0.95} /><circle cx={880} cy={210} r={40} fill="#5aa0e0" />
 				<text x={820} y={225} textAnchor="end" fontFamily="Tajawal" fontWeight={700} fontSize={40} fill="#20232e">إشعار جديد</text></g>}
 		</g>}
-		<rect width={1080} height={1920} fill="#7d838c" opacity={0.25} style={{mixBlendMode: 'multiply'}} />
+		<rect x={-1500} y={-600} width={4080} height={3120} fill="#7d838c" opacity={0.25} style={{mixBlendMode: 'multiply'}} />
 		<Vignette o={0.55} />
 	</Svg>
 		<Say t={T} a={46.1} b={47.5} who="داخلي" y={360} size={64}>شلون سويتها؟</Say>
@@ -311,7 +311,7 @@ const J: React.FC = () => { // M(61.06) – M(64.16): "…but she forgot one thi
 	const t = useLT();
 	return (<AbsoluteFill><Svg bg="#0e1020"><SkyDefs />
 		<g transform={`translate(540,1000) scale(${1.3 + t * 0.25}) translate(-540,-1000)`}>
-			<rect width={1080} height={1920} fill="#14172b" />
+			<rect x={-1500} y={-600} width={4080} height={3120} fill="#14172b" />
 			<ellipse cx={540} cy={1100} rx={420} ry={140} fill="#2a2f4a" />
 			<PhoneOnCounter x={540} y={1050} lit={0} />
 		</g>
@@ -334,7 +334,7 @@ const K: React.FC = () => { // M(64.16) – M(68.85)+4: kitchen morning; mom rea
 			<PhoneOnCounter x={690} y={1230} s={0.45} lit={lit} />
 			<Person id="k1" who="um" x={L(-200, 380, enter)} y={1700} s={0.95} armL={[14, -112]} itemL={<Glass />} look={[t > 4.4 ? 1 : 0.5, t > 4.4 ? 0.9 : 0]} blink={bl(t, 7)} mouth="smile" brows={t > 4.6 ? -0.5 : 0} />
 		</Cam>}
-		{eye && <g><rect width={1080} height={1920} fill="#b9bcbf" />
+		{eye && <g><rect x={-1500} y={-600} width={4080} height={3120} fill="#b9bcbf" />
 			<g transform="translate(540,900) scale(5.2) translate(0,623)"><Person id="k2" who="um" look={[0.6, 0.8]} brows={-1} mouth="o" sparkle={0.6} blink={0} /></g>
 			<rect x={0} y={1180} width={1080} height={740} fill="#9da1a5" />
 			<g transform="translate(540,1450) scale(1.4)"><PhoneOnCounter x={0} y={0} lit={1} /></g>
@@ -343,7 +343,7 @@ const K: React.FC = () => { // M(64.16) – M(68.85)+4: kitchen morning; mom rea
 			<Kitchen t={0} />
 			<Person id="k3" who="um" x={380} y={1700} s={0.95} armL={[14, -112]} itemL={<Glass />} look={[0.6, 0.6]} blink={0} brows={-1} mouth="o" sparkle={0.3} />
 		</Cam>}
-		<rect width={1080} height={1920} fill="#8a9097" opacity={0.18} style={{mixBlendMode: 'multiply'}} />
+		<rect x={-1500} y={-600} width={4080} height={3120} fill="#8a9097" opacity={0.18} style={{mixBlendMode: 'multiply'}} />
 		<Vignette o={0.5} />
 	</Svg>
 		{eye && <Pop t={t} at={5.4} x={540} y={420} size={110} color="#20232e" bg="#ffffff" shadow={false}>زيد</Pop>}
@@ -376,7 +376,7 @@ const N: React.FC = () => { // M(68.85)+4 – M(78.6): back in her room drying h
 			</Cam>
 		</g>
 		<Vignette o={0.55} />
-		{o > 78.3 && <rect width={1080} height={1920} fill="#000" />}
+		{o > 78.3 && <rect x={-1500} y={-600} width={4080} height={3120} fill="#000" />}
 	</Svg>
 		{o < 78.3 && <Say t={o} a={76.4} b={78.3} who="أم ريم" y={330} size={84}>ريم... شنو هذا؟!</Say>}
 	</AbsoluteFill>);
@@ -430,7 +430,7 @@ export const LastCallEP02: React.FC = () => {
 			const op = hard ? 1 : Math.min(1, (f - from + 1) / 8);
 			return <Sequence key={i} from={from} durationInFrames={dur + (hard ? 0 : 0) + (i < SC.length - 3 ? 8 : 0)}><AbsoluteFill style={{opacity: op}}><Comp /></AbsoluteFill></Sequence>;
 		})}
-		<Img src={staticFile('grain.png')} style={{position: 'absolute', width: 1080, height: 1920, mixBlendMode: 'multiply', opacity: 0.09}} />
+		<Grain o={0.09} />
 		<Captions />
 	</AbsoluteFill>);
 };

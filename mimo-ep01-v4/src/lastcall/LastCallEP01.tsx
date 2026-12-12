@@ -28,9 +28,15 @@ export const useFonts = () => {
 export const Cam: React.FC<{fx: number; fy: number; z: number; children: React.ReactNode; rot?: number}> = ({fx, fy, z, rot = 0, children}) => (
 	<g transform={`translate(540,960) rotate(${rot}) scale(${z}) translate(${-fx},${-fy})`}>{children}</g>
 );
-export const Svg: React.FC<{children: React.ReactNode; bg?: string}> = ({children, bg = '#000'}) => (
-	<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', background: bg}}>{children}</svg>
-);
+export const WideCtx = React.createContext(false);
+export const FRB = {x: -1050, y: 80, width: 3180, height: 1760};
+export const FR: React.FC<React.SVGProps<SVGRectElement>> = (p) => {const w = React.useContext(WideCtx); return <rect {...(w ? FRB : {x: 0, y: 0, width: 1080, height: 1920})} {...p} />;};
+export const Grain: React.FC<{o: number}> = ({o}) => {const w = React.useContext(WideCtx); return <Img src={staticFile('grain.png')} style={{position: 'absolute', left: w ? -1050 : 0, top: w ? 80 : 0, width: w ? 3180 : 1080, height: w ? 1760 : 1920, mixBlendMode: 'multiply', opacity: o}} />;};
+export const Svg: React.FC<{children: React.ReactNode; bg?: string}> = ({children, bg = '#000'}) => {
+	const w = React.useContext(WideCtx);
+	return (<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', background: w ? undefined : bg, overflow: w ? 'visible' : undefined}}>
+		{w && bg !== 'transparent' && <rect x={-1500} y={-600} width={4080} height={3120} fill={bg} />}{children}</svg>);
+};
 export const Pop: React.FC<{t: number; at: number; out?: number; x: number; y: number; size: number; color?: string; font?: string; children: React.ReactNode; bg?: string; shadow?: boolean}> = ({t, at, out = 99, x, y, size, color = '#fff', font = 'Tajawal', children, bg, shadow = true}) => {
 	const a = k(t, at, at + 0.35) * (1 - k(t, out, out + 0.3));
 	if (a <= 0) return null;
@@ -249,7 +255,7 @@ const S5: React.FC = () => { // 20.96 – 26.68 age 12, the bicycle breaks, she 
 const Hands: React.FC<{t: number}> = ({t}) => { // close-up: chain being fixed
 	const fixedK = k(t, 2.3, 2.7);
 	return (<g>
-		<rect x={0} y={0} width={1080} height={1920} fill="#d9b98a" />
+		<rect x={-1500} y={-600} width={4080} height={3120} fill="#d9b98a" />
 		{Array.from({length: 8}).map((_, i) => <line key={i} x1={i * 180 - 200} y1={0} x2={i * 260 - 500} y2={1920} stroke="#c9a676" strokeWidth={4} />)}
 		<g transform="translate(540,1000) scale(2.6)"><Bike x={0} y={150} broken={1} fixed={fixedK} /></g>
 		{/* sprocket close */}
@@ -401,12 +407,12 @@ const S12: React.FC = () => { // 51.08 – 58.98 she tells her friend; friend wa
 	const saraTalk = T > 54.4;
 	const bubble = k(T, 57.7, 58.1);
 	return (<AbsoluteFill><Svg><SkyDefs /><Cam fx={540} fy={1160} z={lerpN(1.0, 1.3, k(T, 53.8, 55.0))}>
-		<rect x={-400} y={-400} width={2000} height={1700} fill="#cfe6e0" />
-		<rect x={-400} y={700} width={2000} height={520} fill="#e9dcc6" />
+		<rect x={-1600} y={-400} width={4400} height={1700} fill="#cfe6e0" />
+		<rect x={-1600} y={700} width={4400} height={520} fill="#e9dcc6" />
 		{[[-120, 520, 320], [700, 480, 420]].map(([x, y, w], i) => <g key={i}><rect x={x} y={y} width={w} height={720} fill="#d6c2a0" />{Array.from({length: 8}).map((_, j) => <rect key={j} x={x + 30 + (j % 3) * (w / 3.4)} y={y + 40 + Math.floor(j / 3) * 150} width={w / 5} height={90} fill="#8fb4c9" />)}</g>)}
 		{[60, 980].map((x) => <g key={x}><rect x={x - 16} y={950} width={32} height={300} fill="#7a5a3a" /><circle cx={x} cy={920} r={130} fill="#7fae6a" /><circle cx={x - 60} cy={970} r={90} fill="#6e9c5c" /></g>)}
-		<rect x={-400} y={1200} width={2000} height={1000} fill="#b8c9a4" />
-		<rect x={-400} y={1200} width={2000} height={18} fill="#a3b68e" />
+		<rect x={-1600} y={1200} width={4400} height={1000} fill="#b8c9a4" />
+		<rect x={-1600} y={1200} width={4400} height={18} fill="#a3b68e" />
 		<Person id="r12x" who="reemUni" x={360} y={1640} s={0.95} talk={!saraTalk ? t : 0} mouth={!saraTalk ? 'talk' : T > 57.5 ? 'sad' : 'flat'} look={[1, 0]} blink={bl(t, 2)} brows={saraTalk ? -0.6 : 0} armL={[16, -70]} tilt={saraTalk ? -3 : 0} />
 		<Person id="sara" who="sara" x={720} y={1640} s={0.95} talk={saraTalk ? t : 0} mouth={saraTalk ? 'talk' : 'o'} look={[-1, 0]} blink={bl(t, 6)} brows={saraTalk ? -1 : 0} armR={saraTalk ? [40, -70] : [8, 0]} />
 	</Cam>
@@ -425,7 +431,7 @@ const S12: React.FC = () => { // 51.08 – 58.98 she tells her friend; friend wa
 const S13: React.FC = () => { // 58.98 – 64.12 her one fear: a lifetime of "what if"
 	const t = useLT();
 	return (<AbsoluteFill><Svg><SkyDefs />
-		<rect width={1080} height={1920} fill="url(#spot)" />
+		<FR fill="url(#spot)" />
 		{Array.from({length: 14}).map((_, i) => {const yy = ((rnd(i, 2) * 1920 + t * (120 + rnd(i, 3) * 80)) % 2100) - 100; return <g key={i} transform={`translate(${rnd(i, 1) * 1080},${yy}) rotate(${t * 40 * (rnd(i, 4) - 0.5) + i * 20})`} opacity={0.5}><rect x={-50} y={-60} width={100} height={120} rx={8} fill="#e8e2d6" /><rect x={-50} y={-60} width={100} height={30} fill="#c94a5a" /><text x={0} y={40} fontSize={46} textAnchor="middle" fontFamily="Tajawal" fontWeight={700} fill="#333">{1 + Math.floor(rnd(i, 6) * 30)}</text></g>;})}
 		<ellipse cx={540} cy={1660} rx={330} ry={50} fill="#fff" opacity={0.08} />
 		<Person id="r13" who="reemUni" x={540} y={1660} s={1.15} look={[0, 1]} blink={bl(t, 2) * 0.5 + 0.25} brows={-1} mouth="sad" tilt={-5} armL={[6, 0]} armR={[6, 0]} />
@@ -439,7 +445,7 @@ const S13: React.FC = () => { // 58.98 – 64.12 her one fear: a lifetime of "wh
 const S14: React.FC = () => { // 64.12 – 66.48 "what if I had spoken?"
 	const t = useLT();
 	return (<AbsoluteFill><Svg><SkyDefs />
-		<rect width={1080} height={1920} fill="#14172b" />
+		<rect x={-1500} y={-600} width={4080} height={3120} fill="#14172b" />
 		<Cam fx={0} fy={-560} z={2.6 + t * 0.06}><Person id="r14" who="reemUni" look={[0.3, -0.4]} blink={bl(t, 2) * 0.4} brows={-1} mouth="sad" tears={k(t, 0.5, 1.2) + ((t * 1.1) % 1)} /></Cam>
 	</Svg>
 		<Pop t={t} at={0.1} x={540} y={420} size={104} font="Aref Ruqaa" color="#fff">{'لو حچيت…\nشنو چان صار؟'}</Pop>
@@ -526,7 +532,7 @@ export const LastCallEP01: React.FC = () => {
 			const op = fade ? Math.min(1, (f - from + 1) / fade) : 1;
 			return <Sequence key={i} from={from} durationInFrames={dur + (i < SCENES.length - 2 ? 6 : 0)}><AbsoluteFill style={{opacity: op}}><C /></AbsoluteFill></Sequence>;
 		})}
-		<Img src={staticFile('grain.png')} style={{position: 'absolute', width: 1080, height: 1920, mixBlendMode: 'multiply', opacity: 0.08}} />
+		<Grain o={0.08} />
 		<Captions />
 	</AbsoluteFill>);
 };
