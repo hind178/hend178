@@ -17,6 +17,10 @@ import {LastCallEP02, LC2_FRAMES} from './lastcall/LastCallEP02';
 import {LastCallEP03, LC3_FRAMES} from './lastcall/LastCallEP03';
 import {LastCallFilm, FILM_FRAMES} from './lastcall/LastCallFilm';
 import {LastCallThumb} from './lastcall/LastCallThumb';
+import {ZModelSheet} from './zahraa/ModelSheet';
+import {ZPlate} from './zahraa/Plates';
+import {ZahraaEP01, ZE1_FRAMES} from './zahraa/ZahraaEP01';
+import {ZahraaEP02, ZE2_FRAMES} from './zahraa/ZahraaEP02';
 
 const fontHandle = typeof window !== 'undefined' ? delayRender('fonts') : null;
 if (typeof window !== 'undefined') {
@@ -52,5 +56,9 @@ export const Root: React.FC = () => (
 		<Composition id="LastCallEP03" component={LastCallEP03} durationInFrames={LC3_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="LastCallFilm" component={LastCallFilm} durationInFrames={FILM_FRAMES} fps={30} width={1920} height={1080} />
 		<Composition id="LastCallThumb" component={LastCallThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
+		<Composition id="ZahraaEP01" component={ZahraaEP01} durationInFrames={ZE1_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="ZahraaEP02" component={ZahraaEP02} durationInFrames={ZE2_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="ZPlate" component={ZPlate as any} durationInFrames={1} fps={30} width={3332} height={3080} defaultProps={{name: "living_warm"}} />
+		<Composition id="ZModelSheet" component={ZModelSheet} durationInFrames={1} fps={30} width={2400} height={1600} />
 	</>
 );
