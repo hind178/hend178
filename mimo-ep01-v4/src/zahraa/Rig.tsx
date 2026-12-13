@@ -9,7 +9,7 @@ export type ZMouth = 'smile' | 'soft' | 'sad' | 'flat' | 'open' | 'talk' | 'frow
 type Cfg = {
 	H: number; head: number; shW: number; hipW: number; hemW: number; kid?: boolean;
 	skin: string; skinS: string; hair: string; hairS: string;
-	hairStyle: 'long' | 'braid' | 'short' | 'none'; hijab?: [string, string]; band?: string;
+	hairStyle: 'long' | 'braid' | 'short' | 'none' | 'bun'; hijab?: [string, string]; band?: string;
 	top: string; topS: string; low: string; lowS: string; garment: 'dress' | 'trousers'; hem: number; waist?: number;
 	sleeve: 'long' | 'short'; collar?: string; print?: string; shoe: string; sock?: string; cardigan?: [string, string];
 	moustache?: string; mark?: boolean; eye: number; older?: boolean; hood?: boolean; placket?: boolean; boy?: boolean;
@@ -19,8 +19,8 @@ export const ZC: Record<ZWho, Cfg> = {
 	// Zahraa — same face at every age: big warm-brown eyes, beauty mark under the left eye, dark-brown hair
 	zKid: {H: 760, head: 200, shW: 70, hipW: 64, hemW: 112, kid: true, skin: '#f7dcc6', skinS: '#eabfa2', hair: '#3b2519', hairS: '#27170f', hairStyle: 'long', band: '#e9b949', top: '#e9a59a', topS: '#d48b80', low: '#e9a59a', lowS: '#d48b80', garment: 'dress', hem: 0.27, waist: 0.6, sleeve: 'short', collar: '#fdf6ea', print: '#f6e3c8', shoe: '#7a4a34', sock: '#fbf5ec', mark: true, eye: 1.0},
 	zTeen: {H: 905, head: 178, shW: 76, hipW: 70, hemW: 104, skin: '#f7dcc6', skinS: '#eabfa2', hair: '#3b2519', hairS: '#27170f', hairStyle: 'braid', top: '#f0e3cc', topS: '#dccdb2', low: '#4a3d3a', lowS: '#3a2f2d', garment: 'dress', hem: 0.04, waist: 0.56, sleeve: 'long', cardigan: ['#7d7a4c', '#68663e'], shoe: '#3e2c26', mark: true, eye: 0.96},
-	zAdult: {H: 975, head: 170, shW: 80, hipW: 76, hemW: 110, skin: '#f5d8c0', skinS: '#e6b998', hair: '#3b2519', hairS: '#27170f', hairStyle: 'none', hijab: ['#c99f97', '#ad837c'], top: '#a77b58', topS: '#8f6646', low: '#a77b58', lowS: '#8f6646', garment: 'dress', hem: 0.025, sleeve: 'long', shoe: '#4a3428', mark: true, eye: 0.94},
-	mom: {H: 965, head: 170, shW: 86, hipW: 86, hemW: 124, skin: '#f3d3b8', skinS: '#e2b394', hair: '#2a1c16', hairS: '#1a110c', hairStyle: 'none', hijab: ['#efe6d6', '#d9ccb4'], top: '#3f6b6e', topS: '#33585a', low: '#3f6b6e', lowS: '#33585a', garment: 'dress', hem: 0.02, waist: 0.6, sleeve: 'long', print: '#e8d3a8', shoe: '#3a2a22', eye: 0.92, older: true},
+	zAdult: {H: 975, head: 170, shW: 80, hipW: 76, hemW: 110, skin: '#f5d8c0', skinS: '#e6b998', hair: '#3b2519', hairS: '#27170f', hairStyle: 'long', top: '#a77b58', topS: '#8f6646', low: '#a77b58', lowS: '#8f6646', garment: 'dress', hem: 0.025, sleeve: 'long', shoe: '#4a3428', mark: true, eye: 0.94},
+	mom: {H: 965, head: 170, shW: 86, hipW: 86, hemW: 124, skin: '#f3d3b8', skinS: '#e2b394', hair: '#3a2820', hairS: '#24170f', hairStyle: 'bun', top: '#3f6b6e', topS: '#33585a', low: '#3f6b6e', lowS: '#33585a', garment: 'dress', hem: 0.02, waist: 0.6, sleeve: 'long', print: '#e8d3a8', shoe: '#3a2a22', eye: 0.92, older: true},
 	dad: {H: 1010, head: 170, shW: 96, hipW: 86, hemW: 112, skin: '#e2b38c', skinS: '#cc9a74', hair: '#2b2421', hairS: '#1b1716', hairStyle: 'short', top: '#eee9e1', topS: '#d8d0c3', low: '#eee9e1', lowS: '#d8d0c3', garment: 'dress', hem: 0.035, sleeve: 'long', shoe: '#3e302a', moustache: '#2b2421', eye: 0.84, older: true, placket: true, boy: true},
 	b1: {H: 900, head: 178, shW: 80, hipW: 66, hemW: 0, skin: '#eec4a2', skinS: '#dba985', hair: '#2a1a12', hairS: '#1a100b', hairStyle: 'short', top: '#3f6a9a', topS: '#335780', low: '#2f3c58', lowS: '#253047', garment: 'trousers', hem: 0, sleeve: 'short', shoe: '#ecebe8', eye: 0.92, placket: true, boy: true},
 	b2: {H: 840, head: 182, shW: 76, hipW: 62, hemW: 0, kid: true, skin: '#f1caa8', skinS: '#ddae8a', hair: '#2e1c13', hairS: '#1c110b', hairStyle: 'short', top: '#a94f3c', topS: '#8e3f30', low: '#2f3f5e', lowS: '#25324b', garment: 'trousers', hem: 0, sleeve: 'short', shoe: '#3a3330', eye: 0.96, boy: true},
@@ -225,6 +225,7 @@ export const Z: React.FC<ZProps> = (p) => {
 	const hairBack = () => {
 		if (cf.hijab) return <path d={`M${-w * 0.68},${-hd * 0.1} C${-w * 0.74},${-hd * 0.86} ${w * 0.74},${-hd * 0.86} ${w * 0.68},${-hd * 0.1} C${w * 0.76},${hd * 0.5} ${sw * 1.05},${hd * 0.8} ${sw * 1.12},${hd * 1.2} Q0,${hd * 1.4} ${-sw * 1.12},${hd * 1.2} C${-sw * 1.05},${hd * 0.8} ${-w * 0.76},${hd * 0.5} ${-w * 0.68},${-hd * 0.1} Z`} fill={cf.hijab[1]} />;
 		if (cf.hairStyle === 'long') return <path d={`M${-w * 0.6},${-hd * 0.14} C${-w * 0.7},${-hd * 0.82} ${w * 0.7},${-hd * 0.82} ${w * 0.6},${-hd * 0.14} C${w * 0.66},${hd * 0.4} ${w * 0.7 + hairSw},${hd * 0.85} ${w * 0.66 + hairSw},${hd * 1.18} Q${w * 0.4},${hd * 1.24} ${w * 0.22},${hd * 1.1} L${-w * 0.22},${hd * 1.1} Q${-w * 0.4},${hd * 1.24} ${-w * 0.66 + hairSw},${hd * 1.18} C${-w * 0.7 + hairSw},${hd * 0.85} ${-w * 0.66},${hd * 0.4} ${-w * 0.6},${-hd * 0.14} Z`} fill={cf.hairS} />;
+		if (cf.hairStyle === 'bun') return (<g><circle cx={w * 0.36} cy={-hd * 0.6} r={hd * 0.2} fill={cf.hairS} /><path d={`M${-w * 0.58},${-hd * 0.12} C${-w * 0.68},${-hd * 0.8} ${w * 0.68},${-hd * 0.8} ${w * 0.58},${-hd * 0.12} L${w * 0.54},${hd * 0.2} L${-w * 0.54},${hd * 0.2} Z`} fill={cf.hairS} /></g>);
 		if (cf.hairStyle === 'braid') return <path d={`M${-w * 0.58},${-hd * 0.12} C${-w * 0.68},${-hd * 0.8} ${w * 0.68},${-hd * 0.8} ${w * 0.58},${-hd * 0.12} L${w * 0.56},${hd * 0.36} L${-w * 0.56},${hd * 0.36} Z`} fill={cf.hairS} />;
 		return null;
 	};
@@ -234,11 +235,12 @@ export const Z: React.FC<ZProps> = (p) => {
 			<path d={`M${-w * 0.53},${hd * 0.2} C${-w * 0.58},${-hd * 0.28} ${-w * 0.36},${-hd * 0.54} ${tx * 0.4},${-hd * 0.55} C${w * 0.36},${-hd * 0.54} ${w * 0.58},${-hd * 0.28} ${w * 0.53},${hd * 0.2}`} stroke={cf.hijab[1]} strokeWidth={5} fill="none" opacity={0.7} />
 			<path d={`M${-w * 0.25},${-hd * 0.68} Q${w * 0.08},${-hd * 0.75} ${w * 0.42},${-hd * 0.58}`} stroke="#fff" strokeWidth={6} opacity={0.25} fill="none" strokeLinecap="round" />
 		</g>);
-		if (cf.hairStyle === 'long' || cf.hairStyle === 'braid') return (<g>
+		if (cf.hairStyle === 'long' || cf.hairStyle === 'braid' || cf.hairStyle === 'bun') return (<g>
 			<path d={`M${-w * 0.56},${hd * 0.06} C${-w * 0.66},${-hd * 0.74} ${w * 0.66},${-hd * 0.74} ${w * 0.56},${hd * 0.06} C${w * 0.52},${-hd * 0.18} ${w * 0.42},${-hd * 0.3} ${w * 0.26},${-hd * 0.34} Q${w * 0.02 + tx},${-hd * 0.36} ${-w * 0.08 + tx},${-hd * 0.5} Q${-w * 0.2 + tx},${-hd * 0.3} ${-w * 0.44},${-hd * 0.24} C${-w * 0.52},${-hd * 0.14} ${-w * 0.55},${-hd * 0.02} ${-w * 0.56},${hd * 0.06} Z`} fill={cf.hair} />
-			<path d={`M${-w * 0.56},${-hd * 0.02} Q${-w * 0.66 + hairSw * 0.3},${hd * 0.38} ${-w * 0.58 + hairSw * 0.5},${hd * (cf.hairStyle === 'long' ? 0.9 : 0.46)} L${-w * 0.46},${hd * 0.1} Z`} fill={cf.hair} />
-			<path d={`M${w * 0.56},${-hd * 0.02} Q${w * 0.66 + hairSw * 0.3},${hd * 0.38} ${w * 0.58 + hairSw * 0.5},${hd * (cf.hairStyle === 'long' ? 0.9 : 0.46)} L${w * 0.46},${hd * 0.1} Z`} fill={cf.hair} />
+			<path d={`M${-w * 0.56},${-hd * 0.02} Q${-w * 0.66 + hairSw * 0.3},${hd * 0.38} ${-w * 0.58 + hairSw * 0.5},${hd * (cf.hairStyle === 'long' ? 0.9 : cf.hairStyle === 'bun' ? 0.4 : 0.46)} L${-w * 0.46},${hd * 0.1} Z`} fill={cf.hair} />
+			<path d={`M${w * 0.56},${-hd * 0.02} Q${w * 0.66 + hairSw * 0.3},${hd * 0.38} ${w * 0.58 + hairSw * 0.5},${hd * (cf.hairStyle === 'long' ? 0.9 : cf.hairStyle === 'bun' ? 0.4 : 0.46)} L${w * 0.46},${hd * 0.1} Z`} fill={cf.hair} />
 			<path d={`M${-w * 0.36},${-hd * 0.56} Q${-w * 0.02},${-hd * 0.68} ${w * 0.3},${-hd * 0.56}`} stroke="#8a5a40" strokeWidth={7} opacity={0.35} fill="none" strokeLinecap="round" />
+			{cf.hairStyle === 'bun' && <><circle cx={w * 0.36} cy={-hd * 0.62} r={hd * 0.17} fill={cf.hair} /><path d={`M${w * 0.26},${-hd * 0.66} q${hd * 0.1},${-hd * 0.1} ${hd * 0.22},0`} stroke={cf.hairS} strokeWidth={4} fill="none" /><path d={`M${-w * 0.2},${-hd * 0.55} Q${-w * 0.35},${-hd * 0.35} ${-w * 0.48},${-hd * 0.1}`} stroke="#9a8a80" strokeWidth={4} fill="none" opacity={0.6} /></>}
 			{cf.band && <path d={`M${-w * 0.6},${-hd * 0.16} C${-w * 0.56},${-hd * 0.66} ${w * 0.56},${-hd * 0.66} ${w * 0.6},${-hd * 0.16}`} stroke={cf.band} strokeWidth={hd * 0.07} fill="none" strokeLinecap="round" />}
 			{cf.band && <path d={`M${-w * 0.5},${-hd * 0.36} C${-w * 0.4},${-hd * 0.56} ${w * 0.3},${-hd * 0.6} ${w * 0.5},${-hd * 0.36}`} stroke="#fff" strokeWidth={hd * 0.015} fill="none" opacity={0.5} />}
 		</g>);
