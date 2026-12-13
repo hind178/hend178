@@ -71,7 +71,7 @@ const Adult: React.FC<{t: number; id: string; look?: [number, number]; turn?: nu
 	<MoodGrade m={m} a={0.6} /><Grade c="#ffe2b0" a={0.12} mode="screen" />
 </>);
 
-export const ZahraaEP02: React.FC = () => {
+export const ZahraaEP02: React.FC<{noText?: boolean}> = ({noText}) => {
 	useFonts();
 	const t = useCurrentFrame() / 30;
 	const S: Shot[] = [
@@ -275,8 +275,8 @@ export const ZahraaEP02: React.FC = () => {
 			<Vig a={0.45 + k(t, 26, 31) * 0.2 - k(t, 45, 47) * 0.2} />
 		</svg>
 		<Paper a={0.4} />
-		<Title t={t} a={0.6} b={4.6} big="زهراء" small="الحلقة ٢" y={260} />
-		<Captions lines={CAP2} />
+		{!noText && <Title t={t} a={0.6} b={4.6} big="زهراء" small="الحلقة ٢" y={260} />}
+		{!noText && <Captions lines={CAP2} />}
 		<AbsoluteFill style={{background: '#000', opacity: fadeOut}} />
 	</AbsoluteFill>);
 };

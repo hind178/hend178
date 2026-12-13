@@ -61,7 +61,7 @@ const ballPos = (t: number, ax: number, bx: number, y: number) => {
 	return [L(from, to, f), y - Math.sin(f * Math.PI) * 230] as const;
 };
 
-export const ZahraaEP01: React.FC = () => {
+export const ZahraaEP01: React.FC<{noText?: boolean}> = ({noText}) => {
 	useFonts();
 	const t = useCurrentFrame() / 30;
 	const S: Shot[] = [
@@ -283,8 +283,8 @@ export const ZahraaEP01: React.FC = () => {
 			<rect x={0} y={0} width={1080} height={1920} fill="#000" opacity={k(t, 0, 0.001) < 1 ? 0 : 0} />
 		</svg>
 		<Paper a={0.4} />
-		<Title t={t} a={8.1} b={9.85} big="زهراء" small="الحلقة ١" y={260} />
-		<Captions lines={CAP1} />
+		{!noText && <Title t={t} a={8.1} b={9.85} big="زهراء" small="الحلقة ١" y={260} />}
+		{!noText && <Captions lines={CAP1} />}
 		<AbsoluteFill style={{background: '#000', opacity: fadeOut}} />
 	</AbsoluteFill>);
 };
