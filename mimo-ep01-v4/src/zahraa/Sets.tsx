@@ -5,7 +5,7 @@ import {Img, staticFile} from 'remotion';
 
 /* painted plates: the watercolour-filtered static part of every set is rendered once (ZPlate) and reused as an image */
 export const PlateCtx = React.createContext(false); // true while baking plates
-export const PLATE = {x: -650, y: -100, w: 2380, h: 2200, sc: 1.4};
+export const PLATE = {x: -1000, y: -100, w: 3080, h: 2200, sc: 1.4};
 const Plate: React.FC<{name: string; children: React.ReactNode}> = ({name, children}) => {
 	const baking = React.useContext(PlateCtx);
 	if (baking) return <g filter="url(#wc)">{children}</g>;
@@ -88,7 +88,7 @@ export const LivingRoom: React.FC<{t: number; m: Mood; momSpot?: boolean}> = ({t
 	return (<g>
 		<Plate name={`living_${m}`}>
 			<rect x={-900} y={-500} width={2900} height={2000} fill={p.wall} />
-			<Plaster x={-800} y={0} w={2700} h={1400} c={p.wall2} />
+			<Plaster x={-900} y={0} w={2900} h={1400} c={p.wall2} />
 			<rect x={-900} y={1060} width={2900} height={16} fill={p.trim} opacity={0.6} />
 			<Window x={560} y={330} w={380} h={620} p={p} t={t} />
 			<Curtain x={540} y={300} h={760} w={150} c={m === 'loss' ? '#8c96a6' : '#c9a27a'} c2={m === 'loss' ? '#77818f' : '#b08860'} t={t} side={-1} />
@@ -120,7 +120,7 @@ export const Kitchen: React.FC<{t: number; m: Mood; steam?: number}> = ({t, m, s
 	return (<g>
 		<Plate name={`kitchen_${m}`}>
 			<rect x={-900} y={-500} width={2900} height={2000} fill={p.wall} />
-			<Plaster x={-800} y={0} w={2700} h={1200} c={p.wall2} seed={5} />
+			<Plaster x={-900} y={0} w={2900} h={1200} c={p.wall2} seed={5} />
 			{/* tiles */}
 			<g opacity={0.5}>{Array.from({length: 13 * 6}).map((_, i) => <rect key={i} x={-700 + (i % 26) * 100} y={880 + Math.floor(i / 26) * 100} width={96} height={96} fill={i % 3 === 0 ? p.sky : p.wall2} />)}</g>
 			<Window x={600} y={380} w={360} h={420} p={p} t={t} arch={false} />
@@ -152,7 +152,7 @@ export const Bedroom: React.FC<{t: number; m: Mood; lamp?: number}> = ({t, m, la
 	return (<g>
 		<Plate name={`bedroom_${m}`}>
 			<rect x={-900} y={-500} width={2900} height={2000} fill={p.wall} />
-			<Plaster x={-800} y={0} w={2700} h={1400} c={p.wall2} seed={9} />
+			<Plaster x={-900} y={0} w={2900} h={1400} c={p.wall2} seed={9} />
 			<Window x={-330} y={360} w={340} h={560} p={p} t={t} />
 			<Curtain x={-350} y={330} h={680} w={130} c={m === 'loss' ? '#9aa2ae' : '#d4b48e'} c2={m === 'loss' ? '#848c98' : '#b89670'} t={t} side={-1} />
 			<Curtain x={30} y={330} h={680} w={130} c={m === 'loss' ? '#9aa2ae' : '#d4b48e'} c2={m === 'loss' ? '#848c98' : '#b89670'} t={t + 1} side={1} />
@@ -194,7 +194,7 @@ export const WindowRoom: React.FC<{t: number; m: Mood}> = ({t, m}) => {
 	return (<g>
 		<Plate name={`window_${m}`}>
 			<rect x={-900} y={-500} width={2900} height={2000} fill={p.wall} />
-			<Plaster x={-800} y={0} w={2700} h={1400} c={p.wall2} seed={13} />
+			<Plaster x={-900} y={0} w={2900} h={1400} c={p.wall2} seed={13} />
 			<Window x={420} y={260} w={480} h={900} p={p} t={t} palms />
 			<path d={`M400,230 L640,230 Q600,700 ${560 + Math.sin(t * 0.6) * 10},1200 L400,1200 Z`} fill="#fffaf0" opacity={0.5} />
 			<path d={`M920,230 L700,230 Q760,700 ${780 + Math.sin(t * 0.6 + 1) * 10},1200 L920,1200 Z`} fill="#fffaf0" opacity={0.45} />

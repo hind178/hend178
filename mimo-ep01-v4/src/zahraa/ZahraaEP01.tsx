@@ -4,7 +4,7 @@ import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
 import {useFonts, Cam} from '../lastcall/LastCallEP01';
 import {Z} from './Rig';
 import {SetDefs, LivingRoom, Kitchen, Bedroom, BedFront, WindowRoom, Dust, Mood} from './Sets';
-import {Captions, Title, Grade, Vig, Paper, Shots, Shot, k, L, Plate, Tray, Glass, Spoon, Broom, Cloth, Ball, Comb, Book, Chair, Pillows, WashClose, HoldClose, MOM_H, TEEN_H, FreeArm} from './Common';
+import {Captions, Title, Grade, Vig, Paper, Shots, Shot, k, L, Plate, Tray, Glass, Spoon, Broom, Cloth, Ball, Comb, Book, Chair, Pillows, WashClose, HoldClose, MOM_H, TEEN_H, FreeArm, LandFrame, FadeBlack} from './Common';
 
 export const ZE1_FRAMES = 2778;
 
@@ -61,7 +61,7 @@ const ballPos = (t: number, ax: number, bx: number, y: number) => {
 	return [L(from, to, f), y - Math.sin(f * Math.PI) * 230] as const;
 };
 
-export const ZahraaEP01: React.FC<{noText?: boolean}> = ({noText}) => {
+export const ZahraaEP01: React.FC<{noText?: boolean; land?: boolean}> = ({noText, land}) => {
 	useFonts();
 	const t = useCurrentFrame() / 30;
 	const S: Shot[] = [
@@ -77,7 +77,7 @@ export const ZahraaEP01: React.FC<{noText?: boolean}> = ({noText}) => {
 				<g opacity={1 - k(lt, 0.8, 2.4)}><WindowRoom t={t} m="loss" /><Z id="a1" who="zAdult" t={t} x={330} y={1470} look={[0.9, -0.35]} turn={0.6} mouth="flat" blink={k(lt, 0.4, 0.9)} armL={[150, -20]} handL={-30} /><MoodGrade m="loss" a={0.6} /></g>
 				<g opacity={k(lt, 0.8, 2.4)}><LivingRoom t={t} m="mem" /><Z id="k1" who="zKid" t={t} x={300} y={1330} sit="floor" armL={[-24, -118]} armR={[-24, -118]} look={[0.7, 0.2]} mouth="flat" /><MoodGrade m="mem" /></g>
 			</Cam>
-			<g opacity={Math.sin(k(lt, 0.3, 3.0) * Math.PI)}><Dust t={t * 1.6} x={0} y={0} w={1080} h={1920} n={90} c="#fff2c8" a={0.95} /><rect x={0} y={0} width={1080} height={1920} fill="#fff4d8" opacity={0.35 * Math.sin(k(lt, 0.5, 2.6) * Math.PI)} /></g>
+			<g opacity={Math.sin(k(lt, 0.3, 3.0) * Math.PI)}><Dust t={t * 1.6} x={0} y={0} w={1080} h={1920} n={90} c="#fff2c8" a={0.95} /><rect x={-1500} y={-500} width={4080} height={2900} fill="#fff4d8" opacity={0.35 * Math.sin(k(lt, 0.5, 2.6) * Math.PI)} /></g>
 		</>)},
 		/* 2 — «بس ليش؟» adult face close-up + title */
 		{a: 8.08, b: 9.86, f: (t, lt) => (<Cam fx={330} fy={L(600, 585, k(lt, 0, 1.8))} z={2.7}>
@@ -275,8 +275,8 @@ export const ZahraaEP01: React.FC<{noText?: boolean}> = ({noText}) => {
 		</Cam>)},
 	];
 	const fadeOut = k(t, 91.0, 92.4);
-	return (<AbsoluteFill style={{background: '#000'}}>
-		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute'}}>
+	return (<LandFrame land={land}><AbsoluteFill style={{background: '#000', overflow: land ? 'visible' : undefined}}>
+		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', overflow: land ? 'visible' : undefined}}>
 			<SetDefs />
 			<Shots t={t} list={S} />
 			<Vig a={0.45 + k(t, 72, 85) * 0.25} />
@@ -285,6 +285,6 @@ export const ZahraaEP01: React.FC<{noText?: boolean}> = ({noText}) => {
 		<Paper a={0.4} />
 		{!noText && <Title t={t} a={8.1} b={9.85} big="زهراء" small="الحلقة ١" y={260} />}
 		{!noText && <Captions lines={CAP1} />}
-		<AbsoluteFill style={{background: '#000', opacity: fadeOut}} />
-	</AbsoluteFill>);
+		<FadeBlack o={fadeOut} />
+	</AbsoluteFill></LandFrame>);
 };

@@ -1,6 +1,6 @@
 // Shared pieces for «زهراء»: captions, grade, paper, close-ups of hands and props.
 import React from 'react';
-import {Img, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {FPS} from '../kit';
 import {limb} from './Rig';
 
@@ -10,22 +10,33 @@ export const L = (a: number, b: number, x: number) => a + (b - a) * x;
 export const useLT = () => useCurrentFrame() / FPS;
 
 export const Grade: React.FC<{c: string; a: number; mode?: 'multiply' | 'screen' | 'soft-light' | 'color'}> = ({c, a, mode = 'multiply'}) => a > 0 ? <rect x={-1500} y={-1000} width={4080} height={4000} fill={c} opacity={a} style={{mixBlendMode: mode}} /> : null;
-export const Vig: React.FC<{a?: number}> = ({a = 0.5}) => <rect x={0} y={0} width={1080} height={1920} fill="url(#zvig)" opacity={a} />;
-export const Paper: React.FC<{a?: number}> = ({a = 0.42}) => <Img src={staticFile('paper.png')} style={{position: 'absolute', width: 1080, height: 1920, mixBlendMode: 'multiply', opacity: a}} />;
+/* landscape (YouTube 1920x1080): a 2844x1600 window around the vertical frame's centre */
+export const ZLand = React.createContext(false);
+export const LW = {x: -882, y: 160, w: 2844, h: 1600};
+const LS = 1080 / LW.h;
+export const LandFrame: React.FC<{land?: boolean; children: React.ReactNode}> = ({land, children}) => land ? (<AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
+	<div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, transformOrigin: '0 0', transform: `translate(${960 - 540 * LS}px,${540 - 960 * LS}px) scale(${LS})`}}>
+		<ZLand.Provider value={true}>{children}</ZLand.Provider>
+	</div></AbsoluteFill>) : <>{children}</>;
+export const FadeBlack: React.FC<{o: number}> = ({o}) => {const w = React.useContext(ZLand); return <AbsoluteFill style={{background: '#000', opacity: o, ...(w ? {left: LW.x - 20, top: LW.y - 20, width: LW.w + 40, height: LW.h + 40} : {})}} />;};
+export const Vig: React.FC<{a?: number}> = ({a = 0.5}) => {const w = React.useContext(ZLand); return w ? <rect x={LW.x} y={LW.y} width={LW.w} height={LW.h} fill="url(#zvig)" opacity={a * 0.8} /> : <rect x={0} y={0} width={1080} height={1920} fill="url(#zvig)" opacity={a} />;};
+export const Paper: React.FC<{a?: number}> = ({a = 0.42}) => {const w = React.useContext(ZLand); return <Img src={staticFile('paper.png')} style={{position: 'absolute', left: w ? LW.x : 0, top: w ? LW.y : 0, width: w ? LW.w : 1080, height: w ? LW.h : 1920, mixBlendMode: 'multiply', opacity: a}} />;};
 
 export const Captions: React.FC<{lines: [number, number, string][]}> = ({lines}) => {
 	const t = useCurrentFrame() / FPS;
 	const c = lines.find(([a, b]) => t >= a && t < b);
 	if (!c) return null;
 	const o = Math.min(1, (t - c[0]) * 7) * Math.min(1, (c[1] - t) * 7);
-	return (<div dir="rtl" style={{position: 'absolute', top: 1370, width: 1080, display: 'flex', justifyContent: 'center', opacity: o}}>
-		<div style={{maxWidth: 940, padding: '12px 32px 16px', borderRadius: 26, background: 'rgba(30,20,16,0.55)', fontFamily: 'Tajawal', fontWeight: 700, fontSize: 50, lineHeight: 1.38, color: '#fff7ea', textAlign: 'center', textShadow: '0 2px 10px rgba(0,0,0,0.4)'}}>{c[2]}</div>
+	const w = React.useContext(ZLand);
+	return (<div dir="rtl" style={{position: 'absolute', top: w ? 1500 : 1370, left: w ? LW.x : 0, width: w ? LW.w : 1080, display: 'flex', justifyContent: 'center', opacity: o}}>
+		<div style={{maxWidth: w ? 2000 : 940, padding: '12px 32px 16px', borderRadius: 26, background: 'rgba(30,20,16,0.55)', fontFamily: 'Tajawal', fontWeight: 700, fontSize: w ? 72 : 50, lineHeight: 1.38, color: '#fff7ea', textAlign: 'center', textShadow: '0 2px 10px rgba(0,0,0,0.4)'}}>{c[2]}</div>
 	</div>);
 };
 export const Title: React.FC<{t: number; a: number; b: number; big: string; small: string; y?: number}> = ({t, a, b, big, small, y = 300}) => {
 	const o = k(t, a, a + 0.6) * (1 - k(t, b - 0.6, b));
+	const w = React.useContext(ZLand);
 	if (o <= 0) return null;
-	return (<div dir="rtl" style={{position: 'absolute', top: y, width: 1080, textAlign: 'center', opacity: o}}>
+	return (<div dir="rtl" style={{position: 'absolute', top: w ? 330 : y, width: 1080, textAlign: 'center', opacity: o, transform: w ? 'scale(1.7)' : undefined, transformOrigin: '50% 0'}}>
 		<div style={{fontFamily: 'Tajawal', fontWeight: 700, fontSize: 36, color: '#fff3dc', letterSpacing: 2, opacity: 0.85, textShadow: '0 2px 16px rgba(0,0,0,0.5)'}}>{small}</div>
 		<div style={{fontFamily: 'Aref Ruqaa', fontWeight: 700, fontSize: 120, color: '#fffaf0', textShadow: '0 4px 30px rgba(60,30,10,0.6)', transform: `translateY(${(1 - o) * 12}px)`}}>{big}</div>
 	</div>);
@@ -59,14 +70,14 @@ export const BigHand: React.FC<{h: HandSkin; curl?: number; s?: number; back?: b
 	{h.thread && <rect x={-66} y={-6} width={132} height={7} rx={3} fill="#c0392b" opacity={0.85} />}
 </g>);
 const mixHex = (a: string, b: string, q: number) => {const p = (x: string) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * q).toString(16).padStart(2, '0')).join('');};
-export const Sleeve: React.FC<{h: HandSkin; x1: number; y1: number; x2: number; y2: number}> = ({h, x1, y1, x2, y2}) => (<g><path d={limb(x1, y1, x2, y2, 95, 78)} fill={h.sleeve} /><path d={limb(x2 - (x2 - x1) * 0.06, y2 - (y2 - y1) * 0.06, x2, y2, 82, 80)} fill={h.sleeveS} /></g>);
+export const Sleeve: React.FC<{h: HandSkin; x1: number; y1: number; x2: number; y2: number}> = ({h, x1, y1, x2, y2}) => (<g><path d={limb(x1 + (x1 - x2) * 2, y1 + (y1 - y2) * 2, x2, y2, 95, 78)} fill={h.sleeve} /><path d={limb(x2 - (x2 - x1) * 0.06, y2 - (y2 - y1) * 0.06, x2, y2, 82, 80)} fill={h.sleeveS} /></g>);
 
 /** sink close-up: two hands scrubbing a plate in soapy water */
 export const WashClose: React.FC<{t: number; h: HandSkin; still?: number; warm?: number}> = ({t, h, still = 0, warm = 0}) => {
 	const sc = (1 - still) * Math.sin(t * 7) * 26;
 	return (<g>
-		<rect x={-200} y={-200} width={1500} height={2400} fill={warm ? '#e8c58e' : '#c9ced0'} />
-		<rect x={-200} y={700} width={1500} height={1500} fill={warm ? '#d9a868' : '#a7b1b6'} />
+		<rect x={-1500} y={-200} width={4080} height={2400} fill={warm ? '#e8c58e' : '#c9ced0'} />
+		<rect x={-1500} y={700} width={4080} height={1500} fill={warm ? '#d9a868' : '#a7b1b6'} />
 		<ellipse cx={540} cy={1180} rx={520} ry={330} fill={warm ? '#c08f5a' : '#8f9aa0'} />
 		<ellipse cx={540} cy={1180} rx={480} ry={300} fill={warm ? '#e7cf9e' : '#c7d6de'} />
 		<ellipse cx={540} cy={1200} rx={300} ry={110} fill="#f8f5ef" /><ellipse cx={540} cy={1196} rx={210} ry={70} fill="#ece6da" />
@@ -82,8 +93,8 @@ export const WashClose: React.FC<{t: number; h: HandSkin; still?: number; warm?:
 export const HoldClose: React.FC<{t: number; m: 'ill' | 'night' | 'warm'; thumb?: number}> = ({t, m, thumb = 1}) => {
 	const bl = m === 'night' ? '#6e6a80' : m === 'ill' ? '#b9a7a0' : '#c78f7a';
 	return (<g>
-		<rect x={-300} y={-300} width={1700} height={2600} fill={bl} />
-		{Array.from({length: 6}).map((_, i) => <path key={i} d={`M${-200},${300 + i * 330} Q540,${240 + i * 330} 1300,${320 + i * 330}`} stroke="#000" strokeOpacity={0.08} strokeWidth={30} fill="none" />)}
+		<rect x={-1500} y={-300} width={4080} height={2600} fill={bl} />
+		{Array.from({length: 6}).map((_, i) => <path key={i} d={`M${-1300},${300 + i * 330} Q540,${240 + i * 330} 2400,${320 + i * 330}`} stroke="#000" strokeOpacity={0.08} strokeWidth={30} fill="none" />)}
 		<Sleeve h={MOM_H} x1={1400} y1={480} x2={900} y2={820} />
 		<g transform="translate(900,820) rotate(56)"><BigHand h={MOM_H} curl={0.12} s={1.25} back /></g>
 		<Sleeve h={TEEN_H} x1={-250} y1={1620} x2={560} y2={1130} />

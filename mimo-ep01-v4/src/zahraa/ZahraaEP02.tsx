@@ -4,7 +4,7 @@ import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {useFonts, Cam} from '../lastcall/LastCallEP01';
 import {Z, ZWho} from './Rig';
 import {SetDefs, LivingRoom, Kitchen, Bedroom, BedFront, WindowRoom, Dust, Mood, PAL} from './Sets';
-import {Captions, Title, Grade, Vig, Paper, Shots, Shot, k, L, Spoon, Cloth, Comb, Chair, Pillows, HoldClose, FreeArm, Phone, TeaCup, WashClose, MOM_H, TEEN_H} from './Common';
+import {Captions, Title, Grade, Vig, Paper, Shots, Shot, k, L, Spoon, Cloth, Comb, Chair, Pillows, HoldClose, FreeArm, Phone, TeaCup, WashClose, MOM_H, TEEN_H, LandFrame, FadeBlack} from './Common';
 import {MoodGrade, MomInBed} from './ZahraaEP01';
 import {ZC} from './Rig';
 
@@ -71,7 +71,7 @@ const Adult: React.FC<{t: number; id: string; look?: [number, number]; turn?: nu
 	<MoodGrade m={m} a={0.6} /><Grade c="#ffe2b0" a={0.12} mode="screen" />
 </>);
 
-export const ZahraaEP02: React.FC<{noText?: boolean}> = ({noText}) => {
+export const ZahraaEP02: React.FC<{noText?: boolean; land?: boolean}> = ({noText, land}) => {
 	useFonts();
 	const t = useCurrentFrame() / 30;
 	const S: Shot[] = [
@@ -268,8 +268,8 @@ export const ZahraaEP02: React.FC<{noText?: boolean}> = ({noText}) => {
 		</Cam>)},
 	];
 	const fadeOut = k(t, 88.9, 90.15);
-	return (<AbsoluteFill style={{background: '#000'}}>
-		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute'}}>
+	return (<LandFrame land={land}><AbsoluteFill style={{background: '#000', overflow: land ? 'visible' : undefined}}>
+		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', overflow: land ? 'visible' : undefined}}>
 			<SetDefs />
 			<Shots t={t} list={S} />
 			<Vig a={0.45 + k(t, 26, 31) * 0.2 - k(t, 45, 47) * 0.2} />
@@ -277,6 +277,6 @@ export const ZahraaEP02: React.FC<{noText?: boolean}> = ({noText}) => {
 		<Paper a={0.4} />
 		{!noText && <Title t={t} a={0.6} b={4.6} big="زهراء" small="الحلقة ٢" y={260} />}
 		{!noText && <Captions lines={CAP2} />}
-		<AbsoluteFill style={{background: '#000', opacity: fadeOut}} />
-	</AbsoluteFill>);
+		<FadeBlack o={fadeOut} />
+	</AbsoluteFill></LandFrame>);
 };
