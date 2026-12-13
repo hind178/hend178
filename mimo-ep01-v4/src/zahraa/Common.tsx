@@ -45,9 +45,9 @@ export const Comb: React.FC = () => (<g><rect x={-60} y={-10} width={120} height
 
 /* ---------- close-up hands ---------- */
 type HandSkin = {skin: string; skinS: string; sleeve: string; sleeveS: string; ring?: boolean; thread?: boolean};
-export const MOM_H: HandSkin = {skin: '#eec7a6', skinS: '#d6a784', sleeve: '#4f6b73', sleeveS: '#3e575e', ring: true};
-export const TEEN_H: HandSkin = {skin: '#f3d3b8', skinS: '#e0b594', sleeve: '#e9dcc4', sleeveS: '#d4c3a6', thread: true};
-export const KID_H: HandSkin = {skin: '#f3d3b8', skinS: '#e0b594', sleeve: '#e8a58a', sleeveS: '#cf8a70'};
+export const MOM_H: HandSkin = {skin: '#eec7a6', skinS: '#d6a784', sleeve: '#3f6b6e', sleeveS: '#33585a', ring: true};
+export const TEEN_H: HandSkin = {skin: '#f7dcc6', skinS: '#eabfa2', sleeve: '#7d7a4c', sleeveS: '#68663e', thread: true};
+export const KID_H: HandSkin = {skin: '#f7dcc6', skinS: '#eabfa2', sleeve: '#e9a59a', sleeveS: '#d48b80'};
 
 /** a big hand: wrist at (0,0) pointing along +y (rotate the group to aim it). curl: 0 open … 1 fist */
 export const BigHand: React.FC<{h: HandSkin; curl?: number; s?: number; back?: boolean}> = ({h, curl = 0.2, s = 1, back}) => (<g transform={`scale(${s})`}>

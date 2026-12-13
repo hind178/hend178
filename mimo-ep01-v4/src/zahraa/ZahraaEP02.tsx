@@ -4,7 +4,7 @@ import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {useFonts, Cam} from '../lastcall/LastCallEP01';
 import {Z, ZWho} from './Rig';
 import {SetDefs, LivingRoom, Kitchen, Bedroom, BedFront, WindowRoom, Dust, Mood, PAL} from './Sets';
-import {Captions, Title, Grade, Vig, Paper, Shots, Shot, k, L, Spoon, Cloth, Comb, Chair, Pillows, HoldClose, FreeArm, Phone, TeaCup, WashClose, MOM_H} from './Common';
+import {Captions, Title, Grade, Vig, Paper, Shots, Shot, k, L, Spoon, Cloth, Comb, Chair, Pillows, HoldClose, FreeArm, Phone, TeaCup, WashClose, MOM_H, TEEN_H} from './Common';
 import {MoodGrade, MomInBed} from './ZahraaEP01';
 import {ZC} from './Rig';
 
@@ -95,7 +95,7 @@ export const ZahraaEP02: React.FC = () => {
 			<MoodGrade m="ill" />
 		</Cam>)},
 		/* 3 — washing, then at the bedside fixing the pillow */
-		{a: 14.86, b: 16.6, f: (t) => (<><WashClose t={t} h={{...MOM_H, skin: '#f3d3b8', skinS: '#e0b594', sleeve: '#e9dcc4', sleeveS: '#d4c3a6', ring: false, thread: true}} /><MoodGrade m="ill" /></>)},
+		{a: 14.86, b: 16.6, f: (t) => (<><WashClose t={t} h={TEEN_H} /><MoodGrade m="ill" /></>)},
 		{a: 16.6, b: 18.4, f: (t, lt) => (<Cam fx={440} fy={960} z={1.35}>
 			<Bedroom t={t} m="ill" />
 			<MomInBed t={t} m="ill" id="m3" pale={0.65} lid={0.35} mouth="soft" look={[-0.4, 0]} tilt={6} />

@@ -18,8 +18,6 @@ export const ZModelSheet: React.FC = () => {
 			{L2.map(([w], i) => <Z key={w} id={'ms2' + i} who={w} t={t} x={1260 + i * 180} y={1520} s={0.42} />)}
 			<Z id="pz1" who="mom" t={t} x={2080} y={1520} s={0.42} sit="chair" />
 			<Z id="pz2" who="zKid" t={t} x={2250} y={1520} s={0.48} sit="floor" armL={[-20, -120]} armR={[-20, -120]} />
-			<Z id="pz3" who="mom" t={t} x={2320} y={1080} s={0.7} walk={1} walkAmt={1} />
-			<Z id="pz4" who="zTeen" t={t} x={2150} y={1080} s={0.7} armL={[20, -110]} armR={[20, -110]} pale={0} />
 		</svg>
 		{L.map(([, n], i) => <div key={n} dir="rtl" style={{position: 'absolute', left: 170 + i * 290 - 140, top: 1100, width: 280, textAlign: 'center', fontFamily: 'Tajawal', fontWeight: 700, fontSize: 30, color: '#4a3a30'}}>{n}</div>)}
 		<div dir="rtl" style={{position: 'absolute', right: 40, top: 20, fontFamily: 'Aref Ruqaa', fontWeight: 700, fontSize: 60, color: '#4a3a30'}}>زهراء · ورقة الشخصيات</div>
