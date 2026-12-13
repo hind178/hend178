@@ -16,6 +16,7 @@ import {LastCallEP01, LC1_FRAMES} from './lastcall/LastCallEP01';
 import {LastCallEP02, LC2_FRAMES} from './lastcall/LastCallEP02';
 import {LastCallEP03, LC3_FRAMES} from './lastcall/LastCallEP03';
 import {LastCallFilm, FILM_FRAMES} from './lastcall/LastCallFilm';
+import {LastCallThumb} from './lastcall/LastCallThumb';
 
 const fontHandle = typeof window !== 'undefined' ? delayRender('fonts') : null;
 if (typeof window !== 'undefined') {
@@ -50,5 +51,6 @@ export const Root: React.FC = () => (
 		<Composition id="LastCallEP02" component={LastCallEP02} durationInFrames={LC2_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="LastCallEP03" component={LastCallEP03} durationInFrames={LC3_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="LastCallFilm" component={LastCallFilm} durationInFrames={FILM_FRAMES} fps={30} width={1920} height={1080} />
+		<Composition id="LastCallThumb" component={LastCallThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
 	</>
 );
