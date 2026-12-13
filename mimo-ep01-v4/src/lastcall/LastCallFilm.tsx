@@ -6,23 +6,16 @@ import {FPS} from '../kit';
 import {LastCallEP01, WideCtx, useFonts} from './LastCallEP01';
 import {LastCallEP02} from './LastCallEP02';
 import {LastCallEP03} from './LastCallEP03';
+import * as XS from './LastCallExtra';
+import filmJson from './film.json';
 
 const S_ = (s: number) => Math.round(s * FPS);
 const cl = (x: number) => Math.max(0, Math.min(1, x));
 const k = (t: number, a: number, b: number) => {const x = cl((t - a) / (b - a)); return x * x * (3 - 2 * x);};
 
 // film timeline (seconds). Exported so the audio script mirrors it (progress/film_audio.py).
-export const FILM: {kind: 'ep' | 'freeze' | 'card' | 'end'; ep?: 1 | 2 | 3; from?: number; len: number; title?: string; sub?: string}[] = [
-	{kind: 'ep', ep: 1, from: 0, len: 20.96},
-	{kind: 'freeze', ep: 1, from: 16.5, len: 4.0},
-	{kind: 'card', len: 4.5, title: 'الفصل الأول', sub: 'السر'},
-	{kind: 'ep', ep: 1, from: 20.96, len: 51.64},
-	{kind: 'card', len: 4.5, title: 'الفصل الثاني', sub: 'الاتصال'},
-	{kind: 'ep', ep: 2, from: 5.6, len: 87.4},
-	{kind: 'card', len: 4.5, title: 'الفصل الثالث', sub: 'الثقة المكسورة'},
-	{kind: 'ep', ep: 3, from: 5.74, len: 93.96},
-	{kind: 'end', len: 7.0},
-];
+type Seg = {kind: string; ep?: number; from?: number; len: number; title?: string; sub?: string; id?: string};
+export const FILM: Seg[] = filmJson as Seg[];
 export const FILM_FRAMES = FILM.reduce((s, x) => s + S_(x.len), 0);
 
 const SC = 0.66; // vertical units → wide pixels
@@ -33,7 +26,7 @@ const Wide: React.FC<{children: React.ReactNode; filter?: string}> = ({children,
 		</div>
 	</AbsoluteFill>
 );
-const EP: React.FC<{ep: 1 | 2 | 3}> = ({ep}) => ep === 1 ? <LastCallEP01 /> : ep === 2 ? <LastCallEP02 /> : <LastCallEP03 />;
+const EP: React.FC<{ep: number}> = ({ep}) => ep === 1 ? <LastCallEP01 /> : ep === 2 ? <LastCallEP02 /> : <LastCallEP03 />;
 
 const Card: React.FC<{title: string; sub: string; len: number}> = ({title, sub, len}) => {
 	const t = useCurrentFrame() / FPS;
@@ -76,6 +69,7 @@ export const LastCallFilm: React.FC = () => {
 			const from = at, dur = S_(x.len); at += dur;
 			return (<Sequence key={i} from={from} durationInFrames={dur}>
 				{x.kind === 'ep' ? <Wide><Sequence from={-S_(x.from!)}><EP ep={x.ep!} /></Sequence></Wide>
+					: x.kind === 'x' ? <Wide>{React.createElement((XS as unknown as Record<string, React.FC>)[x.id!])}</Wide>
 					: x.kind === 'freeze' ? <FreezeShot from={x.from!} len={x.len} />
 					: x.kind === 'card' ? <Card title={x.title!} sub={x.sub!} len={x.len} />
 					: <End len={x.len} />}

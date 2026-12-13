@@ -55,9 +55,9 @@ export const Rain: React.FC<{t: number; x0: number; y0: number; w: number; h: nu
 </g>);
 
 export const Bedroom: React.FC<{t: number; flash?: number}> = ({t, flash = 0}) => (<g>
-	<rect x={-600} y={-400} width={2400} height={3000} fill="#222849" />
-	<rect x={-600} y={1500} width={2400} height={1200} fill="#191d36" />
-	<rect x={-600} y={1490} width={2400} height={14} fill="#2d3358" />
+	<rect x={-1700} y={-400} width={4600} height={3000} fill="#222849" />
+	<rect x={-1700} y={1500} width={4600} height={1200} fill="#191d36" />
+	<rect x={-1700} y={1490} width={4600} height={14} fill="#2d3358" />
 	{/* window */}
 	<g>
 		<rect x={330} y={300} width={620} height={820} rx={14} fill="#0f1430" />
@@ -96,14 +96,14 @@ export const SkyDefs: React.FC = () => (<defs>
 </defs>);
 
 export const Courtyard: React.FC<{t: number; dusk?: boolean}> = ({t, dusk}) => (<g>
-	<rect x={-800} y={-600} width={2700} height={1700} fill={dusk ? 'url(#duskSky)' : 'url(#daySky)'} />
+	<rect x={-1700} y={-600} width={4500} height={1700} fill={dusk ? 'url(#duskSky)' : 'url(#daySky)'} />
 	<ellipse cx={850} cy={280} rx={80} ry={80} fill={dusk ? '#ffd27a' : '#fff6cf'} opacity={0.9} />
 	{/* palm */}
 	<path d="M880,1180 Q860,800 905,520" stroke="#8a6440" strokeWidth={34} fill="none" />
 	{[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M905,520 q${Math.cos(i * 1.05 + 0.3) * 120},${-60 + Math.sin(i * 1.05) * 60 + Math.sin(t * 1.3 + i) * 6} ${Math.cos(i * 1.05 + 0.3) * 230},${40 + Math.sin(i * 1.05) * 70}`} stroke="#4e8a4a" strokeWidth={30} fill="none" strokeLinecap="round" />)}
 	{/* house walls */}
-	<rect x={-800} y={620} width={2700} height={620} fill="#e7cfa6" />
-	<rect x={-800} y={600} width={2700} height={30} fill="#d6b98a" />
+	<rect x={-1700} y={620} width={4500} height={620} fill="#e7cfa6" />
+	<rect x={-1700} y={600} width={4500} height={30} fill="#d6b98a" />
 	<path d="M120,1240 L120,860 Q220,740 320,860 L320,1240 Z" fill="#6e4a30" />
 	<path d="M140,1240 L140,868 Q220,770 300,868 L300,1240 Z" fill="#3d2a1e" />
 	{[-380, 520].map((x, i) => <g key={i}><path d={`M${x},1000 L${x},780 Q${x + 70},700 ${x + 140},780 L${x + 140},1000 Z`} fill="#5f7fa0" /><path d={`M${x + 70},700 L${x + 70},1000 M${x},880 L${x + 140},880`} stroke="#d6b98a" strokeWidth={8} /></g>)}
@@ -111,7 +111,7 @@ export const Courtyard: React.FC<{t: number; dusk?: boolean}> = ({t, dusk}) => (
 	<path d="M-400,660 Q300,760 1400,660" stroke="#7a5a3a" strokeWidth={3} fill="none" />
 	{Array.from({length: 16}).map((_, i) => {const x = -400 + i * 115; const y = 660 + Math.sin((i / 15) * Math.PI) * 74; return <circle key={i} cx={x} cy={y + 10} r={9} fill={['#ffd36b', '#ff9e7a', '#a8e0ff'][i % 3]} opacity={dusk ? 0.95 : 0.6} />;})}
 	{/* floor */}
-	<rect x={-800} y={1240} width={2700} height={1200} fill="#d9b98a" />
+	<rect x={-1700} y={1240} width={4500} height={1200} fill="#d9b98a" />
 	{Array.from({length: 16}).map((_, i) => <line key={i} x1={-800 + i * 180} y1={1240} x2={-1400 + i * 260} y2={2400} stroke="#c9a676" strokeWidth={3} />)}
 	{[1330, 1480, 1680, 1950].map((y, i) => <line key={i} x1={-800} y1={y} x2={1900} y2={y} stroke="#c9a676" strokeWidth={3} />)}
 	{/* rug + tea */}

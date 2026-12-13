@@ -51,8 +51,8 @@ const Clock: React.FC<{t: number; x: number; y: number; r?: number}> = ({t, x, y
 
 /* Zaid's room: warm lamp in a dark flat, bookshelf, window */
 const ZaidRoom: React.FC<{t: number}> = ({t}) => (<g>
-	<rect x={-800} y={-600} width={2700} height={3200} fill="#2b2533" />
-	<rect x={-800} y={1480} width={2700} height={1200} fill="#211c28" />
+	<rect x={-1700} y={-600} width={4500} height={3200} fill="#2b2533" />
+	<rect x={-1700} y={1480} width={4500} height={1200} fill="#211c28" />
 	<rect x={600} y={420} width={360} height={520} rx={10} fill="#141a33" /><Rain t={t} x0={610} y0={430} w={340} h={500} n={30} op={0.4} />
 	<rect x={770} y={420} width={14} height={520} fill="#3e3648" /><rect x={600} y={670} width={360} height={14} fill="#3e3648" />
 	<g>{[0, 1, 2].map((r) => <g key={r}><rect x={-80} y={560 + r * 170} width={420} height={14} fill="#6a4e3a" />
@@ -64,12 +64,12 @@ const ZaidRoom: React.FC<{t: number}> = ({t}) => (<g>
 
 /* Kitchen, grey morning */
 const Kitchen: React.FC<{t: number}> = ({t}) => (<g>
-	<rect x={-800} y={-600} width={2700} height={3200} fill="#c9cbcc" />
+	<rect x={-1700} y={-600} width={4500} height={3200} fill="#c9cbcc" />
 	{Array.from({length: 14}).map((_, i) => Array.from({length: 5}).map((__, j) => <rect key={`${i}-${j}`} x={-200 + i * 110} y={880 + j * 80} width={104} height={74} fill="#dfe2e2" />))}
 	<rect x={560} y={330} width={420} height={460} rx={8} fill="#aab3b8" /><rect x={575} y={345} width={390} height={430} fill="#e7ecef" opacity={0.9} />
 	<rect x={762} y={345} width={14} height={430} fill="#aab3b8" />
-	<rect x={-800} y={1280} width={2700} height={50} fill="#8d9296" />
-	<rect x={-800} y={1330} width={2700} height={1400} fill="#7b7f84" />
+	<rect x={-1700} y={1280} width={4500} height={50} fill="#8d9296" />
+	<rect x={-1700} y={1330} width={4500} height={1400} fill="#7b7f84" />
 	{[-150, 250, 650, 1050].map((x) => <g key={x}><rect x={x} y={1360} width={380} height={420} rx={6} fill="#868a8f" /><rect x={x + 170} y={1400} width={40} height={10} rx={5} fill="#5a5e62" /></g>)}
 	<rect x={80} y={1140} width={110} height={140} rx={20} fill="#9aa0a6" /><path d="M190,1180 q40,0 40,40" stroke="#9aa0a6" strokeWidth={16} fill="none" />
 	{[0, 1, 2].map((i) => <path key={i} d={`M${110 + i * 25},${1120 - ((t * 60 + i * 30) % 90)} q10,-20 0,-40`} stroke="#fff" strokeWidth={5} fill="none" opacity={0.35} />)}
@@ -364,8 +364,8 @@ const N: React.FC = () => { // M(68.85)+4 – M(78.6): back in her room drying h
 	return (<AbsoluteFill><Svg><SkyDefs />
 		<g transform={`translate(${Math.sin(t * 60) * 10 * shake},0)`}>
 			<Cam fx={close ? 560 : 400} fy={close ? 1010 : 1180} z={close ? L(2.6, 3.2, k(o, 75.4, 78.3)) : 1.1}>
-				<rect x={-800} y={-600} width={2700} height={3200} fill="#4b4f6e" />
-				<rect x={-800} y={1500} width={2700} height={1200} fill="#3a3d58" />
+				<rect x={-1700} y={-600} width={4500} height={3200} fill="#4b4f6e" />
+				<rect x={-1700} y={1500} width={4500} height={1200} fill="#3a3d58" />
 				<rect x={600} y={360} width={420} height={560} rx={10} fill="#b9c3d6" /><rect x={800} y={360} width={14} height={560} fill="#6a6f90" />
 				<Door open={open} />
 				{open > 0.3 && <g opacity={k(o, 71.2, 71.6)}>

@@ -16,11 +16,11 @@ const bl = (t: number, seed = 0) => 1 - blinkFn(t, seed);
 const GAPS: [number, number][] = [[20.15, 2.5], [30.05, 0.8], [56.22, 1.0]];
 const M = (t: number) => t + GAPS.filter(([a]) => t >= a).reduce((s, [, g]) => s + g, 0);
 
-const Vignette: React.FC<{o?: number}> = ({o = 0.6}) => (<>
+export const Vignette: React.FC<{o?: number}> = ({o = 0.6}) => (<>
 	<defs><radialGradient id="vig3" cx="50%" cy="45%" r="75%"><stop offset="0.55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity="1" /></radialGradient></defs>
 	<FR fill="url(#vig3)" opacity={o} />
 </>);
-const Say: React.FC<{t: number; a: number; b: number; who: string; y?: number; size?: number; col?: string; children: React.ReactNode}> = ({t, a, b, who, y = 330, size = 60, col = '#ffe3ee', children}) => {
+export const Say: React.FC<{t: number; a: number; b: number; who: string; y?: number; size?: number; col?: string; children: React.ReactNode}> = ({t, a, b, who, y = 330, size = 60, col = '#ffe3ee', children}) => {
 	const op = k(t, a, a + 0.3) * (1 - k(t, b - 0.25, b));
 	if (op <= 0) return null;
 	return (<div dir="rtl" style={{position: 'absolute', top: y, width: 1080, display: 'flex', justifyContent: 'center', opacity: op, transform: `translateY(${(1 - op) * 10}px)`}}>
@@ -30,7 +30,7 @@ const Say: React.FC<{t: number; a: number; b: number; who: string; y?: number; s
 		</div>
 	</div>);
 };
-const Clock: React.FC<{t: number; x: number; y: number; r?: number}> = ({t, x, y, r = 60}) => {
+export const Clock: React.FC<{t: number; x: number; y: number; r?: number}> = ({t, x, y, r = 60}) => {
 	const sec = Math.floor(t) + k(t % 1, 0, 0.08);
 	return (<g transform={`translate(${x},${y})`}><circle r={r + 8} fill="#5b4632" /><circle r={r} fill="#ece6d8" />
 		{Array.from({length: 12}).map((_, i) => <rect key={i} x={-2.5} y={-r + 5} width={5} height={10} fill="#3b2f25" transform={`rotate(${i * 30})`} />)}
@@ -39,12 +39,12 @@ const Clock: React.FC<{t: number; x: number; y: number; r?: number}> = ({t, x, y
 };
 
 /* living room (الصالة): faded grey-beige; warm=1 turns it golden */
-const LivingRoom: React.FC<{t: number; warm?: number; clock?: boolean}> = ({t, warm = 0, clock = true}) => {
+export const LivingRoom: React.FC<{t: number; warm?: number; clock?: boolean}> = ({t, warm = 0, clock = true}) => {
 	const wall = warm > 0 ? `rgb(${Math.round(L(186, 236, warm))},${Math.round(L(182, 206, warm))},${Math.round(L(176, 160, warm))})` : '#bab6b0';
 	return (<g>
-		<rect x={-800} y={-600} width={2700} height={3200} fill={wall} />
-		<rect x={-800} y={1200} width={2700} height={40} fill="#9a948c" />
-		<rect x={-800} y={1240} width={2700} height={1400} fill={warm > 0 ? '#b98f62' : '#8f8578'} />
+		<rect x={-1700} y={-600} width={4500} height={3200} fill={wall} />
+		<rect x={-1700} y={1200} width={4500} height={40} fill="#9a948c" />
+		<rect x={-1700} y={1240} width={4500} height={1400} fill={warm > 0 ? '#b98f62' : '#8f8578'} />
 		{Array.from({length: 10}).map((_, i) => <line key={i} x1={-800 + i * 300} y1={1240} x2={-1300 + i * 380} y2={2600} stroke="#000" strokeOpacity={0.06} strokeWidth={4} />)}
 		<ellipse cx={540} cy={1560} rx={520} ry={150} fill="#7a3b3b" opacity={0.85} /><ellipse cx={540} cy={1560} rx={470} ry={120} fill="none" stroke="#d9a65a" strokeWidth={8} opacity={0.7} />
 		{/* sofa back left & right */}
@@ -61,7 +61,7 @@ const LivingRoom: React.FC<{t: number; warm?: number; clock?: boolean}> = ({t, w
 };
 
 /* sitting on the floor: torso via Person (legsOff) + folded lap */
-const SitFloor: React.FC<PersonProps & {floor: number}> = ({floor, ...p}) => {
+export const SitFloor: React.FC<PersonProps & {floor: number}> = ({floor, ...p}) => {
 	const s = p.s ?? 1;
 	return (<g>
 		<ellipse cx={p.x} cy={floor + 6 * s} rx={150 * s} ry={22 * s} fill="#000" opacity={0.15} />
@@ -71,10 +71,10 @@ const SitFloor: React.FC<PersonProps & {floor: number}> = ({floor, ...p}) => {
 		<ellipse cx={(p.x ?? 0) + 130 * s} cy={floor - 4 * s} rx={34 * s} ry={14 * s} fill="#f6d6bc" />
 	</g>);
 };
-const Box: React.FC = () => (<g><rect x={-40} y={-30} width={80} height={60} rx={6} fill="#c94a5a" /><rect x={-6} y={-30} width={12} height={60} fill="#f1c94e" /><rect x={-40} y={-6} width={80} height={12} fill="#f1c94e" /></g>);
-const Flowers: React.FC = () => (<g><path d="M-10,40 L0,-30 M10,40 L0,-30 M0,40 L0,-30" stroke="#4e8a4a" strokeWidth={5} /><path d="M-30,10 L30,10 L18,60 L-18,60 Z" fill="#f2e6d0" />
+export const Box: React.FC = () => (<g><rect x={-40} y={-30} width={80} height={60} rx={6} fill="#c94a5a" /><rect x={-6} y={-30} width={12} height={60} fill="#f1c94e" /><rect x={-40} y={-6} width={80} height={12} fill="#f1c94e" /></g>);
+export const Flowers: React.FC = () => (<g><path d="M-10,40 L0,-30 M10,40 L0,-30 M0,40 L0,-30" stroke="#4e8a4a" strokeWidth={5} /><path d="M-30,10 L30,10 L18,60 L-18,60 Z" fill="#f2e6d0" />
 	{[[-22, -40, '#e2647a'], [0, -56, '#f2a6b8'], [22, -40, '#e2647a'], [-10, -24, '#fff'], [12, -26, '#f7c948']].map(([x, y, c], i) => <circle key={i} cx={x as number} cy={y as number} r={15} fill={c as string} />)}</g>);
-const Heart: React.FC<{x: number; y: number; s?: number; o?: number; c?: string}> = ({x, y, s = 1, o = 1, c = '#e2647a'}) => <path d="M0,0 C-12,-16 -30,-4 0,20 C30,-4 12,-16 0,0Z" fill={c} opacity={o} transform={`translate(${x},${y}) scale(${s})`} />;
+export const Heart: React.FC<{x: number; y: number; s?: number; o?: number; c?: string}> = ({x, y, s = 1, o = 1, c = '#e2647a'}) => <path d="M0,0 C-12,-16 -30,-4 0,20 C30,-4 12,-16 0,0Z" fill={c} opacity={o} transform={`translate(${x},${y}) scale(${s})`} />;
 
 /* ---------- scenes ---------- */
 const A: React.FC = () => { // 0 – 5.74 recap: mom found the message
@@ -225,13 +225,13 @@ const J: React.FC = () => { // M(50.84) – M(56.22)+1: tired; wants a fresh sta
 	</AbsoluteFill>);
 };
 
-const Park: React.FC<{t: number}> = ({t}) => (<g>
+export const Park: React.FC<{t: number}> = ({t}) => (<g>
 	<defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f6b26b" /><stop offset="0.6" stopColor="#ffe0a8" /><stop offset="1" stopColor="#fff2d6" /></linearGradient></defs>
-	<rect x={-800} y={-600} width={2700} height={1900} fill="url(#gold)" />
+	<rect x={-1700} y={-600} width={4500} height={1900} fill="url(#gold)" />
 	<circle cx={760} cy={760} r={150} fill="#fff4c8" opacity={0.9} />
 	<path d="M-800,1150 Q0,1020 540,1100 T1900,1080 L1900,1300 L-800,1300 Z" fill="#c9a26a" />
 	{[-60, 1100].map((x) => <g key={x}><rect x={x - 18} y={900} width={36} height={360} fill="#7a5a3a" /><circle cx={x} cy={860} r={160} fill="#d9a04a" /><circle cx={x - 70} cy={930} r={100} fill="#c98a3a" /></g>)}
-	<rect x={-800} y={1260} width={2700} height={1400} fill="#a9b86a" />
+	<rect x={-1700} y={1260} width={4500} height={1400} fill="#a9b86a" />
 	{Array.from({length: 16}).map((_, i) => <circle key={i} cx={rnd(i, 1) * 1080} cy={((rnd(i, 2) * 1300 - t * 30) % 1300 + 1300) % 1300} r={4 + rnd(i, 3) * 5} fill="#fff7d6" opacity={0.5 + 0.5 * Math.sin(t * 2 + i)} />)}
 </g>);
 const K: React.FC = () => { // M(56.22)+… – M(64.96): the surprise — he was the best thing in her life

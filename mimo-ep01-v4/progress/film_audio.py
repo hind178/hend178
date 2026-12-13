@@ -1,6 +1,6 @@
 # Procedural, gentle SFX bed (no SFX library was supplied). Narration is mixed separately, unchanged.
 import numpy as np, wave
-SR=44100; DUR=278.5; N=int(SR*DUR)+1; out=np.zeros(N,np.float32); rng=np.random.default_rng(1)
+SR=44100; DUR=430.0; N=int(SR*DUR)+1; out=np.zeros(N,np.float32); rng=np.random.default_rng(1)
 def add(t, sig, g=1.0):
     i=int(t*SR); j=min(N,i+len(sig)); out[i:j]+=sig[:j-i]*g
 def env(n, a=0.01, r=0.3):
@@ -60,8 +60,30 @@ music=np.zeros(N,np.float32)
 def loadw(p):
     with wave.open(p) as w: return np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(np.float32)/32767
 EPA={i:loadw(f'progress/ep{i}_mix.wav') for i in (1,2,3)}
-FILM=[('ep',1,0,20.96),('freeze',1,16.5,4.0),('card',0,0,4.5),('ep',1,20.96,51.64),('card',0,0,4.5),('ep',2,5.6,87.4),('card',0,0,4.5),('ep',3,5.74,93.96),('end',0,0,7.0)]
-NOTE={'A2':110,'C3':130.8,'E3':164.8,'G3':196,'A3':220,'C4':261.6,'E4':329.6,'G4':392,'A4':440,'C5':523.3,'D4':293.7,'F3':174.6}
+import json
+FILM=[(x['kind'],x.get('ep',x.get('id',0)),x.get('from',0),x['len']) for x in json.load(open('src/lastcall/film.json'))]
+NOTE={'A2':110,'C3':130.8,'E3':164.8,'G3':196,'A3':220,'C4':261.6,'E4':329.6,'G4':392,'A4':440,'C5':523.3,'D4':293.7,'F3':174.6,'B3':246.9,'D5':587.3,'E5':659.3}
+def arp(a,ln,notes,g=0.12,step=0.5):
+    tt=0.2
+    while tt<ln-0.5:
+        for n in notes:
+            if tt>=ln-0.5: break
+            add(a+tt,piano(NOTE[n],2.8),g); tt+=step
+SAD=['A3','C4','E4','C4']; WARM=['C4','E4','G4','E4']
+def xcue(id,a,ln):
+    if id=='E1': rain(a,ln,0.07); arp(a,ln,['A2','E3','A3','C4'],0.10,0.7); thunder(a+5.5,0.25)
+    if id=='X1': rain(a,ln,0.05); [heart(a+d,0.45) for d in np.arange(0.4,ln,0.9)]
+    if id=='E2': amb(a,ln,0.06); [knock(a+d,0.05) for d in (1.1,2.7,4.2)]; arp(a,ln,['C4','E4','G4','C5'],0.08,0.45)
+    if id=='X2': amb(a,ln,0.05); chime(a+5.0,[C5,E5,G5],0.1,0.12); arp(a,ln,WARM,0.08,0.45)
+    if id=='X3': arp(a,ln,['F3','A3','C4','E4'],0.10,0.55); [chime(a+d,[G5],0.1,0.06) for d in np.arange(1.6,8.1,1.6)]
+    if id=='X4': amb(a,ln,0.05); arp(a,ln,SAD,0.08,0.55)
+    if id=='E4': amb(a,ln,0.05); [add(a+d,bell(2600,0.2,0.05),0.05) for d in (1.0,1.3,3.2)]
+    if id=='X6': [heart(a+d,0.55) for d in np.arange(0.3,ln,0.8)]; add(a+5.0,bell(1800,0.6,0.15),0.12); add(a+6.2,bell(1500,0.6,0.15),0.1)
+    if id=='X7': amb(a,ln,0.04); knock(a+5.6,0.5); knock(a+5.85,0.5); arp(a,ln,SAD,0.07,0.6)
+    if id=='X8': rustle(a+4.2,1.8,0.3); add(a+8.2,bell(160,0.5,0.12),0.3); arp(a,ln,['A2','C4','E4','A3'],0.08,0.6)
+    if id=='X9': amb(a,ln,0.04); arp(a,ln,WARM,0.10,0.4); chime(a+5.6,[E5,G5,C6],0.1,0.1); chime(a+9.0,[C5,E5,G5,C6],0.14,0.1)
+    if id=='X10': arp(a,ln,['C4','G4','E4','G4','A3','E4','C4','E4','F3','C4','A3','C4'],0.09,0.6)
+    if id=='X11': arp(a,ln,WARM,0.09,0.5)
 seg=np.zeros(N,np.float32)
 at=0.0
 for kind,ep,frm,ln in FILM:
@@ -71,13 +93,13 @@ for kind,ep,frm,ln in FILM:
         fi=int(0.15*SR) if frm>0 else 1; fo=int(0.35*SR)
         x[:fi]*=np.linspace(0,1,fi); x[-fo:]*=np.linspace(1,0,fo)
         i=int(a*SR); seg[i:i+len(x)]+=x[:N-i]
+    elif kind=='x':
+        xcue(ep,a,ln)
     elif kind=='freeze':
         whoosh(a-0.2,0.8,0.5); add(a,bell(880,2.5,1.2),0.12)
         for d in (0.5,1.4,2.3,3.2): heart(a+d,0.6)
     elif kind=='card':
-        ch={1:['A2','E3','A3','C4'],2:['F3','C4','A3','E4'],3:['A2','C4','E4','A4']}
-        # pick by order
-        n=sum(1 for z in FILM[:FILM.index((kind,ep,frm,ln))] if z[0]=='card')
+        pass
     else:
         for j,n2 in enumerate(['C4','E4','G4','C5']): add(a+0.3+j*0.5,piano(NOTE[n2],4.0),0.14)
     at=a+round(ln*30)/30
