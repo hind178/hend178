@@ -50,9 +50,9 @@ export const MoodGrade: React.FC<{m: Mood; a?: number}> = ({m, a = 1}) => {
 };
 
 /* reusable two-shot of mother propped in bed */
-export const MomInBed: React.FC<{t: number; m: Mood; id: string; pale?: number; lid?: number; mouth?: 'soft' | 'smile' | 'sad' | 'flat' | 'open' | 'talk'; look?: [number, number]; armR?: [number, number]; armL?: [number, number]; itemR?: React.ReactNode; itemL?: React.ReactNode; talk?: number; blink?: number; tilt?: number}> = ({t, m, id, pale = 0.6, lid = 0.25, mouth = 'soft', look = [0, 0.2], armR = [12, -78], armL = [12, -78], itemR, itemL, talk, blink, tilt = -4}) => (<>
+export const MomInBed: React.FC<{t: number; m: Mood; id: string; pale?: number; lid?: number; mouth?: 'soft' | 'smile' | 'sad' | 'flat' | 'open' | 'talk'; look?: [number, number]; armR?: [number, number]; armL?: [number, number]; itemR?: React.ReactNode; itemL?: React.ReactNode; talk?: number; blink?: number; tilt?: number; reachR?: [number, number]; armsFront?: boolean}> = ({t, m, id, pale = 0.6, lid = 0.25, mouth = 'soft', look = [0, 0.2], armR = [12, -78], armL = [12, -78], itemR, itemL, talk, blink, tilt = -4, reachR, armsFront}) => (<>
 	<Pillows m={m} />
-	<Z id={id} who="mom" t={t} x={540} y={1560} sit="chair" legsOff pale={pale} lid={lid} mouth={mouth} look={look} armR={armR} armL={armL} itemR={itemR} itemL={itemL} talk={talk} blink={blink} tilt={tilt} breathe={0.7} seed={3} />
+	<Z id={id} who="mom" t={t} x={540} y={1560} sit="chair" legsOff pale={pale} lid={lid} mouth={mouth} look={look} armR={armR} armL={armL} itemR={itemR} itemL={itemL} talk={talk} blink={blink} tilt={tilt} reachR={reachR} armsFront={armsFront} breathe={0.7} seed={3} />
 </>);
 
 const ballPos = (t: number, ax: number, bx: number, y: number) => {
@@ -223,9 +223,9 @@ export const ZahraaEP01: React.FC = () => {
 		/* 15b — mother sips water from her hand */
 		{a: 61.4, b: 63.5, f: (t, lt) => (<Cam fx={380} fy={940} z={1.6}>
 			<Bedroom t={t} m="ill" />
-			<MomInBed t={t} m="ill" id="m15b" pale={0.7} lid={L(0.3, 0.6, k(lt, 0.6, 1.2))} mouth="soft" look={[-0.5, 0.3]} armR={[60, -120]} itemR={<g transform="rotate(-10)"><Glass /></g>} />
+			<MomInBed t={t} m="ill" id="m15b" pale={0.7} lid={L(0.3, 0.6, k(lt, 0.6, 1.2))} mouth="soft" look={[-0.2, 0.5]} armsFront reachR={[L(470, 522, k(lt, 0.1, 0.8)), L(1090, 978, k(lt, 0.1, 0.8))]} itemR={<g transform="rotate(-8)"><Glass /></g>} />
 			<BedFront m="ill" />
-			<Z id="t15b" who="zTeen" t={t} x={170} y={1680} mouth="soft" brows={-0.4} look={[0.8, -0.2]} armL={[64, -46]} seed={2} />
+			<Z id="t15b" who="zTeen" t={t} x={250} y={1690} mouth="soft" brows={-0.4} look={[0.8, -0.3]} reachL={[L(470, 515, k(lt, 0.1, 0.8)), L(1120, 1012, k(lt, 0.1, 0.8))]} seed={2} />
 			<MoodGrade m="ill" />
 		</Cam>)},
 		/* 15c — she tucks the blanket; mother looks at her */
@@ -238,13 +238,13 @@ export const ZahraaEP01: React.FC = () => {
 		</Cam>)},
 		/* 16 — spoon-feeding (mirror of breakfast) */
 		{a: 66.26, b: 72.28, f: (t, lt) => {
-			const sp = 0.5 + 0.5 * Math.sin(lt * 1.6 - 1.4);
-			return (<Cam fx={L(380, 400, k(lt, 0, 6))} fy={L(980, 940, k(lt, 0, 6))} z={L(1.2, 1.4, k(lt, 0, 6))}>
+			const sp = Math.pow(0.5 + 0.5 * Math.sin(lt * 1.6 - 1.4), 1.4);
+			return (<Cam fx={L(420, 440, k(lt, 0, 6))} fy={L(1060, 1000, k(lt, 0, 6))} z={L(1.3, 1.6, k(lt, 0, 6))}>
 				<Bedroom t={t} m="ill" />
-				<Chair x={150} y={1700} s={1.02} />
-				<MomInBed t={t} m="ill" id="m16" pale={0.6} lid={0.3} mouth={sp > 0.8 ? 'open' : 'smile'} look={[-0.6, 0.2]} />
+				<MomInBed t={t} m="ill" id="m16" pale={0.6} lid={0.3} mouth={sp > 0.82 ? 'open' : 'smile'} look={[L(-0.6, -0.3, sp), L(0.2, 0.5, sp)]} />
 				<BedFront m="ill" />
-				<Z id="t16" who="zTeen" t={t} x={150} y={1700} sit="chair" mouth="smile" look={[0.8, -0.2]} armL={[L(40, 80, sp), L(-110, -40, sp)]} itemL={<g transform="rotate(200)"><Spoon /></g>} armR={[22, -96]} itemR={<g transform="scale(0.7)"><Plate food /></g>} seed={2} />
+				<Chair x={210} y={1700} s={1.02} />
+				<Z id="t16" who="zTeen" t={t} x={210} y={1700} sit="chair" mouth="smile" look={[L(0.5, 0.9, sp), L(0.5, -0.3, sp)]} reachL={[L(262, 500, sp), L(1290, 980, sp)]} itemL={<g transform={`rotate(${L(60, 35, sp)})`}><Spoon /></g>} reachR={[215, 1310]} itemR={<g transform="scale(0.75)"><Plate food /></g>} armsFront seed={2} />
 				<MoodGrade m="ill" a={0.8} /><Grade c="#ffd9a0" a={0.1} mode="soft-light" />
 			</Cam>);
 		}},

@@ -39,6 +39,7 @@ export type ZProps = {
 	blink?: number; mouth?: ZMouth; talk?: number; look?: [number, number]; tilt?: number; turn?: number; brows?: number;
 	tear?: number; blush?: number; pale?: number; lid?: number;
 	walk?: number; walkAmt?: number; sit?: 'chair' | 'floor'; seatY?: number; sitAmt?: number; lean?: number;
+	reachL?: [number, number]; reachR?: [number, number]; // world-space point the hand should reach (two-bone IK)
 	tint?: string; tintA?: number; legsOff?: boolean; front?: React.ReactNode; breathe?: number; seed?: number;
 };
 
@@ -156,8 +157,21 @@ export const Z: React.FC<ZProps> = (p) => {
 		` L${sw + 2},${shY + sw * 0.5} Q${sw + 4},${shY - 2} ${sw * 0.55},${shY - 4} Z`;
 	const skirtOnly = twoTone && cf.garment === 'dress' ? `M${-sw * 0.8},${waistY} ` + (floorSit ? skirtFloor : chairSit ? skirtChair : skirtStand) + ' Z' : null;
 	const swing = Math.sin(walk) * 16 * walkAmt;
-	const armL = p.armL ?? [7 - swing, -8], armR = p.armR ?? [7 + swing, -8];
 	const asx = sw * 0.84, asy = shY + sw * 0.32;
+	// two-bone IK: returns [shoulder°, elbow°] so the hand centre lands on a world point
+	const ik = (side: number, tw: [number, number]): [number, number] => {
+		const lx = ((tw[0] - x) / s) * (p.flip ? -1 : 1), ly = (tw[1] - y) / s;
+		const dx = (lx - side * asx) * side, dy = ly - asy;
+		const A = H * 0.17, B = H * 0.155 + H * 0.072 * 0.5;
+		const d = Math.max(Math.abs(A - B) + 1, Math.min(A + B - 0.5, Math.hypot(dx, dy)));
+		const phi = Math.atan2(dx, dy);
+		const al = Math.acos(Math.max(-1, Math.min(1, (A * A + d * d - B * B) / (2 * A * d))));
+		const up = phi - side * al; // elbow bends outward/down
+		const ex = Math.sin(up) * A, ey = Math.cos(up) * A;
+		const fo = Math.atan2(dx - ex, dy - ey);
+		return [(up * 180) / Math.PI, ((fo - up) * 180) / Math.PI];
+	};
+	const armL = p.reachL ? ik(1, p.reachL) : p.armL ?? [7 - swing, -8], armR = p.reachR ? ik(-1, p.reachR) : p.armR ?? [7 + swing, -8];
 	const armsEl = (<>
 		<Arm sx={-asx} sy={asy} side={-1} a={armR} wrist={p.handR ?? 0} cf={cf} skin={skin} skinS={skinS} item={p.itemR} />
 		<Arm sx={asx} sy={asy} side={1} a={armL} wrist={p.handL ?? 0} cf={cf} skin={skin} skinS={skinS} item={p.itemL} />
