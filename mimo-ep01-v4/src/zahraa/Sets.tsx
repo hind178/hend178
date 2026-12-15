@@ -15,7 +15,7 @@ const Dyn: React.FC<{children: React.ReactNode}> = ({children}) => (React.useCon
 
 
 export type Mood = 'warm' | 'ill' | 'loss' | 'mem' | 'night';
-type P = {wall: string; wall2: string; floor: string; floor2: string; trim: string; light: string; sky: string; sky2: string; rug: string; rug2: string; cush: string; cush2: string; wood: string; wood2: string; shade: string; lightA: number};
+export type P = {wall: string; wall2: string; floor: string; floor2: string; trim: string; light: string; sky: string; sky2: string; rug: string; rug2: string; cush: string; cush2: string; wood: string; wood2: string; shade: string; lightA: number};
 export const PAL: Record<Mood, P> = {
 	warm: {wall: '#efdcbc', wall2: '#e4c99f', floor: '#c99a6a', floor2: '#b7875a', trim: '#a9784f', light: '#fff1c6', sky: '#cfe3ee', sky2: '#f6e2b5', rug: '#a3443a', rug2: '#d9a35a', cush: '#b8563f', cush2: '#e2b46a', wood: '#8a5a3a', wood2: '#6e452b', shade: '#7a5040', lightA: 0.55},
 	mem: {wall: '#f4ddb0', wall2: '#ebc98e', floor: '#d6a468', floor2: '#c48f55', trim: '#b4844f', light: '#fff0bf', sky: '#fde7b8', sky2: '#ffd98e', rug: '#b5503c', rug2: '#e8b860', cush: '#c4603e', cush2: '#efc074', wood: '#94613a', wood2: '#774b2c', shade: '#8a5a3a', lightA: 0.7},
@@ -33,7 +33,7 @@ export const SetDefs: React.FC = () => (<defs>
 </defs>);
 
 /* plaster wall blotches */
-const Plaster: React.FC<{x: number; y: number; w: number; h: number; c: string; seed?: number}> = ({x, y, w, h, c, seed = 1}) => (<g opacity={0.35}>
+export const Plaster: React.FC<{x: number; y: number; w: number; h: number; c: string; seed?: number}> = ({x, y, w, h, c, seed = 1}) => (<g opacity={0.35}>
 	{Array.from({length: 14}).map((_, i) => <ellipse key={i} cx={x + rnd(i, seed) * w} cy={y + rnd(i, seed + 1) * h} rx={60 + rnd(i, seed + 2) * 160} ry={40 + rnd(i, seed + 3) * 120} fill={c} filter="url(#soft)" />)}
 </g>);
 
@@ -48,7 +48,7 @@ export const Dust: React.FC<{t: number; x: number; y: number; w: number; h: numb
 	})}
 </g>);
 
-const Window: React.FC<{x: number; y: number; w: number; h: number; p: P; t: number; arch?: boolean; palms?: boolean}> = ({x, y, w, h, p, t, arch = true, palms = true}) => {
+export const Window: React.FC<{x: number; y: number; w: number; h: number; p: P; t: number; arch?: boolean; palms?: boolean}> = ({x, y, w, h, p, t, arch = true, palms = true}) => {
 	const top = arch ? `M${x},${y + w / 2} A${w / 2},${w / 2} 0 0 1 ${x + w},${y + w / 2}` : `M${x},${y} L${x + w},${y}`;
 	const d = `${top} L${x + w},${y + h} L${x},${y + h} Z`;
 	return (<g>
@@ -70,12 +70,12 @@ const Window: React.FC<{x: number; y: number; w: number; h: number; p: P; t: num
 	</g>);
 };
 const rad = (d: number) => (d * Math.PI) / 180;
-const Curtain: React.FC<{x: number; y: number; h: number; w: number; c: string; c2: string; t: number; side: 1 | -1}> = ({x, y, h, w, c, c2, t, side}) => (<g>
+export const Curtain: React.FC<{x: number; y: number; h: number; w: number; c: string; c2: string; t: number; side: 1 | -1}> = ({x, y, h, w, c, c2, t, side}) => (<g>
 	<path d={`M${x},${y} L${x + w * side},${y} Q${x + w * 0.6 * side + Math.sin(t * 0.8) * 6},${y + h * 0.5} ${x + w * 0.8 * side},${y + h} L${x},${y + h} Z`} fill={c} />
 	{[0.25, 0.5, 0.75].map((f, i) => <path key={i} d={`M${x + w * f * side},${y} Q${x + w * f * 0.8 * side + Math.sin(t * 0.8 + i) * 4},${y + h * 0.5} ${x + w * f * side},${y + h}`} stroke={c2} strokeWidth={8} fill="none" opacity={0.6} />)}
 </g>);
 
-const Floor: React.FC<{p: P; y?: number}> = ({p, y = 1450}) => (<g>
+export const Floor: React.FC<{p: P; y?: number}> = ({p, y = 1450}) => (<g>
 	<rect x={-900} y={y} width={2900} height={1400} fill={p.floor} />
 	{Array.from({length: 16}).map((_, i) => <line key={i} x1={-900 + i * 190} y1={y} x2={-2200 + i * 330} y2={y + 1300} stroke={p.floor2} strokeWidth={5} opacity={0.6} />)}
 	{[0, 1, 2, 3, 4].map((i) => <line key={i} x1={-900} y1={y + 60 + i * i * 55} x2={2000} y2={y + 60 + i * i * 55} stroke={p.floor2} strokeWidth={4} opacity={0.4} />)}
