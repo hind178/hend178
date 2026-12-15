@@ -16,7 +16,7 @@ const Rain: React.FC<{t: number; x: number; y: number; w: number; h: number; a?:
 </g>);
 const Phone2 = () => <g transform="translate(0,-36)"><rect x={-24} y={-44} width={48} height={88} rx={9} fill="#1b1c20" /><rect x={-20} y={-38} width={40} height={74} rx={5} fill="#9fb8e6" /></g>;
 
-export const AseelEP03: React.FC<{noText?: boolean}> = ({noText}) => {
+export const AseelEP03: React.FC<{noText?: boolean; land?: boolean}> = ({noText, land}) => {
 	const S: Shot[] = [
 		/* 0 — hook: relatives' silhouettes turning away */
 		{a: 0, b: 4.5, f: (t, lt) => (<Cam fx={540} fy={1000} z={L(1.05, 1.15, k(lt, 0, 4.5))}>
@@ -254,5 +254,5 @@ export const AseelEP03: React.FC<{noText?: boolean}> = ({noText}) => {
 			<AGrade m="nt" a={0.7} /><Dark a={k(lt, 3, 5.5) * 0.3} />
 		</Cam>)},
 	];
-	return <AEp ep={2} shots={S} title={['أسيل وسُهى', 'الحلقة ٣ · الإشاعة اللي فرّقت العائلة']} titleAt={[0.4, 4.3]} noText={noText} vig={(t) => 0.5 + k(t, 116, 126) * 0.25} />;
+	return <AEp ep={2} shots={S} title={['أسيل وسُهى', 'الحلقة ٣ · الإشاعة اللي فرّقت العائلة']} titleAt={[0.4, 4.3]} noText={noText} land={land} vig={(t) => 0.5 + k(t, 116, 126) * 0.25} />;
 };

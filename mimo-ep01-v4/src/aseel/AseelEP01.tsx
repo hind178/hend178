@@ -2,7 +2,7 @@
 import React from 'react';
 import {Cam} from '../lastcall/LastCallEP01';
 import {Z} from '../zahraa/Rig';
-import {Shot, k, L, TeaCup} from '../zahraa/Common';
+import {Shot, k, L, TeaCup, ZLand} from '../zahraa/Common';
 import {ARoom, Majlis, BroRoom, Hall, Outside, BookC, BookStack} from './ASets';
 import {PhoneHand, Calendar} from './AProps';
 import {AEp, AGrade, Dark, epFrames} from './AEp';
@@ -11,14 +11,17 @@ export const AE1_FRAMES = epFrames(0);
 const Bk = ({c = '#4f6f98', r = 0}: {c?: string; r?: number}) => <g transform="translate(0,-30)"><BookC c={c} w={70} h={96} r={r} /></g>;
 const PhoneS = () => <g transform="translate(0,-36)"><rect x={-24} y={-44} width={48} height={88} rx={9} fill="#1b1c20" /><rect x={-20} y={-38} width={40} height={74} rx={5} fill="#f6efe2" /><rect x={-14} y={-20} width={28} height={30} fill="#c98a86" /></g>;
 /** a split-screen pair: Aseel on the left, the copy on the right */
-const Split: React.FC<{t: number; lt: number; left: (t: number) => React.ReactNode; right: (t: number) => React.ReactNode}> = ({t, lt, left, right}) => (<g>
-	<clipPath id="spL"><rect x={0} y={0} width={536} height={1920} /></clipPath><clipPath id="spR"><rect x={544} y={0} width={536} height={1920} /></clipPath>
-	<g clipPath="url(#spL)"><g transform={`translate(${-270 - L(10, 0, k(lt, 0, 0.5)) * 30},0)`}>{left(t)}</g></g>
-	<g clipPath="url(#spR)"><g transform={`translate(${270 + L(10, 0, k(lt, 0, 0.5)) * 30},0)`}>{right(t)}</g></g>
-	<rect x={536} y={0} width={8} height={1920} fill="#fff7ea" />
-</g>);
+const Split: React.FC<{t: number; lt: number; left: (t: number) => React.ReactNode; right: (t: number) => React.ReactNode}> = ({t, lt, left, right}) => {
+	const land = React.useContext(ZLand), e = land ? 1200 : 0, o = land ? 443 : 0;
+	return (<g>
+		<clipPath id="spL"><rect x={-e} y={0} width={536 + e} height={1920} /></clipPath><clipPath id="spR"><rect x={544} y={0} width={536 + e} height={1920} /></clipPath>
+		<g clipPath="url(#spL)"><g transform={`translate(${-270 - o - L(10, 0, k(lt, 0, 0.5)) * 30},0)`}>{left(t)}</g></g>
+		<g clipPath="url(#spR)"><g transform={`translate(${270 + o + L(10, 0, k(lt, 0, 0.5)) * 30},0)`}>{right(t)}</g></g>
+		<rect x={536} y={-400} width={8} height={2720} fill="#fff7ea" />
+	</g>);
+};
 
-export const AseelEP01: React.FC<{noText?: boolean}> = ({noText}) => {
+export const AseelEP01: React.FC<{noText?: boolean; land?: boolean}> = ({noText, land}) => {
 	const S: Shot[] = [
 		/* 0 — hook: hiding books in the wardrobe, glancing at the door */
 		{a: 0, b: 4.0, f: (t, lt) => (<Cam fx={L(1180, 1240, k(lt, 0, 4))} fy={1020} z={L(1.22, 1.38, k(lt, 0, 4))}>
@@ -278,5 +281,5 @@ export const AseelEP01: React.FC<{noText?: boolean}> = ({noText}) => {
 			<AGrade m="e2" a={L(0.7, 1, k(lt, 0, 3))} /><Dark a={k(lt, 0, 3) * 0.35} />
 		</Cam>)},
 	];
-	return <AEp ep={0} shots={S} title={['أسيل وسُهى', 'الحلقة ١ · صديقتي أو منافستي؟']} titleAt={[8.45, 10.8]} noText={noText} endBlack={111.85} vig={(t) => 0.45 + k(t, 100, 111) * 0.25} />;
+	return <AEp ep={0} shots={S} title={['أسيل وسُهى', 'الحلقة ١ · صديقتي أو منافستي؟']} titleAt={[8.45, 10.8]} noText={noText} land={land} endBlack={111.85} vig={(t) => 0.45 + k(t, 100, 111) * 0.25} />;
 };

@@ -18,7 +18,7 @@ const SuhaFloor: React.FC<{t: number; id: string; x: number; y: number; up?: num
 		mouth="open" brows={point > 0 ? 0.9 : -0.8} blink={point > 0 ? 0 : 1} look={point > 0 ? [0.9, -0.3] : [0, 0.3]} turn={point > 0 ? 0.4 : 0} tilt={Math.sin(t * 13) * 3 - 6} lean={Math.sin(t * 9) * 2} seed={4} />;
 };
 
-export const AseelEP02: React.FC<{noText?: boolean}> = ({noText}) => {
+export const AseelEP02: React.FC<{noText?: boolean; land?: boolean}> = ({noText, land}) => {
 	const S: Shot[] = [
 		/* 0 — the invitation, once more */
 		{a: 0, b: 3.24, f: (t, lt) => (<g>
@@ -261,5 +261,5 @@ export const AseelEP02: React.FC<{noText?: boolean}> = ({noText}) => {
 			<AGrade m="e2" /><AGrade m="e3" a={0.3} /><Dark a={k(lt, 1.5, 3.5) * 0.3} />
 		</Cam>)},
 	];
-	return <AEp ep={1} shots={S} title={['أسيل وسُهى', 'الحلقة ٢ · الدعوة اللي غيّرت كلشي']} titleAt={[0.3, 3.1]} noText={noText} vig={(t) => 0.5 + k(t, 85, 97) * 0.25} />;
+	return <AEp ep={1} shots={S} title={['أسيل وسُهى', 'الحلقة ٢ · الدعوة اللي غيّرت كلشي']} titleAt={[0.3, 3.1]} noText={noText} land={land} vig={(t) => 0.5 + k(t, 85, 97) * 0.25} />;
 };

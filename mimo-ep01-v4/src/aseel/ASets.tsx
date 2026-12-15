@@ -3,6 +3,7 @@
 import React from 'react';
 import {rnd} from '../kit';
 import {staticFile} from 'remotion';
+import {ZLand} from '../zahraa/Common';
 import {PlateCtx, PLATE, P, Plaster, Window, Curtain, Floor, Shaft, Dust} from '../zahraa/Sets';
 import {Z, ZWho} from '../zahraa/Rig';
 
@@ -20,7 +21,10 @@ const desat = (m: AM) => m === 'e3' || m === 'nt' ? 0.45 : m === 'e2' ? 0.25 : m
 const APl: React.FC<{name: string; children: React.ReactNode}> = ({name, children}) => {
 	const baking = React.useContext(PlateCtx);
 	if (baking) return <g filter="url(#wc)">{children}</g>;
-	return <image href={staticFile(`aplates/${name}.png`)} x={PLATE.x} y={PLATE.y} width={PLATE.w} height={PLATE.h} />;
+	const land = React.useContext(ZLand);
+	const im = <image href={staticFile(`aplates/${name}.png`)} x={PLATE.x} y={PLATE.y} width={PLATE.w} height={PLATE.h} />;
+	// landscape shows past the set's edges (x −900 … 2000): continue it with mirrored copies of the plate
+	return land ? <g><g transform="translate(4000,0) scale(-1,1)">{im}</g><g transform="translate(-1800,0) scale(-1,1)">{im}</g>{im}</g> : im;
 };
 export const Dyn: React.FC<{children: React.ReactNode}> = ({children}) => (React.useContext(PlateCtx) ? null : <>{children}</>);
 

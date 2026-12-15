@@ -22,7 +22,7 @@ const Laugh: React.FC<{t: number}> = ({t}) => (<g>
 	<Z id="ml_s" who="suha" t={t} x={680} y={1660} sit="floor" armL={LAP} armR={LAP} armsFront mouth="grin" look={[-0.7, 0]} turn={-0.3} tilt={-Math.sin(t * 5 + 1) * 3} seed={4} />
 </g>);
 
-export const AseelEP04: React.FC<{noText?: boolean}> = ({noText}) => {
+export const AseelEP04: React.FC<{noText?: boolean; land?: boolean}> = ({noText, land}) => {
 	const S: Shot[] = [
 		/* 0 — hook: the phone lights up, she hesitates */
 		{a: 0, b: 3.4, f: (t, lt) => (<g>
@@ -61,7 +61,7 @@ export const AseelEP04: React.FC<{noText?: boolean}> = ({noText}) => {
 		</Cam>)},
 		/* 5 — Aseel refuses: her door stays closed */
 		{a: 17.29, b: 18.91, f: (t, lt) => (<Cam fx={140} fy={1000} z={1.35}>
-			<Hall t={t} m="e4" rd={L(0.35, 1, k(lt, 0.2, 1.1))} />
+			<Hall t={t} m="e4" bd={1} rd={L(0.35, 1, k(lt, 0.2, 1.1))} />
 			<AGrade m="e4" /><Dark a={0.06} />
 		</Cam>)},
 		/* 6 — not just a quarrel between friends */
@@ -155,7 +155,7 @@ export const AseelEP04: React.FC<{noText?: boolean}> = ({noText}) => {
 		</Cam>)},
 		/* 17 — boundaries: she gently pulls her door half closed */
 		{a: 62.85, b: 65.49, f: (t, lt) => (<Cam fx={200} fy={1000} z={1.25}>
-			<Hall t={t} m="e4" rd={L(0.12, 0.6, k(lt, 0.4, 2.0))} />
+			<Hall t={t} m="e4" bd={1} rd={L(0.12, 0.6, k(lt, 0.4, 2.0))} />
 			<Z id="a17" who="aseel2" t={t} x={L(400, 260, k(lt, 0, 1.2))} y={1660} walk={t * 5} walkAmt={1 - k(lt, 1.0, 1.3)} reachL={[L(180, 90, k(lt, 0.4, 2.0)), 940]} look={[-0.7, 0]} turn={-0.4} mouth="flat" seed={2} />
 			<AGrade m="e4" />
 		</Cam>)},
@@ -229,10 +229,10 @@ export const AseelEP04: React.FC<{noText?: boolean}> = ({noText}) => {
 		</Cam>)},
 		/* 25 — some doors, once closed… (unresolved; slow push-in, fade) */
 		{a: 113.89, b: 120.64, f: (t, lt) => (<Cam fx={L(220, 50, k(lt, 0, 6.7))} fy={L(980, 940, k(lt, 0, 6.7))} z={L(1.1, 1.75, k(lt, 0, 6.7))}>
-			<Hall t={t} m="e4" rd={1} />
+			<Hall t={t} m="e4" bd={1} rd={1} />
 			<rect x={-120} y={1454} width={340} height={8} fill="#ffe2a8" opacity={0.7} filter="url(#soft)" />
 			<AGrade m="e4" /><Dark a={k(lt, 2, 6.5) * 0.35} />
 		</Cam>)},
 	];
-	return <AEp ep={3} shots={S} title={['أسيل وسُهى', 'الحلقة ٤ · تسامحينها؟']} titleAt={[0.4, 4.3]} noText={noText} vig={(t) => 0.45 + k(t, 112, 120) * 0.25} />;
+	return <AEp ep={3} shots={S} title={['أسيل وسُهى', 'الحلقة ٤ · تسامحينها؟']} titleAt={[0.4, 4.3]} noText={noText} land={land} vig={(t) => 0.45 + k(t, 112, 120) * 0.25} />;
 };

@@ -3,7 +3,7 @@ import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {useFonts} from '../lastcall/LastCallEP01';
 import {SetDefs} from '../zahraa/Sets';
-import {Captions, Title, Grade, Vig, Paper, Shots, Shot, k, FadeBlack} from '../zahraa/Common';
+import {Captions, Title, Grade, Vig, Paper, Shots, Shot, k, FadeBlack, LandFrame} from '../zahraa/Common';
 import {AM} from './ASets';
 import {CAP, EP_LEN} from './Caps';
 
@@ -21,13 +21,13 @@ export const AGrade: React.FC<{m: AM; a?: number}> = ({m, a = 1}) => {
 };
 export const Dark: React.FC<{a: number}> = ({a}) => <Grade c="#1a1420" a={a} mode="multiply" />;
 
-export const AEp: React.FC<{ep: number; shots: Shot[]; title: [string, string]; titleAt: [number, number]; noText?: boolean; vig?: (t: number) => number; endBlack?: number}> = ({ep, shots, title, titleAt, noText, vig, endBlack}) => {
+export const AEp: React.FC<{ep: number; shots: Shot[]; title: [string, string]; titleAt: [number, number]; noText?: boolean; vig?: (t: number) => number; endBlack?: number; land?: boolean}> = ({ep, shots, title, titleAt, noText, vig, endBlack, land}) => {
 	useFonts();
 	const t = useCurrentFrame() / FPS;
 	const len = EP_LEN[ep];
 	const fadeOut = endBlack != null ? (t >= endBlack ? 1 : 0) : k(t, len - 0.9, len + 0.1);
-	return (<AbsoluteFill style={{background: '#000'}}>
-		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute'}}>
+	return (<LandFrame land={land}><AbsoluteFill style={{background: '#000', overflow: land ? 'visible' : undefined}}>
+		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', overflow: land ? 'visible' : undefined}}>
 			<SetDefs />
 			<Shots t={t} list={shots} />
 			<Vig a={vig ? vig(t) : 0.45} />
@@ -36,5 +36,5 @@ export const AEp: React.FC<{ep: number; shots: Shot[]; title: [string, string]; 
 		{!noText && <Title t={t} a={titleAt[0]} b={titleAt[1]} big={title[0]} small={title[1]} y={250} />}
 		{!noText && <Captions lines={CAP[ep]} />}
 		<FadeBlack o={fadeOut} />
-	</AbsoluteFill>);
+	</AbsoluteFill></LandFrame>);
 };

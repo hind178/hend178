@@ -25,6 +25,7 @@ import {AseelEP01, AE1_FRAMES} from './aseel/AseelEP01';
 import {AseelEP02, AE2_FRAMES} from './aseel/AseelEP02';
 import {AseelEP03, AE3_FRAMES} from './aseel/AseelEP03';
 import {AseelEP04, AE4_FRAMES} from './aseel/AseelEP04';
+import {AYT1, AYT2, AYT3, AYT4, AThumb} from './aseel/AYT';
 import {ZCover} from './zahraa/Cover';
 import {ZThumb} from './zahraa/Thumb';
 import {ZahraaYT, ZahraaV, ZYT_FRAMES} from './zahraa/YT';
@@ -79,6 +80,11 @@ export const Root: React.FC = () => (
 		<Composition id="AseelEP02" component={AseelEP02} durationInFrames={AE2_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="AseelEP03" component={AseelEP03} durationInFrames={AE3_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="AseelEP04" component={AseelEP04} durationInFrames={AE4_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="AseelYT1" component={AYT1} durationInFrames={AE1_FRAMES} fps={30} width={1920} height={1080} />
+		<Composition id="AseelYT2" component={AYT2} durationInFrames={AE2_FRAMES} fps={30} width={1920} height={1080} />
+		<Composition id="AseelYT3" component={AYT3} durationInFrames={AE3_FRAMES} fps={30} width={1920} height={1080} />
+		<Composition id="AseelYT4" component={AYT4} durationInFrames={AE4_FRAMES} fps={30} width={1920} height={1080} />
+		<Composition id="AseelThumb" component={AThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
 		<Composition id="APlate" component={APlate as any} durationInFrames={1} fps={30} width={4312} height={3080} defaultProps={{name: "aroom_e1"}} />
 		<Composition id="AModelSheet" component={AModelSheet} durationInFrames={30} fps={30} width={2400} height={1700} />
 		<Composition id="ZModelSheet" component={ZModelSheet} durationInFrames={1} fps={30} width={2400} height={1600} />
