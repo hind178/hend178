@@ -20,7 +20,7 @@ import {LastCallThumb} from './lastcall/LastCallThumb';
 import {ZModelSheet} from './zahraa/ModelSheet';
 import {ZCover} from './zahraa/Cover';
 import {ZThumb} from './zahraa/Thumb';
-import {ZahraaYT, ZYT_FRAMES} from './zahraa/YT';
+import {ZahraaYT, ZahraaV, ZYT_FRAMES} from './zahraa/YT';
 import {ZPlate} from './zahraa/Plates';
 import {ZahraaEP01, ZE1_FRAMES} from './zahraa/ZahraaEP01';
 import {ZahraaEP02, ZE2_FRAMES} from './zahraa/ZahraaEP02';
@@ -66,6 +66,7 @@ export const Root: React.FC = () => (
 		<Composition id="ZCover2" component={ZCover as any} durationInFrames={3000} fps={30} width={1080} height={1920} defaultProps={{ep: 2, frame: 2650, hook: "أكبر أمنية بحياتها… حضن أمها"}} />
 		<Composition id="ZahraaYT" component={ZahraaYT} durationInFrames={ZYT_FRAMES} fps={30} width={1920} height={1080} />
 		<Composition id="ZThumb" component={ZThumb} durationInFrames={3000} fps={30} width={1920} height={1080} />
+		<Composition id="ZahraaV" component={ZahraaV} durationInFrames={ZYT_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="ZModelSheet" component={ZModelSheet} durationInFrames={1} fps={30} width={2400} height={1600} />
 	</>
 );
