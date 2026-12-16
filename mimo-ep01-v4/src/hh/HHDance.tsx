@@ -12,42 +12,69 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 type Arm = [number, number];
-type Pose = {l: Arm; r: Arm; rot: number; tilt: number; dy: number; mouth: number; happy: number; look: number};
+type Pose = {l: Arm; r: Arm; tilt: number; mouth: number; happy: number; look: number; hipX: number; lean: number; bodyDy: number; liftL: number; liftR: number; sx: number};
 
 const CHEEK: Arm = [118, -120], HIP: Arm = [38, -48], CHEST: Arm = [-8, -140], APART: Arm = [22, -100], REST: Arm = [8, 4];
 
 const SEGS = [0, 1.5, 5.0, 7.0, 9.0, 11.0, 16.0, 20.0, 23.4, 99];
+const HOPS = [9.0, 23.4];
+const pos = (x: number) => Math.max(0, x);
+const amix = (a: Arm, b: Arm, k: number): Arm => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
+
+export function hopAt(t: number) {
+	let h = 0;
+	for (const t0 of HOPS) { const u = (t - t0) / 0.42; if (u > 0 && u < 1) h += 55 * Math.sin(Math.PI * u); }
+	return h;
+}
 
 function segPose(i: number, t: number, mirror: boolean): Pose {
 	const ph = t / BEAT;
-	const s = Math.sin(Math.PI * ph);            // sway, 2-beat period
-	const dip = (Math.cos(2 * Math.PI * ph) + 1) / 2;
-	const base: Pose = {l: REST, r: REST, rot: 0, tilt: 0, dy: 10 * dip, mouth: 1, happy: 0, look: 0};
+	const s = Math.sin(Math.PI * ph);            // 2-beat sway
+	const b1 = Math.sin(2 * Math.PI * ph);       // 1-beat
+	const dip = (Math.cos(2 * Math.PI * ph) + 1) / 2; // 1 on the beat
+	const base: Pose = {l: REST, r: REST, tilt: 0, mouth: 1, happy: 0, look: 0, hipX: 0, lean: 0, bodyDy: 14 * dip, liftL: 0, liftR: 0, sx: 1};
 	let p: Pose;
 	switch (i) {
-		case 0: p = {...base, l: HIP, r: HIP, dy: 0, mouth: 0.6}; break;
-		case 1: p = {...base, l: CHEEK, r: [150, 168 + 22 * Math.sin(2 * Math.PI * ph)], rot: 4 * s, tilt: -7 + 3 * s}; break;
-		case 2: p = {...base, l: [72 + 18 * s, 100 + 15 * s], r: [72 - 18 * s, 100 - 15 * s], rot: 8 * s, tilt: 5 * s}; break;
-		case 3: p = {...base, l: CHEST, r: CHEST, rot: 3 * s, tilt: 7 * s, happy: dip > 0.7 ? 1 : 0}; break;
-		case 4: p = {...base, l: [160 + 10 * s, 170 + 12 * s], r: [160 - 10 * s, 170 - 12 * s], rot: 5 * s, tilt: 4 * s, mouth: 1.3}; break;
-		case 5: { const c = Math.pow(dip, 2); p = {...base, l: [mix(APART[0], CHEST[0], c), mix(APART[1], CHEST[1], c)], r: [mix(APART[0], CHEST[0], c), mix(APART[1], CHEST[1], c)], tilt: 8 * Math.sin(Math.PI * ph), rot: 2 * s, happy: c > 0.85 ? 1 : 0}; break; }
-		case 6: p = {...base, l: CHEEK, r: HIP, rot: 5 * s, tilt: -9 + 3 * s, mouth: 1.4, look: 1}; break;
-		case 7: { const d2 = (Math.cos(4 * Math.PI * ph) + 1) / 2, c = Math.pow(d2, 2); p = {...base, l: [mix(APART[0], CHEST[0], c), mix(APART[1], CHEST[1], c)], r: [mix(APART[0], CHEST[0], c), mix(APART[1], CHEST[1], c)], tilt: 6 * s, rot: 3 * s, mouth: 1.3, happy: c > 0.8 ? 1 : 0}; break; }
-		default: p = {...base, l: CHEEK, r: CHEEK, tilt: 4 * s, rot: 2 * s, happy: 1, mouth: 1.4};
+		case 0: p = {...base, l: HIP, r: HIP, mouth: 0.6, hipX: 6 * Math.sin(t * 2.2), bodyDy: 3 + 3 * Math.sin(t * 3)}; break;
+		case 1: p = {...base, l: CHEEK, r: [150, 166 + 26 * b1], hipX: 26 * s, lean: -5 * s, tilt: -8 + 5 * s, liftL: 24 * pos(s) ** 2, liftR: 24 * pos(-s) ** 2}; break;
+		case 2: p = {...base, l: [70 + 26 * s, 100 + 28 * s], r: [70 - 26 * s, 100 - 28 * s], hipX: -20 * s, lean: 8 * s, tilt: 6 * s, look: s, sx: 1 - 0.12 * Math.abs(s), liftL: 14 * pos(-s), liftR: 14 * pos(s)}; break;
+		case 3: p = {...base, l: CHEST, r: CHEST, tilt: 11 * s, hipX: 16 * b1, lean: 3 * b1, bodyDy: 18 * dip, happy: dip > 0.75 ? 1 : 0, liftL: 12 * pos(b1), liftR: 12 * pos(-b1)}; break;
+		case 4: p = {...base, l: [166 + 8 * s, 158 + 24 * b1], r: [166 - 8 * s, 158 - 24 * b1], hipX: 28 * s, lean: -7 * s, tilt: 5 * s, mouth: 1.3, liftL: 20 * pos(s) ** 2, liftR: 20 * pos(-s) ** 2}; break;
+		case 5: { const c = dip ** 2; p = {...base, l: amix(APART, CHEST, c), r: amix(APART, CHEST, c), tilt: 9 * Math.sin(Math.PI * ph), hipX: 32 * s, lean: -4 * s, bodyDy: 18 * dip, happy: c > 0.85 ? 1 : 0, liftL: 32 * pos(s) ** 2, liftR: 32 * pos(-s) ** 2}; break; }
+		case 6: p = {...base, l: CHEEK, r: HIP, hipX: 26 * s, lean: 6 * s, tilt: -10 + 4 * s, mouth: 1.4, look: 1, liftR: 34 * pos(s) ** 3}; break;
+		case 7: { const d2 = (Math.cos(4 * Math.PI * ph) + 1) / 2, c = d2 ** 2; p = {...base, l: amix(APART, CHEST, c), r: amix(APART, CHEST, c), tilt: 6 * s, hipX: 14 * b1, lean: 3 * s, bodyDy: 12 * d2, mouth: 1.3, happy: c > 0.8 ? 1 : 0, liftL: 18 * pos(b1), liftR: 18 * pos(-b1)}; break; }
+		default: p = {...base, l: CHEEK, r: CHEEK, lean: 7, hipX: -10, tilt: 9 + 3 * s, happy: 1, mouth: 1.4, bodyDy: 8 * dip};
 	}
-	if (mirror) p = {...p, l: p.r, r: p.l, rot: -p.rot, tilt: -p.tilt};
+	if (mirror) p = {...p, l: p.r, r: p.l, liftL: p.liftR, liftR: p.liftL, hipX: -p.hipX, lean: -p.lean, tilt: -p.tilt, look: -p.look};
 	return p;
 }
 
 function poseAt(t: number, mirror: boolean): Pose {
 	let i = 0; while (t >= SEGS[i + 1]) i++;
 	const cur = segPose(i, t, mirror);
-	const k = sstep((t - SEGS[i]) / 0.3);
+	const k = sstep((t - SEGS[i]) / 0.32);
 	if (i === 0 || k >= 1) return cur;
 	const prev = segPose(i - 1, t, mirror);
-	const m = (a: Arm, b: Arm): Arm => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
-	return {l: m(prev.l, cur.l), r: m(prev.r, cur.r), rot: mix(prev.rot, cur.rot, k), tilt: mix(prev.tilt, cur.tilt, k), dy: mix(prev.dy, cur.dy, k), mouth: k > 0.5 ? cur.mouth : prev.mouth, happy: k > 0.5 ? cur.happy : prev.happy, look: mix(prev.look, cur.look, k)};
+	const out: any = {};
+	for (const key of Object.keys(cur) as (keyof Pose)[]) {
+		const a: any = prev[key], b: any = cur[key];
+		out[key] = Array.isArray(b) ? amix(a, b, k) : (key === 'mouth' || key === 'happy') ? (k > 0.5 ? b : a) : mix(a, b, k);
+	}
+	return out as Pose;
 }
+
+// legs with simple 2-bone IK: knees pop out when the body dips
+const Leg: React.FC<{hip: [number, number]; ank: [number, number]; L: number; w: number; col: string; side: number}> = ({hip, ank, L, w, col, side}) => {
+	const dx = ank[0] - hip[0], dy = ank[1] - hip[1], d = Math.hypot(dx, dy);
+	const h = Math.sqrt(Math.max(0, L * L - (d / 2) ** 2)) * 0.6;
+	let px = -dy / d, py = dx / d; if (px * side < 0) { px = -px; py = -py; }
+	const kx = (hip[0] + ank[0]) / 2 + px * h, ky = (hip[1] + ank[1]) / 2 + py * h;
+	const pts = `${hip[0]},${hip[1]} ${kx},${ky} ${ank[0]},${ank[1]}`;
+	return <g>
+		<polyline points={pts} fill="none" stroke={K} strokeWidth={w + 14} strokeLinejoin="round" strokeLinecap="round" />
+		<polyline points={pts} fill="none" stroke={col} strokeWidth={w} strokeLinejoin="round" strokeLinecap="round" />
+	</g>;
+};
 
 // ---------- character parts ----------
 const L1 = 150, L2 = 138;
@@ -103,104 +130,133 @@ const Face: React.FC<{p: Pose; blink: boolean; lash?: boolean}> = ({p, blink, la
 
 const HeadBase: React.FC = () => <rect x={-172} y={-1010} width={344} height={322} rx={152} ry={142} fill={SKIN} stroke={K} strokeWidth={SW} />;
 
+type GP = {p: Pose; blink: boolean; t: number; hair: number; skirt: number};
+const headT = (p: Pose, hair: number) => `translate(0,${p.bodyDy * 0.35}) rotate(${p.tilt + hair * 0.35},0,-690)`;
+const upperT = (p: Pose, hipY: number) => `translate(${p.hipX},${p.bodyDy}) rotate(${p.lean},0,${hipY}) translate(0,${hipY}) scale(${p.sx},1) translate(0,${-hipY})`;
+
 // A: black suit, long black hair, brown bangs, dark top ornament, bunny charm
-const GirlA: React.FC<{p: Pose; blink: boolean; t: number}> = ({p, blink, t}) => (
-	<g>
-		{/* hair back */}
-		<path d="M-205,-950 Q-210,-1060 -100,-1080 L100,-1080 Q210,-1060 205,-950 L212,-575 Q150,-560 120,-585 L-120,-585 Q-150,-560 -212,-575 Z" fill="#231410" stroke={K} strokeWidth={SW} />
-		<path d="M-185,-900 L-180,-600 M-160,-880 L-158,-610 M185,-900 L180,-600 M160,-880 L158,-610" stroke="#4a3027" strokeWidth={5} />
-		{/* legs */}
-		{[-1, 1].map(s => (
-			<g key={s}>
-				<rect x={s < 0 ? -88 : 12} y={-345} width={76} height={310} rx={14} fill="#2a1912" stroke={K} strokeWidth={SW} />
-				<path d={`M${s * 50 - 52},-50 Q${s * 50 - 52},-78 ${s * 50},-78 Q${s * 50 + 50},-78 ${s * 50 + 52},-40 L${s * 50 + 52},-4 L${s * 50 - 52},-4 Z`} fill="#b8372a" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
-				<rect x={s * 50 - 52} y={-26} width={104} height={24} rx={8} fill="#e9e2d6" stroke={K} strokeWidth={6} />
+const GirlA: React.FC<GP> = ({p, blink, t, hair}) => {
+	const hipY = -345;
+	return (
+		<g>
+			{[-1, 1].map(s => {
+				const lift = s < 0 ? p.liftL : p.liftR;
+				const fx = s * 50;
+				return <g key={s}>
+					<Leg hip={[s * 46 + p.hipX, hipY + p.bodyDy]} ank={[fx, -72 - lift]} L={142} w={72} col="#2a1912" side={s} />
+					<g transform={`translate(${fx},${-lift}) rotate(${s * lift * 0.25})`}>
+						<path d="M-52,-50 Q-52,-78 0,-78 Q50,-78 52,-40 L52,-4 L-52,-4 Z" fill="#b8372a" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
+						<rect x={-52} y={-26} width={104} height={24} rx={8} fill="#e9e2d6" stroke={K} strokeWidth={6} />
+					</g>
+				</g>;
+			})}
+			<g transform={upperT(p, hipY)}>
+				{/* hair back (follows head, swings) */}
+				<g transform={headT(p, hair)}>
+					<g transform={`rotate(${hair},0,-960)`}>
+						<path d="M-205,-950 Q-210,-1060 -100,-1080 L100,-1080 Q210,-1060 205,-950 L212,-575 Q150,-560 120,-585 L-120,-585 Q-150,-560 -212,-575 Z" fill="#231410" stroke={K} strokeWidth={SW} />
+						<path d="M-185,-900 L-180,-600 M-160,-880 L-158,-610 M185,-900 L180,-600 M160,-880 L158,-610" stroke="#4a3027" strokeWidth={5} />
+					</g>
+				</g>
+				{/* jacket */}
+				<path d="M-112,-640 Q0,-660 112,-640 L132,-300 Q0,-288 -132,-300 Z" fill="#2b1913" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
+				<path d="M-42,-640 L42,-640 L32,-318 L-32,-318 Z" fill="#f6f1e6" stroke={K} strokeWidth={5} />
+				<path d="M-42,-640 L-32,-318 M42,-640 L32,-318" stroke="#d6a63b" strokeWidth={8} />
+				<path d="M-40,-642 L-6,-590 L0,-636 M40,-642 L6,-590 L0,-636" fill="#fff" stroke={K} strokeWidth={5} strokeLinejoin="round" />
+				<rect x={-132} y={-430} width={264} height={34} fill="#1c100c" stroke={K} strokeWidth={5} />
+				{/* bunny charm swings against the motion */}
+				<g transform={`translate(-128,-410) rotate(${hair * 2.2 - p.lean + 4 * Math.sin(t * 6)})`}>
+					<path d="M0,0 L0,40" stroke={K} strokeWidth={4} />
+					<path d="M-14,55 Q-26,0 -12,-4 Q0,10 -4,52 Z M14,55 Q26,0 12,-4 Q0,10 4,52 Z" fill="#fff" stroke={K} strokeWidth={4} transform="translate(0,20)" />
+					<ellipse cx={0} cy={160} rx={40} ry={48} fill="#f4f2ee" stroke={K} strokeWidth={5} />
+					<circle cx={0} cy={92} r={34} fill="#fff" stroke={K} strokeWidth={5} />
+					<circle cx={-11} cy={88} r={4} fill={K} /><circle cx={11} cy={88} r={4} fill={K} />
+					<ellipse cx={-18} cy={100} rx={7} ry={4} fill="#f2a6a6" /><ellipse cx={18} cy={100} rx={7} ry={4} fill="#f2a6a6" />
+				</g>
+				{/* head */}
+				<g transform={headT(p, hair)}>
+					<rect x={-30} y={-700} width={60} height={70} fill={SKIN} stroke={K} strokeWidth={SW} />
+					<HeadBase />
+					<path d="M-174,-902 L-140,-928 L-110,-910 L-80,-934 L-50,-913 L-20,-937 L10,-914 L40,-936 L70,-912 L100,-934 L130,-911 L160,-930 L174,-902 L176,-990 Q0,-1062 -176,-990 Z" fill="#9b5a33" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
+					<path d="M-120,-925 L-115,-985 M-60,-925 L-58,-995 M0,-928 L0,-1000 M60,-925 L58,-995 M120,-925 L115,-985" stroke="#7a4426" strokeWidth={5} />
+					<path d="M-192,-968 Q-205,-1098 -60,-1118 Q0,-1150 70,-1118 Q205,-1098 192,-968 Q130,-998 70,-982 Q0,-1004 -60,-982 Q-130,-998 -192,-968 Z" fill="#3a2219" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
+					<path d="M-110,-1075 Q-60,-1110 20,-1100 Q80,-1095 120,-1060 Q40,-1080 -110,-1075 Z" fill="#5a382b" />
+					<path d="M-125,-1005 L-40,-1002 M-20,-1013 L55,-1010 M80,-1004 L140,-1000" stroke="#d6a63b" strokeWidth={9} strokeLinecap="round" />
+					<circle cx={152} cy={-1000} r={11} fill="#d6a63b" stroke={K} strokeWidth={4} />
+					<Face p={p} blink={blink} />
+				</g>
+				<ArmG a={p.l} side={1} sleeve="#2b1913" />
+				<ArmG a={p.r} side={-1} sleeve="#2b1913" />
 			</g>
-		))}
-		{/* jacket */}
-		<path d="M-112,-640 Q0,-660 112,-640 L132,-300 Q0,-288 -132,-300 Z" fill="#2b1913" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
-		<path d="M-42,-640 L42,-640 L32,-318 L-32,-318 Z" fill="#f6f1e6" stroke={K} strokeWidth={5} />
-		<path d="M-42,-640 L-32,-318 M42,-640 L32,-318" stroke="#d6a63b" strokeWidth={8} />
-		<path d="M-40,-642 L-6,-590 L0,-636 M40,-642 L6,-590 L0,-636" fill="#fff" stroke={K} strokeWidth={5} strokeLinejoin="round" />
-		<rect x={-132} y={-430} width={264} height={34} fill="#1c100c" stroke={K} strokeWidth={5} />
-		{/* bunny charm */}
-		<g transform={`translate(-128,-410) rotate(${6 * Math.sin(t * 5) - p.rot})`}>
-			<path d="M0,0 L0,40" stroke={K} strokeWidth={4} />
-			<path d="M-14,55 Q-26,0 -12,-4 Q0,10 -4,52 Z M14,55 Q26,0 12,-4 Q0,10 4,52 Z" fill="#fff" stroke={K} strokeWidth={4} transform="translate(0,20)" />
-			<ellipse cx={0} cy={160} rx={40} ry={48} fill="#f4f2ee" stroke={K} strokeWidth={5} />
-			<circle cx={0} cy={92} r={34} fill="#fff" stroke={K} strokeWidth={5} />
-			<circle cx={-11} cy={88} r={4} fill={K} /><circle cx={11} cy={88} r={4} fill={K} />
-			<ellipse cx={-18} cy={100} rx={7} ry={4} fill="#f2a6a6" /><ellipse cx={18} cy={100} rx={7} ry={4} fill="#f2a6a6" />
 		</g>
-		{/* head */}
-		<g transform={`rotate(${p.tilt},0,-690)`}>
-			<rect x={-30} y={-700} width={60} height={70} fill={SKIN} stroke={K} strokeWidth={SW} />
-			<HeadBase />
-			<path d="M-174,-902 L-140,-928 L-110,-910 L-80,-934 L-50,-913 L-20,-937 L10,-914 L40,-936 L70,-912 L100,-934 L130,-911 L160,-930 L174,-902 L176,-990 Q0,-1062 -176,-990 Z" fill="#9b5a33" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
-			<path d="M-120,-925 L-115,-985 M-60,-925 L-58,-995 M0,-928 L0,-1000 M60,-925 L58,-995 M120,-925 L115,-985" stroke="#7a4426" strokeWidth={5} />
-			<path d="M-192,-968 Q-205,-1098 -60,-1118 Q0,-1150 70,-1118 Q205,-1098 192,-968 Q130,-998 70,-982 Q0,-1004 -60,-982 Q-130,-998 -192,-968 Z" fill="#3a2219" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
-			<path d="M-110,-1075 Q-60,-1110 20,-1100 Q80,-1095 120,-1060 Q40,-1080 -110,-1075 Z" fill="#5a382b" />
-			<path d="M-125,-1005 L-40,-1002 M-20,-1013 L55,-1010 M80,-1004 L140,-1000" stroke="#d6a63b" strokeWidth={9} strokeLinecap="round" />
-			<circle cx={152} cy={-1000} r={11} fill="#d6a63b" stroke={K} strokeWidth={4} />
-			<Face p={p} blink={blink} />
-		</g>
-		<ArmG a={p.l} side={1} sleeve="#2b1913" />
-		<ArmG a={p.r} side={-1} sleeve="#2b1913" />
-	</g>
-);
+	);
+};
 
 // B: green pinafore, black bob, hair clip
 const Skirt = 'M-118,-455 L118,-455 Q150,-350 178,-238 Q0,-226 -178,-238 Q-150,-350 -118,-455 Z';
-const GirlB: React.FC<{p: Pose; blink: boolean}> = ({p, blink}) => (
-	<g>
-		<defs><clipPath id="skirtclip"><path d={Skirt} /></clipPath></defs>
-		{/* legs */}
-		{[-1, 1].map(s => (
-			<g key={s}>
-				<rect x={s < 0 ? -66 : 14} y={-250} width={52} height={215} fill="#ece7de" stroke={K} strokeWidth={SW} />
-				<path d={`M${s * 40 - 48},-46 Q${s * 40 - 48},-70 ${s * 40},-70 Q${s * 40 + 48},-70 ${s * 40 + 50},-36 L${s * 40 + 50},-4 L${s * 40 - 48},-4 Z`} fill="#2e1d16" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
-				<path d={`M${s * 40 - 30},-55 L${s * 40 + 25},-57`} stroke="#5a443a" strokeWidth={6} strokeLinecap="round" />
-			</g>
-		))}
-		{/* lace hem */}
-		<path d={`M-178,-240 ${Array.from({length: 12}, (_, i) => `q14.8,28 29.6,0`).join(' ')} L178,-240 Z`} fill="#f6f1e2" stroke={K} strokeWidth={5} />
-		{/* skirt */}
-		<path d={Skirt} fill="#4a7c3e" stroke={K} strokeWidth={SW} />
-		<g clipPath="url(#skirtclip)">
-			{Array.from({length: 4}, (_, r) => Array.from({length: 6}, (_, c) => {
-				const x = -170 + c * 66 + (r % 2) * 33, y = -440 + r * 58, col = ['#e8c23a', '#d8554a', '#5b8fd6', '#e88aa8'][(r + c) % 4];
-				return <g key={`${r}${c}`} transform={`translate(${x},${y}) rotate(${(r + c) % 2 ? 8 : -6})`}>
-					<rect x={-20} y={-18} width={40} height={36} rx={10} fill="none" stroke="#f4ecd8" strokeWidth={6} />
-					<circle cx={0} cy={0} r={7} fill={col} />
+const GirlB: React.FC<GP> = ({p, blink, hair, skirt}) => {
+	const hipY = -255;
+	return (
+		<g>
+			<defs><clipPath id="skirtclip"><path d={Skirt} /></clipPath></defs>
+			{[-1, 1].map(s => {
+				const lift = s < 0 ? p.liftL : p.liftR;
+				const fx = s * 40;
+				return <g key={s}>
+					<Leg hip={[s * 38 + p.hipX, hipY + p.bodyDy]} ank={[fx, -62 - lift]} L={100} w={50} col="#ece7de" side={s} />
+					<g transform={`translate(${fx},${-lift}) rotate(${s * lift * 0.25})`}>
+						<path d="M-48,-46 Q-48,-70 0,-70 Q48,-70 50,-36 L50,-4 L-48,-4 Z" fill="#2e1d16" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
+						<path d="M-30,-55 L25,-57" stroke="#5a443a" strokeWidth={6} strokeLinecap="round" />
+					</g>
 				</g>;
-			}))}
-		</g>
-		{/* bodice */}
-		<path d="M-108,-645 Q0,-660 108,-645 L118,-450 L-118,-450 Z" fill="#f6f1e2" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
-		<path d="M-108,-640 L-55,-640 L-55,-452 L-118,-452 Z M108,-640 L55,-640 L55,-452 L118,-452 Z" fill="#4a7c3e" stroke={K} strokeWidth={6} strokeLinejoin="round" />
-		<path d="M-40,-600 L40,-600 M-40,-560 L40,-560 M-40,-520 L40,-520 M-40,-480 L40,-480" stroke="#e2d6bb" strokeWidth={4} strokeDasharray="12 8" />
-		<path d="M-45,-470 l12,18 l10,-18 l10,18 l10,-18 l10,18 l10,-18 l10,18 l10,-18" fill="none" stroke={K} strokeWidth={4} />
-		<circle cx={30} cy={-615} r={13} fill="#fff" stroke={K} strokeWidth={4} /><circle cx={30} cy={-615} r={6} fill="#a8d0a0" />
-		<path d="M-30,-588 q14,-14 30,-4 q-16,12 -30,4 Z" fill="#4a7c3e" stroke={K} strokeWidth={3} />
-		<path d="M-52,-648 Q-30,-620 0,-638 Q30,-620 52,-648 Q20,-662 0,-650 Q-20,-662 -52,-648 Z" fill="#fff" stroke={K} strokeWidth={5} />
-		{/* head */}
-		<g transform={`rotate(${p.tilt},0,-690)`}>
-			<path d="M-200,-950 Q-205,-1085 0,-1095 Q205,-1085 200,-950 L198,-790 Q150,-760 140,-800 L-140,-800 Q-150,-760 -198,-790 Z" fill="#26170f" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
-			<rect x={-30} y={-700} width={60} height={70} fill={SKIN} stroke={K} strokeWidth={SW} />
-			<HeadBase />
-			<path d="M-185,-880 Q-190,-1062 0,-1075 Q190,-1062 185,-880 Q170,-930 120,-950 Q30,-975 -40,-950 Q-100,-1000 -150,-950 Q-175,-925 -185,-880 Z" fill="#26170f" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
-			<path d="M-120,-1040 Q-40,-1075 60,-1062" fill="none" stroke="#4e3529" strokeWidth={14} strokeLinecap="round" />
-			<g transform="translate(-40,-1048) rotate(-14)">
-				<rect x={-52} y={-14} width={104} height={28} rx={14} fill="#fbf6ee" stroke={K} strokeWidth={5} />
-				<circle cx={0} cy={0} r={9} fill="#f1a7b0" stroke={K} strokeWidth={3} />
+			})}
+			<g transform={upperT(p, hipY)}>
+				{/* hair back */}
+				<g transform={headT(p, hair)}>
+					<g transform={`rotate(${hair * 0.6},0,-1000)`}>
+						<path d="M-200,-950 Q-205,-1085 0,-1095 Q205,-1085 200,-950 L198,-790 Q150,-760 140,-800 L-140,-800 Q-150,-760 -198,-790 Z" fill="#26170f" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
+					</g>
+				</g>
+				{/* skirt swings with the hips */}
+				<g transform={`translate(0,-455) skewX(${skirt}) translate(0,455)`}>
+					<path d={`M-178,-240 ${Array.from({length: 12}, () => `q14.8,28 29.6,0`).join(' ')} L178,-240 Z`} fill="#f6f1e2" stroke={K} strokeWidth={5} />
+					<path d={Skirt} fill="#4a7c3e" stroke={K} strokeWidth={SW} />
+					<g clipPath="url(#skirtclip)">
+						{Array.from({length: 4}, (_, r) => Array.from({length: 6}, (_, c) => {
+							const x = -170 + c * 66 + (r % 2) * 33, y = -440 + r * 58, col = ['#e8c23a', '#d8554a', '#5b8fd6', '#e88aa8'][(r + c) % 4];
+							return <g key={`${r}${c}`} transform={`translate(${x},${y}) rotate(${(r + c) % 2 ? 8 : -6})`}>
+								<rect x={-20} y={-18} width={40} height={36} rx={10} fill="none" stroke="#f4ecd8" strokeWidth={6} />
+								<circle cx={0} cy={0} r={7} fill={col} />
+							</g>;
+						}))}
+					</g>
+				</g>
+				{/* bodice */}
+				<path d="M-108,-645 Q0,-660 108,-645 L118,-450 L-118,-450 Z" fill="#f6f1e2" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
+				<path d="M-108,-640 L-55,-640 L-55,-452 L-118,-452 Z M108,-640 L55,-640 L55,-452 L118,-452 Z" fill="#4a7c3e" stroke={K} strokeWidth={6} strokeLinejoin="round" />
+				<path d="M-40,-600 L40,-600 M-40,-560 L40,-560 M-40,-520 L40,-520 M-40,-480 L40,-480" stroke="#e2d6bb" strokeWidth={4} strokeDasharray="12 8" />
+				<path d="M-45,-470 l12,18 l10,-18 l10,18 l10,-18 l10,18 l10,-18 l10,18 l10,-18" fill="none" stroke={K} strokeWidth={4} />
+				<circle cx={30} cy={-615} r={13} fill="#fff" stroke={K} strokeWidth={4} /><circle cx={30} cy={-615} r={6} fill="#a8d0a0" />
+				<path d="M-30,-588 q14,-14 30,-4 q-16,12 -30,4 Z" fill="#4a7c3e" stroke={K} strokeWidth={3} />
+				<path d="M-52,-648 Q-30,-620 0,-638 Q30,-620 52,-648 Q20,-662 0,-650 Q-20,-662 -52,-648 Z" fill="#fff" stroke={K} strokeWidth={5} />
+				{/* head */}
+				<g transform={headT(p, hair)}>
+					<rect x={-30} y={-700} width={60} height={70} fill={SKIN} stroke={K} strokeWidth={SW} />
+					<HeadBase />
+					<path d="M-185,-880 Q-190,-1062 0,-1075 Q190,-1062 185,-880 Q170,-930 120,-950 Q30,-975 -40,-950 Q-100,-1000 -150,-950 Q-175,-925 -185,-880 Z" fill="#26170f" stroke={K} strokeWidth={SW} strokeLinejoin="round" />
+					<path d="M-120,-1040 Q-40,-1075 60,-1062" fill="none" stroke="#4e3529" strokeWidth={14} strokeLinecap="round" />
+					<g transform="translate(-40,-1048) rotate(-14)">
+						<rect x={-52} y={-14} width={104} height={28} rx={14} fill="#fbf6ee" stroke={K} strokeWidth={5} />
+						<circle cx={0} cy={0} r={9} fill="#f1a7b0" stroke={K} strokeWidth={3} />
+					</g>
+					<Face p={p} blink={blink} lash />
+				</g>
+				<ArmG a={p.l} side={1} sleeve="#f6f1e2" cuff="#fbf8f0" />
+				<ArmG a={p.r} side={-1} sleeve="#f6f1e2" cuff="#fbf8f0" />
 			</g>
-			<Face p={p} blink={blink} lash />
 		</g>
-		<ArmG a={p.l} side={1} sleeve="#f6f1e2" cuff="#fbf8f0" />
-		<ArmG a={p.r} side={-1} sleeve="#f6f1e2" cuff="#fbf8f0" />
-	</g>
-);
-
+	);
+};
 // ---------- background ----------
 const House: React.FC<{x: number; w: number; h: number; c: string; i: number}> = ({x, w, h, c, i}) => {
 	const y = 1160 - h;
@@ -343,11 +399,18 @@ export const HHDance: React.FC = () => {
 	const frame = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	const t = frame / fps;
-	const pa = poseAt(t, false), pb = poseAt(Math.max(0, t - 0.04), true);
+	const hop = hopAt(t), hopB = hopAt(t - 0.04);
+	const sec = (tt: number, mirror: boolean) => {
+		const p = poseAt(Math.max(0, tt), mirror), q = poseAt(Math.max(0, tt - 0.12), mirror);
+		const hair = clamp((q.lean - p.lean) * 1.3 + (q.hipX - p.hipX) * 0.14 + (q.tilt - p.tilt) * 0.5, -12, 12);
+		const skirt = clamp((q.hipX - p.hipX) * 0.3 + (q.lean - p.lean) * 0.6, -14, 14);
+		return {p, hair, skirt};
+	};
+	const A = sec(t, false), B = sec(t - 0.04, true);
 	const blinkA = (t % 3.1) > 3.0, blinkB = ((t + 1.3) % 3.4) > 3.3;
 	const zoom = interpolate(t, [0, 25], [1, 1.05]);
-	const Ch = (x: number, s: number, p: Pose, node: React.ReactNode) => (
-		<g transform={`translate(${x},${1735 + p.dy}) rotate(${p.rot}) scale(${s},${s * (1 - p.dy / 900)})`}>{node}</g>
+	const Ch = (x: number, s: number, h: number, node: React.ReactNode) => (
+		<g transform={`translate(${x},${1735 - h}) scale(${s})`}>{node}</g>
 	);
 	return (
 		<AbsoluteFill style={{backgroundColor: '#142154'}}>
@@ -355,10 +418,10 @@ export const HHDance: React.FC = () => {
 			<svg viewBox="0 0 1080 1920" width={1080} height={1920}>
 				<g transform={`translate(540,1300) scale(${zoom}) translate(-540,-1300)`}>
 					<Background t={t} />
-					<ellipse cx={300} cy={1740} rx={190} ry={34} fill="#2a160e" opacity={0.45} />
-					<ellipse cx={790} cy={1740} rx={200} ry={34} fill="#2a160e" opacity={0.45} />
-					{Ch(790, 1.0, pb, <GirlB p={pb} blink={blinkB} />)}
-					{Ch(300, 0.93, pa, <GirlA p={pa} blink={blinkA} t={t} />)}
+					<ellipse cx={300 + A.p.hipX * 0.5} cy={1740} rx={190 - hop} ry={34} fill="#2a160e" opacity={0.45} />
+					<ellipse cx={790 + B.p.hipX * 0.5} cy={1740} rx={200 - hopB} ry={34} fill="#2a160e" opacity={0.45} />
+					{Ch(790, 1.0, hopB, <GirlB p={B.p} blink={blinkB} t={t} hair={B.hair} skirt={B.skirt} />)}
+					{Ch(300, 0.93, hop, <GirlA p={A.p} blink={blinkA} t={t} hair={A.hair} skirt={A.skirt} />)}
 					<Poinsettia x={60} y={1800} s={1} />
 					<Poinsettia x={1030} y={1810} s={0.9} />
 				</g>
