@@ -49,7 +49,7 @@ function segPose(i: number, t: number, mirror: boolean): Pose {
 	return p;
 }
 
-function poseAt(t: number, mirror: boolean): Pose {
+export function poseAt(t: number, mirror: boolean): Pose {
 	let i = 0; while (t >= SEGS[i + 1]) i++;
 	const cur = segPose(i, t, mirror);
 	const k = sstep((t - SEGS[i]) / 0.32);
@@ -135,7 +135,7 @@ const headT = (p: Pose, hair: number) => `translate(0,${p.bodyDy * 0.35}) rotate
 const upperT = (p: Pose, hipY: number) => `translate(${p.hipX},${p.bodyDy}) rotate(${p.lean},0,${hipY}) translate(0,${hipY}) scale(${p.sx},1) translate(0,${-hipY})`;
 
 // A: black suit, long black hair, brown bangs, dark top ornament, bunny charm
-const GirlA: React.FC<GP> = ({p, blink, t, hair}) => {
+export const GirlA: React.FC<GP> = ({p, blink, t, hair}) => {
 	const hipY = -345;
 	return (
 		<g>
@@ -194,7 +194,7 @@ const GirlA: React.FC<GP> = ({p, blink, t, hair}) => {
 
 // B: green pinafore, black bob, hair clip
 const Skirt = 'M-118,-455 L118,-455 Q150,-350 178,-238 Q0,-226 -178,-238 Q-150,-350 -118,-455 Z';
-const GirlB: React.FC<GP> = ({p, blink, hair, skirt}) => {
+export const GirlB: React.FC<GP> = ({p, blink, hair, skirt}) => {
 	const hipY = -255;
 	return (
 		<g>
