@@ -1,9 +1,9 @@
 // «زهراء وصديقتها زهراء» — EP1 «الأخت اللي تمنّيتها» (70.53 s audio) and EP2 «صديقتي وأختي» (78.03 s audio).
 // No captions, no titles, no logos. Narration (unchanged) + soft bed are pre-mixed into public/zf/mixN.wav.
 import React from 'react';
-import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Audio, Series, staticFile, useCurrentFrame} from 'remotion';
 import {SetDefs} from './Sets';
-import {Shots, Shot, Vig, Paper, FadeBlack, k, L} from './Common';
+import {Shots, Shot, Vig, Paper, FadeBlack, LandFrame, k, L} from './Common';
 import {WedTwo, BX, FX, KidWatch, KidListen, SisClothes, SisUpset, SisHair, KidWindow, ClassMeet, ClassName, ClassClose, ClassNotes, ClassHelp, ClassLaugh, HallWalk, HallBench, HallTwo, DressLook, VanityPrep} from './ZFScenes';
 
 export const ZF1_FRAMES = 2148; // 71.6 s
@@ -12,7 +12,7 @@ export const ZF2_FRAMES = 2373; // 79.1 s
 /** a soft cream flash used when the story steps into a memory */
 const Flash: React.FC<{t: number; at: number[]; d?: number}> = ({t, at, d = 0.45}) => {
 	const o = Math.max(0, ...at.map((a) => 1 - Math.abs(t - a) / d));
-	return o > 0 ? <rect x={-100} y={-100} width={1280} height={2120} fill="#fff6e2" opacity={o * o * 0.85} /> : null;
+	return o > 0 ? <rect x={-1600} y={-200} width={4300} height={2400} fill="#fff6e2" opacity={o * o * 0.85} /> : null;
 };
 const BF = BX + 8, BFY = 560; // bride face centre (world)
 
@@ -98,12 +98,14 @@ const EP2: Shot[] = [
 	{a: 76.08, b: 79.1, x: 0.5, f: (t, lt) => <WedTwo t={t} lt={lt} id="e30" fx={550} fy={L(820, 900, k(lt, 0, 3))} z={L(1.4, 1.1, k(lt, 0, 3))} hold={1} bTurn={0.3} bLook={[0.5, 0]} bMouth="smile" bTilt={4} fTurn={-0.3} fLook={[-0.5, 0]} fMouth="smile" fTilt={-4} />},
 ];
 
-const Ep: React.FC<{list: Shot[]; audio: string; frames: number; flash: number[]; fadeIn?: number}> = ({list, audio, frames, flash, fadeIn = 0.35}) => {
+type EpP = {list: Shot[]; audio?: string; frames: number; flash: number[]; fadeIn?: number; fadeOut?: boolean; land?: boolean};
+const Ep: React.FC<EpP> = ({list, audio, frames, flash, fadeIn = 0.35, fadeOut = true, land}) => {
 	const t = useCurrentFrame() / 30, end = frames / 30;
-	const o = Math.max(1 - k(t, 0, fadeIn), k(t, end - 1.15, end - 0.15));
-	return (<AbsoluteFill style={{background: '#000'}}>
-		<Audio src={staticFile(audio)} />
-		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute'}}>
+	const o = Math.max(fadeIn > 0 ? 1 - k(t, 0, fadeIn) : 0, fadeOut ? k(t, end - 1.15, end - 0.15) : 0);
+	const ov = land ? 'visible' as const : undefined;
+	return (<LandFrame land={land}><AbsoluteFill style={{background: '#000', overflow: ov}}>
+		{audio && <Audio src={staticFile(audio)} />}
+		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', overflow: ov}}>
 			<SetDefs />
 			<Shots t={t} list={list} />
 			<Flash t={t} at={flash} />
@@ -111,7 +113,20 @@ const Ep: React.FC<{list: Shot[]; audio: string; frames: number; flash: number[]
 		</svg>
 		<Paper a={0.36} />
 		<FadeBlack o={o} />
-	</AbsoluteFill>);
+	</AbsoluteFill></LandFrame>);
 };
-export const ZFriendEP01: React.FC = () => <Ep list={EP1} audio="zf/mix1.wav" frames={ZF1_FRAMES} flash={[9.44, 59.5, 60.6]} />;
-export const ZFriendEP02: React.FC = () => <Ep list={EP2} audio="zf/mix2.wav" frames={ZF2_FRAMES} flash={[14.0, 47.86, 70.0]} fadeIn={0.25} />;
+const F1 = [9.44, 59.5, 60.6], F2 = [14.0, 47.86, 70.0];
+export const ZFriendEP01: React.FC = () => <Ep list={EP1} audio="zf/mix1.wav" frames={ZF1_FRAMES} flash={F1} />;
+export const ZFriendEP02: React.FC = () => <Ep list={EP2} audio="zf/mix2.wav" frames={ZF2_FRAMES} flash={F2} fadeIn={0.25} />;
+
+/* full film (YouTube, 1920×1080): EP1 up to the short pause after its closing question, then EP2 straight on —
+   EP1's last frame and EP2's first frame are the same wedding close-up, so nothing is repeated. */
+export const ZF_CUT1 = 2127; // 70.9 s (narration ends 70.30)
+export const ZFYT_FRAMES = ZF_CUT1 + ZF2_FRAMES;
+export const ZFriendYT: React.FC = () => (<AbsoluteFill style={{background: '#000'}}>
+	<Audio src={staticFile('zf/mixYT.wav')} />
+	<Series>
+		<Series.Sequence durationInFrames={ZF_CUT1}><Ep land list={EP1} frames={ZF1_FRAMES} flash={F1} fadeOut={false} /></Series.Sequence>
+		<Series.Sequence durationInFrames={ZF2_FRAMES}><Ep land list={EP2} frames={ZF2_FRAMES} flash={F2} fadeIn={0} /></Series.Sequence>
+	</Series>
+</AbsoluteFill>);

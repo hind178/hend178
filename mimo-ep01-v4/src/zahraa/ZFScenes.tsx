@@ -1,7 +1,16 @@
 // «زهراء وصديقتها زهراء» — reusable shots (each returns a full camera shot). Shared by both episodes.
 // Gaze: look[0] > 0 = looking screen-right. Zahraa is never flipped (keeps the beauty mark on the same cheek).
 import React from 'react';
-import {Cam} from '../lastcall/LastCallEP01';
+import {Cam as CamV} from '../lastcall/LastCallEP01';
+import {ZLand} from './Common';
+/* camera: in the landscape cut the wider window is kept inside the painted plates (x -1000…2080, y -100…2100) */
+const Cam: React.FC<{fx: number; fy: number; z: number; children: React.ReactNode}> = ({fx, fy, z, children}) => {
+	const land = React.useContext(ZLand);
+	if (!land) return <CamV fx={fx} fy={fy} z={z}>{children}</CamV>;
+	const hw = 1422 / z, hh = 800 / z;
+	const cx = (lo: number, hi: number, v: number) => (lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v)));
+	return <CamV fx={cx(-1000 + hw, 2080 - hw, fx)} fy={cx(-100 + hh, 2100 - hh, fy)} z={z}>{children}</CamV>;
+};
 import {Z, ZMouth} from './Rig';
 import {LivingRoom, Bedroom, WindowRoom} from './Sets';
 import {Classroom, Desk, Notebook, Pencil, HeldPencil, BooksHeld, Hallway, BrideRoom, Mannequin, Bouquet, WeddingHall, Petals, GuestGroup} from './ZFSets';
