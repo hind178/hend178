@@ -6,12 +6,12 @@ import {Img, staticFile} from 'remotion';
 /* painted plates: the watercolour-filtered static part of every set is rendered once (ZPlate) and reused as an image */
 export const PlateCtx = React.createContext(false); // true while baking plates
 export const PLATE = {x: -1000, y: -100, w: 3080, h: 2200, sc: 1.4};
-const Plate: React.FC<{name: string; children: React.ReactNode}> = ({name, children}) => {
+export const Plate: React.FC<{name: string; children: React.ReactNode}> = ({name, children}) => {
 	const baking = React.useContext(PlateCtx);
 	if (baking) return <g filter="url(#wc)">{children}</g>;
 	return <image href={staticFile(`zplates/${name}.png`)} x={PLATE.x} y={PLATE.y} width={PLATE.w} height={PLATE.h} />;
 };
-const Dyn: React.FC<{children: React.ReactNode}> = ({children}) => (React.useContext(PlateCtx) ? null : <>{children}</>);
+export const Dyn: React.FC<{children: React.ReactNode}> = ({children}) => (React.useContext(PlateCtx) ? null : <>{children}</>);
 
 
 export type Mood = 'warm' | 'ill' | 'loss' | 'mem' | 'night';
