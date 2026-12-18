@@ -1,4 +1,5 @@
 import React from 'react';
+import {CastBanner} from './cast/CastBanner';
 import {CastCover} from './cast/CastCover';
 import {CastProbe} from './cast/Probe';
 import {Composition, continueRender, delayRender, staticFile} from 'remotion';
@@ -101,6 +102,7 @@ export const Root: React.FC = () => (
 		<Composition id="AModelSheet" component={AModelSheet} durationInFrames={30} fps={30} width={2400} height={1700} />
 		<Composition id="ZModelSheet" component={ZModelSheet} durationInFrames={1} fps={30} width={2400} height={1600} />
 		<Composition id="CastCover" component={CastCover} durationInFrames={1} fps={30} width={1080} height={1920} />
+		<Composition id="CastBanner" component={CastBanner} durationInFrames={1} fps={30} width={1920} height={1080} />
 		<Composition id="CastProbe" component={CastProbe} durationInFrames={1} fps={30} width={2400} height={1400} />
 	</>
 );
