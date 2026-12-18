@@ -38,3 +38,21 @@ export const ZFCover2: React.FC = () => {
 		<Titles ep={2} title="صديقتي وأختي" hook={<>الأخت اللي تمنّتها…<br /><span style={{color: '#f6c9b8'}}>كانت يمها من زمان</span></>} />
 	</AbsoluteFill>);
 };
+
+// Landscape YouTube thumbnail (1920×1080) for the full film (both episodes).
+export const ZFCoverYT: React.FC = () => {
+	useFonts();
+	return (<AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
+		<Scene vb="130 460 1300 731" w={1920} h={1080}><WedTwo t={2.6} lt={2.6} id="cvy" fx={548} fy={700} z={0.95} hug={1} bTurn={0.45} bLook={[1, 0.1]} bMouth="smile" bBlink={1} fTurn={-0.45} fLook={[-1, 0.1]} fMouth="smile" fBlink={1} /></Scene>
+		<AbsoluteFill style={{background: 'linear-gradient(90deg, rgba(0,0,0,0) 40%, rgba(42,24,20,0.55) 58%, rgba(42,24,20,0.88) 100%)'}} />
+		<div style={{position: 'absolute', left: 70, bottom: 70, width: 300, height: 300, borderRadius: '50%', overflow: 'hidden', border: '10px solid #fbefe2', boxShadow: '0 10px 40px rgba(0,0,0,0.5)'}}>
+			<Scene vb="230 690 620 620" w={300} h={300}><HallTwo t={1} lt={1} id="cvym" g="mem" fx={550} fy={640} z={1.0} /></Scene>
+		</div>
+		<div dir="rtl" style={{position: 'absolute', right: 70, top: 120, width: 860, textAlign: 'center'}}>
+			<div style={{display: 'inline-block', padding: '6px 34px 10px', borderRadius: 40, background: 'rgba(214,150,150,0.95)', fontFamily: 'Tajawal', fontWeight: 800, fontSize: 44, color: '#3a1c1c'}}>القصة كاملة</div>
+			<div style={{marginTop: 18, fontFamily: 'Aref Ruqaa', fontWeight: 700, fontSize: 132, lineHeight: 1.12, color: '#fff8ee', textShadow: '0 6px 36px rgba(40,10,10,0.8)'}}>زهراء<br />وصديقتها زهراء</div>
+			<div style={{marginTop: 30, fontFamily: 'Tajawal', fontWeight: 800, fontSize: 62, lineHeight: 1.35, color: '#fff7ea', textShadow: '0 4px 24px rgba(0,0,0,0.8)'}}>الأخت اللي تمنّتها…<br /><span style={{color: '#f6c9b8'}}>كانت يمها من زمان</span></div>
+		</div>
+		<Img src={staticFile('paper.png')} style={{position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, mixBlendMode: 'multiply', opacity: 0.22}} />
+	</AbsoluteFill>);
+};

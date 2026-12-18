@@ -31,7 +31,7 @@ import {ZThumb} from './zahraa/Thumb';
 import {HHDance, HH_FRAMES} from './hh/HHDance';
 import {ZahraaYT, ZahraaV, ZYT_FRAMES} from './zahraa/YT';
 import {ZPlate} from './zahraa/Plates';
-import {ZFCover1, ZFCover2} from './zahraa/ZFCover';
+import {ZFCover1, ZFCover2, ZFCoverYT} from './zahraa/ZFCover';
 import {ZFriendEP01, ZFriendEP02, ZFriendYT, ZF1_FRAMES, ZF2_FRAMES, ZFYT_FRAMES} from './zahraa/ZFriend';
 import {ZahraaEP01, ZE1_FRAMES} from './zahraa/ZahraaEP01';
 import {ZahraaEP02, ZE2_FRAMES} from './zahraa/ZahraaEP02';
@@ -77,6 +77,7 @@ export const Root: React.FC = () => (
 		<Composition id="ZFriendEP02" component={ZFriendEP02} durationInFrames={ZF2_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="ZFCover1" component={ZFCover1} durationInFrames={1} fps={30} width={1080} height={1920} />
 		<Composition id="ZFCover2" component={ZFCover2} durationInFrames={1} fps={30} width={1080} height={1920} />
+		<Composition id="ZFCoverYT" component={ZFCoverYT} durationInFrames={1} fps={30} width={1920} height={1080} />
 		<Composition id="ZPlate" component={ZPlate as any} durationInFrames={1} fps={30} width={4312} height={3080} defaultProps={{name: "living_warm"}} />
 		<Composition id="ZCover1" component={ZCover as any} durationInFrames={3000} fps={30} width={1080} height={1920} defaultProps={{ep: 1, frame: 1890, z: 1.25, oy: 120, hook: "ليش تتمنى ترجع لأصعب أيام حياتها؟"}} />
 		<Composition id="ZCover2" component={ZCover as any} durationInFrames={3000} fps={30} width={1080} height={1920} defaultProps={{ep: 2, frame: 2650, hook: "أكبر أمنية بحياتها… حضن أمها"}} />
