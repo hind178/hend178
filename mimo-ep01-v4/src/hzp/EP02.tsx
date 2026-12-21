@@ -2,7 +2,7 @@
 // The shapes only illustrate a contradiction in WORDS; God is never pictured (no figure, face, hand, light, symbol or object).
 import React from 'react';
 import {Shot, k, L} from '../zahraa/Common';
-import {TableShot, SHEET1, HPEN, lp2} from './Scene';
+import {TableShot, SHEET1, HPEN, ASIDE, lp2} from './Scene';
 import {SEAT} from './Set';
 import {SheetClose, along, TRI, QUAD} from './Insert';
 import {Ep} from './EP01';
@@ -83,27 +83,28 @@ const EP2: Shot[] = [
 	{a: 85.3, b: 90.5, f: (t, lt) => {const sis = k(lt, 3.3, 3.8);
 		return <TableShot t={t} lt={lt} id="u20" {...push(W3, lt, 5.2, 0.08)} desk={{...Ds, zPencil: 'sheet'}} zc={{...zRest(), look: [L(1, 1, sis), L(0, 0.1, sis)], turn: 0.42, mouth: sis > 0.5 ? 'smile' : 'soft'}}
 			pc={{...pRest(), look: [-1, 0.1], turn: -0.45, mouth: sis > 0.5 ? 'smile' : 'soft'}} hc={{...hTalk(lt, 0.8), look: [Math.sin(lt * 0.9) > 0 ? 0.9 : -0.9, 0.1], turn: Math.sin(lt * 0.9) > 0 ? 0.3 : -0.3, mouth: 'smile'}} />;}},
-	/* 21 — Zari slides her math notebook back toward Hind */
-	{a: 90.5, b: 92.5, f: (t, lt) => {const sl = k(lt, 0.2, 1.4);
-		const bk: V2 = lp2([SEAT.z + 6, 1248], ZBOOK2, sl);
-		return <TableShot t={t} lt={lt} id="u21" fx={410} fy={L(1100, 1090, k(lt, 0, 2))} z={1.75} desk={{...Ds, zPencil: 'sheet', zBookX: sl}}
-			zc={{rR: [bk[0] - 46, bk[1] + 4], rL: [bk[0] + 50, bk[1] + 6], look: [0.6, 0.6], turn: 0.4, mouth: 'smile'}} pc={pSoft(lt)} hc={{...hRest(), look: [-0.6, 0.7], turn: -0.35, mouth: 'smile'}} />;}},
+	/* 21 — «Zari pulled her notebook closer»: she pushes the drawn sheet aside and draws the notebook toward herself */
+	{a: 90.5, b: 92.5, f: (t, lt) => {const as = k(lt, 0.1, 0.8), sl = k(lt, 0.75, 1.5);
+		const bk: V2 = lp2([SEAT.z + 6, 1248], ZBOOK2, sl), sh: V2 = lp2(SHEET1, ASIDE, as);
+		return <TableShot t={t} lt={lt} id="u21" fx={400} fy={L(1100, 1090, k(lt, 0, 2))} z={1.75} desk={{...Ds, zPencil: 'sheet', zBookX: sl, aside: as}}
+			zc={{rR: lp2([SEAT.z - 36, 1256], [bk[0] - 46, bk[1] + 4], k(lt, 0.5, 0.8)), rL: as < 1 ? [sh[0] - 50, sh[1] + 4] : lp2([ASIDE[0] - 50, ASIDE[1] + 4], [bk[0] + 50, bk[1] + 6], k(lt, 0.75, 1.0)), look: [0.4, 0.8], turn: 0.3, mouth: 'smile'}}
+			pc={pSoft(lt)} hc={{...hRest(), look: [-0.6, 0.7], turn: -0.35, mouth: 'smile'}} />;}},
 	/* 22 — «Okay, auntie, can we go back to the questions that will actually be on tomorrow's test?» */
-	{a: 92.5, b: 97.3, f: (t, lt) => <TableShot t={t} lt={lt} id="u22" {...push(ZH2, lt, 4.8, 0.08)} desk={{...Ds, zPencil: 'sheet', zBookX: 1}}
+	{a: 92.5, b: 97.3, f: (t, lt) => <TableShot t={t} lt={lt} id="u22" {...push(ZH2, lt, 4.8, 0.08)} desk={{...Ds, zPencil: 'sheet', zBookX: 1, aside: 1}}
 		zc={{rR: [ZBOOK2[0] - 46, ZBOOK2[1] + 4], rL: [ZBOOK2[0] + 50, ZBOOK2[1] + 6], ...toH, mouth: 'smile', tilt: -3}} pc={{...pRest(), look: [-0.9, 0.2], turn: -0.45, mouth: 'smile'}} hc={{...hRest(), ...toZ, mouth: 'smile'}} />},
 	/* 23 — Hind laughs and leans toward the notebook */
 	{a: 97.3, b: 99.9, f: (t, lt) => {const ln = k(lt, 0.3, 1.3);
-		return <TableShot t={t} lt={lt} id="u23" {...push({fx: 440, fy: 990, z: 1.9}, lt, 2.6, 0.06)} desk={{...Ds, zPencil: 'sheet', zBookX: 1}}
+		return <TableShot t={t} lt={lt} id="u23" {...push({fx: 440, fy: 990, z: 1.9}, lt, 2.6, 0.06)} desk={{...Ds, zPencil: 'sheet', zBookX: 1, aside: 1}}
 			zc={{rR: [ZBOOK2[0] - 46, ZBOOK2[1] + 4], rL: [ZBOOK2[0] + 50, ZBOOK2[1] + 6], ...toH, mouth: 'grin'}} pc={{...pRest(), look: [-0.9, 0.3], turn: -0.45, mouth: 'grin'}}
 			hc={{...hPointZ(lt, ln, ZBOOK2), lean: L(0, -4, ln), look: [L(-1, -0.6, ln), L(0.1, 0.8, ln)], turn: -0.4, mouth: lt < 1.6 ? 'grin' : 'smile', blink: k(lt, 0.2, 0.4) * (1 - k(lt, 0.9, 1.1))}} />;}},
 	/* 24 — «All right, show me where we stopped.» */
-	{a: 99.9, b: 101.9, f: (t, lt) => <TableShot t={t} lt={lt} id="u24" {...push({fx: 470, fy: 960, z: 2.1}, lt, 2, 0.05)} desk={{...Ds, zPencil: 'sheet', zBookX: 1}}
+	{a: 99.9, b: 101.9, f: (t, lt) => <TableShot t={t} lt={lt} id="u24" {...push({fx: 470, fy: 960, z: 2.1}, lt, 2, 0.05)} desk={{...Ds, zPencil: 'sheet', zBookX: 1, aside: 1}}
 		zc={{rR: [ZBOOK2[0] - 46, ZBOOK2[1] + 4], rL: [ZBOOK2[0] + 50, ZBOOK2[1] + 6], look: [0.6, 0.7], turn: 0.4, mouth: 'smile'}} pc={pSoft(lt)} hc={{...hPointZ(lt, 1, ZBOOK2), lean: -4, look: [-0.6, 0.8], turn: -0.4, mouth: 'smile'}} />},
 	/* 25 — and they went back to math */
-	{a: 101.9, b: 107.0, x: 0.4, f: (t, lt) => <TableShot t={t} lt={lt} id="u25" fx={540} fy={L(1015, 1030, k(lt, 0, 5))} z={L(1.4, 1.22, k(lt, 0, 5))} desk={{...Ds, zPencil: 'sheet', zBookX: 1}}
+	{a: 101.9, b: 107.0, x: 0.4, f: (t, lt) => <TableShot t={t} lt={lt} id="u25" fx={540} fy={L(1015, 1030, k(lt, 0, 5))} z={L(1.4, 1.22, k(lt, 0, 5))} desk={{...Ds, zPencil: 'sheet', zBookX: 1, aside: 1}}
 		zc={zWrite(lt, 0.8, ZBOOK2)} pc={pWrite(lt)} hc={{...hPointZ(lt, 1, ZBOOK2), look: [-0.7, 0.8], turn: -0.35, mouth: 'smile'}} />},
 	/* 26 — this time she doesn't hesitate: «Auntie, I still don't understand this part.» */
-	{a: 107.0, b: 110.9, f: (t, lt) => <TableShot t={t} lt={lt} id="u26" {...push({fx: 300, fy: 985, z: 2.25}, lt, 3.9, 0.08)} desk={{...Ds, zPencil: 'sheet', zBookX: 1}}
+	{a: 107.0, b: 110.9, f: (t, lt) => <TableShot t={t} lt={lt} id="u26" {...push({fx: 300, fy: 985, z: 2.25}, lt, 3.9, 0.08)} desk={{...Ds, zPencil: 'sheet', zBookX: 1, aside: 1}}
 		zc={{...zWrite(lt, 0, ZBOOK2), ...toH, brows: -0.15, mouth: 'smile'}} pc={pHold()} hc={{...hRest(), look: [-1, 0.2], turn: -0.4, mouth: 'smile'}} />},
 ];
 export const HZPEP02: React.FC = () => <Ep ep={2} list={EP2} audio="hzp/mix2.wav" frames={HZP2_FRAMES} flash={[]} fadeIn={0.2} />;

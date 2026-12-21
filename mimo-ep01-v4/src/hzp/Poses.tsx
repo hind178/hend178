@@ -3,7 +3,7 @@ import {CS, ZBOOK, PBOOK, HBOOK, SHEET1, lp2} from './Scene';
 import {SEAT, TB} from './Set';
 import {k, L} from '../zahraa/Common';
 type V2 = [number, number];
-export const ZBOOK2: V2 = [SEAT.z + 150, TB + 48];
+export const ZBOOK2: V2 = [SEAT.z, TB + 70]; // = ZBOOK_NEAR
 const sw = (lt: number, a: number) => Math.sin(lt * a);
 
 /* Zari */
@@ -23,5 +23,5 @@ export const hTalk = (lt: number, a = 1): CS => ({rR: [HBOOK[0] - 56, HBOOK[1] +
 /** pointing at Pari's book (left hand), pen in right hand */
 export const hPointP = (lt: number, a = 1): CS => ({pen: 'R', tipR: [HBOOK[0] - 30, HBOOK[1] + 8], rL: lp2([HBOOK[0] + 74, HBOOK[1] + 10], [PBOOK[0] - 78 + sw(lt, 3) * 8, PBOOK[1] - 2], a)});
 /** pointing at Zari's book (right hand) */
-export const hPointZ = (lt: number, a = 1, book: V2 = ZBOOK): CS => ({rR: lp2([HBOOK[0] - 64, HBOOK[1] + 14], [book[0] + 74 + sw(lt, 3) * 8, book[1] - 2], a), rL: [HBOOK[0] + 64, HBOOK[1] + 14]});
+export const hPointZ = (lt: number, a = 1, book: V2 = ZBOOK): CS => ({rR: lp2([HBOOK[0] - 64, HBOOK[1] + 14], [book[0] + 46 + sw(lt, 3) * 6, book[1] - 2], a), rL: [HBOOK[0] + 64, HBOOK[1] + 14]});
 export {k, L, lp2};

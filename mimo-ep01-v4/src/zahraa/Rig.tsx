@@ -17,7 +17,7 @@ type Cfg = {
 	sleeve: 'long' | 'short'; collar?: string; print?: string; shoe: string; sock?: string; cardigan?: [string, string];
 	moustache?: string; beard?: string; wavy?: boolean; hairLen?: number; belt?: string; mark?: boolean; eye: number; older?: boolean; hood?: boolean; placket?: boolean; boy?: boolean;
 	fringe?: boolean; tiara?: string; clip?: string;
-	stripe?: string; tie?: string; braidN?: number; // tracksuit side stripes, braid tie colour, braid length (segments)
+	stripe?: string; tie?: string; braidN?: number; fingers?: boolean; // tracksuit side stripes, braid tie colour, braid length (segments)
 };
 
 export const ZC: Record<ZWho, Cfg> = {
@@ -58,11 +58,11 @@ export const ZC: Record<ZWho, Cfg> = {
 	sisA: {H: 820, head: 190, shW: 72, hipW: 64, hemW: 108, kid: true, skin: '#f3d0b2', skinS: '#e0b090', hair: '#5a3a26', hairS: '#3e2718', hairStyle: 'long', wavy: true, hairLen: 1.2, top: '#8fb0c8', topS: '#7896ad', low: '#8fb0c8', lowS: '#7896ad', garment: 'dress', hem: 0.2, waist: 0.6, sleeve: 'long', collar: '#f4f0e8', shoe: '#5a4034', sock: '#f6f2ea', eye: 0.95},
 	sisB: {H: 740, head: 196, shW: 68, hipW: 62, hemW: 104, kid: true, skin: '#f3d0b2', skinS: '#e0b090', hair: '#4a2e1e', hairS: '#311d12', hairStyle: 'bun', top: '#f0c66a', topS: '#d9ae52', low: '#f0c66a', lowS: '#d9ae52', garment: 'dress', hem: 0.26, waist: 0.6, sleeve: 'short', print: '#fff3d6', shoe: '#7a5a3a', sock: '#fbf5ec', eye: 1.0},
 	/* «Hind, Zari and Pari» — from the supplied character sheet */
-	hind: {H: 950, head: 174, shW: 77, hipW: 72, hemW: 0, skin: '#f5d6bd', skinS: '#e6b896', hair: '#4a2c1c', hairS: '#331d11', hairStyle: 'long', wavy: true, hairLen: 1.35, top: '#f3e6d0', topS: '#e0d0b6', low: '#4e6e9f', lowS: '#415d88', garment: 'trousers', hem: 0, sleeve: 'long', cardigan: ['#7e2f37', '#69262e'], shoe: '#f3efe8', eye: 0.98},
-	zari: {H: 820, head: 190, shW: 70, hipW: 64, hemW: 0, kid: true, skin: '#f5d4b8', skinS: '#e4b394', hair: '#5a3a26', hairS: '#3e2718', hairStyle: 'braid', braidN: 10, tie: '#a78bd0', top: '#bba5dc', topS: '#a690c8', low: '#bba5dc', lowS: '#a690c8', garment: 'trousers', hem: 0, sleeve: 'long', stripe: '#faf6fd', shoe: '#f4f2ef', sock: '#fbfaf7', eye: 1.0},
-	pari: {H: 820, head: 190, shW: 70, hipW: 64, hemW: 0, kid: true, skin: '#f5d4b8', skinS: '#e4b394', hair: '#5a3a26', hairS: '#3e2718', hairStyle: 'braid', braidN: 10, tie: '#86bdb5', band: '#86bdb5', top: '#6f9e98', topS: '#5e8b85', low: '#6f9e98', lowS: '#5e8b85', garment: 'trousers', hem: 0, sleeve: 'long', stripe: '#f6fbfa', shoe: '#f4f2ef', sock: '#fbfaf7', eye: 1.0},
-	hSis: {H: 960, head: 172, shW: 78, hipW: 76, hemW: 120, skin: '#f2d0b4', skinS: '#e0b190', hair: '#3f2618', hairS: '#2a1810', hairStyle: 'bun', top: '#8c9a72', topS: '#77845f', low: '#8c9a72', lowS: '#77845f', garment: 'dress', hem: 0.03, waist: 0.55, sleeve: 'long', shoe: '#6a5244', eye: 0.94},
-	hKid: {H: 790, head: 192, shW: 68, hipW: 62, hemW: 104, kid: true, skin: '#f5d6bd', skinS: '#e6b896', hair: '#4a2c1c', hairS: '#331d11', hairStyle: 'long', wavy: true, hairLen: 1.05, top: '#f3e6d0', topS: '#e0d0b6', low: '#f3e6d0', lowS: '#e0d0b6', garment: 'dress', hem: 0.2, waist: 0.6, sleeve: 'long', cardigan: ['#9a3d46', '#84333b'], shoe: '#7a4a3a', sock: '#f6f2ea', eye: 1.0},
+	hind: {fingers: true, H: 950, head: 174, shW: 77, hipW: 72, hemW: 0, skin: '#f5d6bd', skinS: '#e6b896', hair: '#4a2c1c', hairS: '#331d11', hairStyle: 'long', wavy: true, hairLen: 1.35, top: '#f3e6d0', topS: '#e0d0b6', low: '#4e6e9f', lowS: '#415d88', garment: 'trousers', hem: 0, sleeve: 'long', cardigan: ['#7e2f37', '#69262e'], shoe: '#f3efe8', eye: 0.98},
+	zari: {fingers: true, H: 820, head: 190, shW: 70, hipW: 64, hemW: 0, kid: true, skin: '#f5d4b8', skinS: '#e4b394', hair: '#5a3a26', hairS: '#3e2718', hairStyle: 'braid', braidN: 10, tie: '#a78bd0', top: '#bba5dc', topS: '#a690c8', low: '#bba5dc', lowS: '#a690c8', garment: 'trousers', hem: 0, sleeve: 'long', stripe: '#faf6fd', shoe: '#f4f2ef', sock: '#fbfaf7', eye: 1.0},
+	pari: {fingers: true, H: 820, head: 190, shW: 70, hipW: 64, hemW: 0, kid: true, skin: '#f5d4b8', skinS: '#e4b394', hair: '#5a3a26', hairS: '#3e2718', hairStyle: 'braid', braidN: 10, tie: '#86bdb5', band: '#86bdb5', top: '#6f9e98', topS: '#5e8b85', low: '#6f9e98', lowS: '#5e8b85', garment: 'trousers', hem: 0, sleeve: 'long', stripe: '#f6fbfa', shoe: '#f4f2ef', sock: '#fbfaf7', eye: 1.0},
+	hSis: {fingers: true, H: 960, head: 172, shW: 78, hipW: 76, hemW: 120, skin: '#f2d0b4', skinS: '#e0b190', hair: '#3f2618', hairS: '#2a1810', hairStyle: 'bun', top: '#8c9a72', topS: '#77845f', low: '#8c9a72', lowS: '#77845f', garment: 'dress', hem: 0.03, waist: 0.55, sleeve: 'long', shoe: '#6a5244', eye: 0.94},
+	hKid: {fingers: true, H: 790, head: 192, shW: 68, hipW: 62, hemW: 104, kid: true, skin: '#f5d6bd', skinS: '#e6b896', hair: '#4a2c1c', hairS: '#331d11', hairStyle: 'long', wavy: true, hairLen: 1.05, top: '#f3e6d0', topS: '#e0d0b6', low: '#f3e6d0', lowS: '#e0d0b6', garment: 'dress', hem: 0.2, waist: 0.6, sleeve: 'long', cardigan: ['#9a3d46', '#84333b'], shoe: '#7a4a3a', sock: '#f6f2ea', eye: 1.0},
 };
 
 export type ZProps = {
@@ -127,11 +127,17 @@ const Arm: React.FC<{sx: number; sy: number; side: number; a: [number, number]; 
 			})}
 		</>}
 		{item && <g transform={`translate(${hx},${hy})`}>{item}</g>}
+		{cf.fingers ? <g transform={`translate(${hx},${hy}) rotate(${handAng})`}>
+			<path d={`M${-HL * 0.32},${-HL * 0.36} L${HL * 0.32},${-HL * 0.36} Q${HL * 0.38},${HL * 0.12} ${HL * 0.3},${HL * 0.2} L${-HL * 0.3},${HL * 0.2} Q${-HL * 0.38},${HL * 0.12} ${-HL * 0.32},${-HL * 0.36} Z`} fill={sk} />
+			{[-0.22, -0.075, 0.075, 0.22].map((fx, i) => {const ln = [0.46, 0.56, 0.54, 0.44][i] - (item ? 0.12 : 0); return <path key={'f' + i} d={limb(fx * HL, HL * 0.12, fx * HL * (item ? 0.8 : 1.05), HL * ln, HL * 0.085, HL * 0.072)} fill={sk} />;})}
+			{[-0.15, 0, 0.15].map((fx) => <line key={'g' + fx} x1={fx * HL} y1={HL * 0.2} x2={fx * HL} y2={HL * 0.36} stroke={skinS} strokeWidth={1.6} opacity={0.8} />)}
+			<path d={limb(-side * HL * 0.26, -HL * 0.12, -side * HL * (item ? 0.3 : 0.46), HL * (item ? 0.28 : 0.2), HL * 0.11, HL * 0.085)} fill={sk} />
+		</g> :
 		<g transform={`translate(${hx},${hy}) rotate(${handAng})`}>
 			<path d={`M${-HL * 0.34},${-HL * 0.34} Q${-HL * 0.42},${HL * 0.36} 0,${HL * 0.56} Q${HL * 0.42},${HL * 0.36} ${HL * 0.34},${-HL * 0.34} Z`} fill={sk} />
 			<ellipse cx={-side * HL * 0.3} cy={-HL * 0.06} rx={HL * 0.13} ry={HL * 0.26} fill={sk} transform={`rotate(${side * 28} ${-side * HL * 0.3} ${-HL * 0.06})`} />
 			<path d={`M${-HL * 0.12},${HL * 0.2} l0,${HL * 0.2} M${HL * 0.1},${HL * 0.2} l0,${HL * 0.2}`} stroke={skinS} strokeWidth={2} opacity={0.7} strokeLinecap="round" />
-		</g>
+		</g>}
 	</g>);
 };
 

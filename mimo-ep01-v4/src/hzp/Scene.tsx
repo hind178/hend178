@@ -45,7 +45,8 @@ const useChar = (key: 'z' | 'h' | 'p', c: CS, t: number, ep: 1 | 2) => {
 
 export type Desk = {
 	zBook?: number; pBook?: number; hBook?: number;   // open amount of each exercise book (0 closed … 1 open)
-	zBookX?: number;                                     // Zari's book slide (0 at her place → 1 toward Hind)
+	zBookX?: number;                                     // Zari pulls her book toward herself (0 → 1)
+	aside?: number;                                      // the drawn sheet pushed aside toward Hind (0 → 1)
 	sheet?: number;                                      // blank sheet: 0 absent, 0..1 sliding in from Hind, 1 in front of Zari
 	tri?: number; quad?: number;                         // drawings on the sheet (EP2)
 	zPencil?: 'table' | 'hand' | 'sheet';                // where Zari's pencil is
@@ -54,6 +55,7 @@ export type Desk = {
 };
 export const HPEN: V2 = [SEAT.h - 64, TB + 86];
 export const ZBOOK: V2 = [SEAT.z + 6, TB + 52], PBOOK: V2 = [SEAT.p - 6, TB + 52], HBOOK: V2 = [SEAT.h, TB + 46];
+export const ZBOOK_NEAR: V2 = [SEAT.z, TB + 70], ASIDE: V2 = [SEAT.z + 152, TB + 90];
 export const SHEET0: V2 = [SEAT.h - 70, TB + 40], SHEET1: V2 = [SEAT.z + 60, TB + 70];
 export const sheetPos = (s: number): V2 => lp2(SHEET0, SHEET1, k(s, 0, 1));
 
@@ -62,7 +64,7 @@ export const TableShot: React.FC<TP> = ({t, id, fx, fy, z, zc = {}, hc = {}, pc 
 	const ep = React.useContext(EpCtx);
 	const Zs = useChar('z', zc, t, ep), Hs = useChar('h', hc, t, ep), Ps = useChar('p', pc, t, ep);
 	const din = desk.dinner ?? 0;
-	const zb = lp2(ZBOOK, [SEAT.z + 150, TB + 48], desk.zBookX ?? 0);
+	const zb = lp2(ZBOOK, ZBOOK_NEAR, desk.zBookX ?? 0);
 	const items = (<g>
 		{din < 1 && <g opacity={1 - din}>
 			<PenCup x={SEAT.h + 150} y={TB + 30} />
@@ -70,11 +72,11 @@ export const TableShot: React.FC<TP> = ({t, id, fx, fy, z, zc = {}, hc = {}, pc 
 			<Book x={PBOOK[0]} y={PBOOK[1]} c="#6f9e98" open={desk.pBook ?? 1} lines={0.75} rot={3} />
 			<Book x={HBOOK[0] + 10} y={HBOOK[1] + 6} c="#c9a06a" w={170} open={desk.hBook ?? 1} lines={1} />
 			<Eraser x={SEAT.p + 110} y={TB + 80} />
-			<Mug x={SEAT.h - 150} y={TB + 46} />
+			<Mug x={SEAT.h - 176} y={TB + 28} />
 			{desk.hPen === 'table' && <LoosePencil x={HPEN[0]} y={HPEN[1]} rot={-14} />}
-			{(desk.sheet ?? 0) > 0 && (() => {const sp = sheetPos(desk.sheet!); return <Sheet x={sp[0]} y={sp[1]} rot={L(-6, -2, desk.sheet!)} tri={desk.tri} quad={desk.quad} />;})()}
+			{(desk.sheet ?? 0) > 0 && (() => {const sp = lp2(sheetPos(desk.sheet!), ASIDE, desk.aside ?? 0); return <Sheet x={sp[0]} y={sp[1]} rot={L(L(-6, -2, desk.sheet!), 5, desk.aside ?? 0)} tri={desk.tri} quad={desk.quad} />;})()}
 			{(desk.zPencil === 'table' || desk.zPencil === 'sheet') && <LoosePencil x={SEAT.z - 70} y={TB + 84} rot={-8} />}
-			{desk.zPencil === 'sheet' && <LoosePencil x={SHEET1[0] + 40} y={SHEET1[1] + 26} rot={-18} />}
+			{desk.zPencil === 'sheet' && (() => {const sp = lp2(SHEET1, ASIDE, desk.aside ?? 0); return <LoosePencil x={sp[0] + 40} y={sp[1] + 26} rot={-18} />;})()}
 		</g>}
 		{din > 0 && <g opacity={din}>
 			<DinnerPlate x={SEAT.z} y={TB + 60} /><DinnerPlate x={SEAT.h} y={TB + 60} /><DinnerPlate x={SEAT.p} y={TB + 60} />
