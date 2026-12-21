@@ -108,4 +108,4 @@ const EP2: Shot[] = [
 		zc={{...zWrite(lt, 0, ZBOOK2), ...toH, brows: -0.15, mouth: 'smile'}} pc={pHold()} hc={{...hRest(), look: [-1, 0.2], turn: -0.4, mouth: 'smile'}} />},
 ];
 export const HZPEP02: React.FC = () => <Ep ep={2} list={EP2} audio="hzp/mix2.wav" frames={HZP2_FRAMES} flash={[]} fadeIn={0.2} />;
-export {hWrite, HPEN};
+export {hWrite, HPEN, EP2};

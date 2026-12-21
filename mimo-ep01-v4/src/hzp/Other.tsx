@@ -1,12 +1,11 @@
 // «Hind, Zari and Pari» — the shots away from the table: arrival at the door, the twins' greeting, Hind's memory.
 import React from 'react';
 import {Z} from '../zahraa/Rig';
-import {Cam} from '../lastcall/LastCallEP01';
 import {MoodGrade} from '../zahraa/ZahraaEP01';
 import {WindowRoom} from '../zahraa/Sets';
 import {Grade, k, L} from '../zahraa/Common';
 import {Room, SEAT} from './Set';
-import {EpCtx, speaking} from './Scene';
+import {EpCtx, speaking, Cam} from './Scene';
 
 const Tote: React.FC = () => (<g><path d="M-10,-10 Q0,-70 10,-10" stroke="#6a4a3a" strokeWidth={6} fill="none" /><path d="M-48,-6 L48,-6 L40,90 L-40,90 Z" fill="#c9a06a" /><rect x={-48} y={-6} width={96} height={14} fill="#b48a56" /></g>);
 const NoteBook: React.FC<{c: string}> = ({c}) => (<g transform="rotate(-8)"><rect x={-44} y={-58} width={88} height={116} rx={6} fill={c} /><rect x={-36} y={-50} width={30} height={100} fill="#fbf7ee" opacity={0.3} /></g>);

@@ -2,7 +2,16 @@
 // with a camera and per-character state, so seating, props and lighting stay continuous.
 import React from 'react';
 import {Z, ZMouth, ZWho} from '../zahraa/Rig';
-import {Cam} from '../lastcall/LastCallEP01';
+import {Cam as CamV} from '../lastcall/LastCallEP01';
+import {ZLand} from '../zahraa/Common';
+/** camera; in the 16:9 cut the wider window is kept inside the painted plate (x -1000…2080, y -100…2100) */
+export const Cam: React.FC<{fx: number; fy: number; z: number; rot?: number; children: React.ReactNode}> = ({fx, fy, z, rot = 0, children}) => {
+	const land = React.useContext(ZLand);
+	if (!land) return <CamV fx={fx} fy={fy} z={z} rot={rot}>{children}</CamV>;
+	const hw = 1422 / z, hh = 800 / z;
+	const cx = (lo: number, hi: number, v: number) => (lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v)));
+	return <CamV fx={cx(-1000 + hw, 2080 - hw, fx)} fy={cx(-100 + hh, 2100 - hh, fy)} z={z} rot={rot}>{children}</CamV>;
+};
 import {MoodGrade} from '../zahraa/ZahraaEP01';
 import {Grade, k, L} from '../zahraa/Common';
 import {Room, ChairBack, Table, SEAT, TB, TF, Book, Sheet, LoosePencil, PenCup, Eraser, Mug, GripPencil, tipOff, DinnerPlate} from './Set';

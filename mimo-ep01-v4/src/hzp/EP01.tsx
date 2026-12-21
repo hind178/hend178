@@ -3,7 +3,7 @@
 import React from 'react';
 import {AbsoluteFill, Audio, staticFile, useCurrentFrame} from 'remotion';
 import {SetDefs} from '../zahraa/Sets';
-import {Shots, Shot, Vig, Paper, FadeBlack, k, L} from '../zahraa/Common';
+import {Shots, Shot, Vig, Paper, FadeBlack, LandFrame, k, L} from '../zahraa/Common';
 import {Z} from '../zahraa/Rig';
 import {TableShot, EpCtx, SHEET0, SHEET1, HPEN, ZBOOK, sheetPos, lp2} from './Scene';
 import {SEAT} from './Set';
@@ -122,13 +122,14 @@ const EP1: Shot[] = [
 		zc={{...zHover(lt), look: [0.4, 0.9], turn: 0.3, brows: 0.4, mouth: 'soft'}} pc={{...pRest(), lean: -5, look: [-0.9, 0.65], turn: -0.45, brows: -0.3}} hc={{...hRest(), look: [-0.7, 0.6], turn: -0.3, mouth: 'smile'}} />},
 ];
 
-type EpP = {list: Shot[]; audio: string; frames: number; flash: number[]; ep: 1 | 2; fadeIn?: number};
-export const Ep: React.FC<EpP> = ({list, audio, frames, flash, ep, fadeIn = 0.35}) => {
+type EpP = {list: Shot[]; audio?: string; frames: number; flash: number[]; ep: 1 | 2; fadeIn?: number; fadeOut?: boolean; land?: boolean};
+export const Ep: React.FC<EpP> = ({list, audio, frames, flash, ep, fadeIn = 0.35, fadeOut = true, land}) => {
 	const t = useCurrentFrame() / 30, end = frames / 30;
-	const o = Math.max(fadeIn > 0 ? 1 - k(t, 0, fadeIn) : 0, k(t, end - 1.1, end - 0.1));
-	return (<EpCtx.Provider value={ep}><AbsoluteFill style={{background: '#000'}}>
-		<Audio src={staticFile(audio)} />
-		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute'}}>
+	const o = Math.max(fadeIn > 0 ? 1 - k(t, 0, fadeIn) : 0, fadeOut ? k(t, end - 1.1, end - 0.1) : 0);
+	const ov = land ? 'visible' as const : undefined;
+	return (<EpCtx.Provider value={ep}><LandFrame land={land}><AbsoluteFill style={{background: '#000', overflow: ov}}>
+		{audio && <Audio src={staticFile(audio)} />}
+		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', overflow: ov}}>
 			<SetDefs />
 			<Shots t={t} list={list} />
 			<Flash t={t} at={flash} />
@@ -136,7 +137,7 @@ export const Ep: React.FC<EpP> = ({list, audio, frames, flash, ep, fadeIn = 0.35
 		</svg>
 		<Paper a={0.34} />
 		<FadeBlack o={o} />
-	</AbsoluteFill></EpCtx.Provider>);
+	</AbsoluteFill></LandFrame></EpCtx.Provider>);
 };
 export const HZPEP01: React.FC = () => <Ep ep={1} list={EP1} audio="hzp/mix1.wav" frames={HZP1_FRAMES} flash={[61.0, 65.3]} />;
 export {EP1};

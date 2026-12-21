@@ -2,7 +2,7 @@
 // Geometry is exact: the triangle has 3 straight edges, the four-sided shape 4 — they never morph into each other.
 import React from 'react';
 import {limb} from '../zahraa/Rig';
-import {k, L} from '../zahraa/Common';
+import {k, L, ZLand} from '../zahraa/Common';
 import {MoodGrade} from '../zahraa/ZahraaEP01';
 
 type V2 = [number, number];
@@ -51,12 +51,13 @@ export const TopHand: React.FC<{x: number; y: number; rot?: number; lift?: numbe
 
 type IP = {t: number; lt: number; triP?: number; quadP?: number; hlT?: number[]; hlQ?: number[]; hand?: V2; lift?: number; handOn?: number; fx?: number; fy?: number; z?: number; blank?: boolean};
 /** hlT / hlQ: highlight strength per edge (0..1) */
-export const SheetClose: React.FC<IP> = ({t, triP = 0, quadP = 0, hlT = [], hlQ = [], hand = [470, 1040], lift = 0, handOn = 1, fx = 540, fy = 980, z = 1}) => {
+export const SheetClose: React.FC<IP> = ({t, triP = 0, quadP = 0, hlT = [], hlQ = [], hand = [470, 1040], lift = 0, handOn = 1, fx = 540, fy = 980, z: z0 = 1}) => {
 	const pt = per(TRI), pq = per(QUAD);
-	return (<g transform={`translate(540,960) scale(${z}) translate(${-fx},${-fy})`}>
+	const land = React.useContext(ZLand), z = land ? z0 * 1.5 : z0; // 16:9: fill the wider frame with the sheet
+	return (<g transform={`translate(540,960) scale(${z}) translate(${-fx},${-(land ? fy + 20 : fy)})`}>
 		{/* table top with wood grain */}
-		<rect x={-400} y={-300} width={1900} height={2600} fill="#c08a5c" />
-		{Array.from({length: 26}).map((_, i) => <path key={i} d={`M-400,${-200 + i * 96} Q300,${-180 + i * 96 + Math.sin(i) * 30} 1500,${-210 + i * 96}`} stroke="#ad784c" strokeWidth={4 + (i % 3) * 2} fill="none" opacity={0.45} />)}
+		<rect x={-1600} y={-500} width={4300} height={3000} fill="#c08a5c" />
+		{Array.from({length: 26}).map((_, i) => <path key={i} d={`M-1600,${-200 + i * 96} Q300,${-180 + i * 96 + Math.sin(i) * 30} 2700,${-210 + i * 96}`} stroke="#ad784c" strokeWidth={4 + (i % 3) * 2} fill="none" opacity={0.45} />)}
 		<ellipse cx={560} cy={700} rx={700} ry={500} fill="#fff1c6" opacity={0.16} filter="url(#soft)" />
 		{/* exercise book edge + loose pencil at the side, for continuity */}
 		<g transform="rotate(4 1000 1600)"><rect x={700} y={1430} width={620} height={420} rx={10} fill="#a78bd0" /><rect x={712} y={1440} width={596} height={400} fill="#fbf7ee" />
