@@ -35,6 +35,9 @@ import {HHDance, HH_FRAMES} from './hh/HHDance';
 import {ZahraaYT, ZahraaV, ZYT_FRAMES} from './zahraa/YT';
 import {ZPlate} from './zahraa/Plates';
 import {ZFCover1, ZFCover2, ZFCoverYT} from './zahraa/ZFCover';
+import {HZPTest} from './hzp/Test';
+import {HZPEP01, HZP1_FRAMES} from './hzp/EP01';
+import {HZPEP02, HZP2_FRAMES} from './hzp/EP02';
 import {ZFriendEP01, ZFriendEP02, ZFriendYT, ZF1_FRAMES, ZF2_FRAMES, ZFYT_FRAMES} from './zahraa/ZFriend';
 import {ZahraaEP01, ZE1_FRAMES} from './zahraa/ZahraaEP01';
 import {ZahraaEP02, ZE2_FRAMES} from './zahraa/ZahraaEP02';
@@ -75,6 +78,9 @@ export const Root: React.FC = () => (
 		<Composition id="LastCallThumb" component={LastCallThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
 		<Composition id="ZahraaEP01" component={ZahraaEP01} durationInFrames={ZE1_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="ZahraaEP02" component={ZahraaEP02} durationInFrames={ZE2_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="HZPEP01" component={HZPEP01} durationInFrames={HZP1_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="HZPEP02" component={HZPEP02} durationInFrames={HZP2_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="HZPTest" component={HZPTest} durationInFrames={300} fps={30} width={1080} height={1920} defaultProps={{v: 0}} />
 		<Composition id="ZFriendEP01" component={ZFriendEP01} durationInFrames={ZF1_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="ZFriendYT" component={ZFriendYT} durationInFrames={ZFYT_FRAMES} fps={30} width={1920} height={1080} />
 		<Composition id="ZFriendEP02" component={ZFriendEP02} durationInFrames={ZF2_FRAMES} fps={30} width={1080} height={1920} />

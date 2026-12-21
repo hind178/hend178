@@ -5,7 +5,8 @@ import React from 'react';
 
 export type ZWho = 'zKid' | 'zTeen' | 'zAdult' | 'mom' | 'dad' | 'b1' | 'b2' | 'b3' | 'girlB' | 'momB' | 'girlC' | 'momC'
 	| 'aseel' | 'suha' | 'aMom' | 'aDad' | 'sDad' | 'granny' | 'bro' | 'st1' | 'st2' | 'st3' | 'aunt' | 'uncle' | 'cousin' | 'suhaC' | 'aseel2' | 'suha2'
-	| 'zBride' | 'zfTeen' | 'zfAdult' | 'sisA' | 'sisB';
+	| 'zBride' | 'zfTeen' | 'zfAdult' | 'sisA' | 'sisB'
+	| 'hind' | 'zari' | 'pari' | 'hSis' | 'hKid';
 export type ZMouth = 'smile' | 'soft' | 'sad' | 'flat' | 'open' | 'talk' | 'frown' | 'grin';
 
 type Cfg = {
@@ -16,6 +17,7 @@ type Cfg = {
 	sleeve: 'long' | 'short'; collar?: string; print?: string; shoe: string; sock?: string; cardigan?: [string, string];
 	moustache?: string; beard?: string; wavy?: boolean; hairLen?: number; belt?: string; mark?: boolean; eye: number; older?: boolean; hood?: boolean; placket?: boolean; boy?: boolean;
 	fringe?: boolean; tiara?: string; clip?: string;
+	stripe?: string; tie?: string; braidN?: number; // tracksuit side stripes, braid tie colour, braid length (segments)
 };
 
 export const ZC: Record<ZWho, Cfg> = {
@@ -55,6 +57,12 @@ export const ZC: Record<ZWho, Cfg> = {
 	zfAdult: {H: 965, head: 170, shW: 76, hipW: 72, hemW: 128, skin: '#eec29f', skinS: '#d9a682', hair: '#1b1615', hairS: '#0f0b0a', hairStyle: 'long', hairLen: 0.5, fringe: true, clip: '#e9d6b0', top: '#c9969b', topS: '#b38187', low: '#c9969b', lowS: '#b38187', garment: 'dress', hem: 0.01, waist: 0.52, sleeve: 'long', shoe: '#d8b8a8', eye: 0.86},
 	sisA: {H: 820, head: 190, shW: 72, hipW: 64, hemW: 108, kid: true, skin: '#f3d0b2', skinS: '#e0b090', hair: '#5a3a26', hairS: '#3e2718', hairStyle: 'long', wavy: true, hairLen: 1.2, top: '#8fb0c8', topS: '#7896ad', low: '#8fb0c8', lowS: '#7896ad', garment: 'dress', hem: 0.2, waist: 0.6, sleeve: 'long', collar: '#f4f0e8', shoe: '#5a4034', sock: '#f6f2ea', eye: 0.95},
 	sisB: {H: 740, head: 196, shW: 68, hipW: 62, hemW: 104, kid: true, skin: '#f3d0b2', skinS: '#e0b090', hair: '#4a2e1e', hairS: '#311d12', hairStyle: 'bun', top: '#f0c66a', topS: '#d9ae52', low: '#f0c66a', lowS: '#d9ae52', garment: 'dress', hem: 0.26, waist: 0.6, sleeve: 'short', print: '#fff3d6', shoe: '#7a5a3a', sock: '#fbf5ec', eye: 1.0},
+	/* «Hind, Zari and Pari» — from the supplied character sheet */
+	hind: {H: 950, head: 174, shW: 77, hipW: 72, hemW: 0, skin: '#f5d6bd', skinS: '#e6b896', hair: '#4a2c1c', hairS: '#331d11', hairStyle: 'long', wavy: true, hairLen: 1.35, top: '#f3e6d0', topS: '#e0d0b6', low: '#4e6e9f', lowS: '#415d88', garment: 'trousers', hem: 0, sleeve: 'long', cardigan: ['#7e2f37', '#69262e'], shoe: '#f3efe8', eye: 0.98},
+	zari: {H: 820, head: 190, shW: 70, hipW: 64, hemW: 0, kid: true, skin: '#f5d4b8', skinS: '#e4b394', hair: '#5a3a26', hairS: '#3e2718', hairStyle: 'braid', braidN: 10, tie: '#a78bd0', top: '#bba5dc', topS: '#a690c8', low: '#bba5dc', lowS: '#a690c8', garment: 'trousers', hem: 0, sleeve: 'long', stripe: '#faf6fd', shoe: '#f4f2ef', sock: '#fbfaf7', eye: 1.0},
+	pari: {H: 820, head: 190, shW: 70, hipW: 64, hemW: 0, kid: true, skin: '#f5d4b8', skinS: '#e4b394', hair: '#5a3a26', hairS: '#3e2718', hairStyle: 'braid', braidN: 10, tie: '#86bdb5', band: '#86bdb5', top: '#6f9e98', topS: '#5e8b85', low: '#6f9e98', lowS: '#5e8b85', garment: 'trousers', hem: 0, sleeve: 'long', stripe: '#f6fbfa', shoe: '#f4f2ef', sock: '#fbfaf7', eye: 1.0},
+	hSis: {H: 960, head: 172, shW: 78, hipW: 76, hemW: 120, skin: '#f2d0b4', skinS: '#e0b190', hair: '#3f2618', hairS: '#2a1810', hairStyle: 'bun', top: '#8c9a72', topS: '#77845f', low: '#8c9a72', lowS: '#77845f', garment: 'dress', hem: 0.03, waist: 0.55, sleeve: 'long', shoe: '#6a5244', eye: 0.94},
+	hKid: {H: 790, head: 192, shW: 68, hipW: 62, hemW: 104, kid: true, skin: '#f5d6bd', skinS: '#e6b896', hair: '#4a2c1c', hairS: '#331d11', hairStyle: 'long', wavy: true, hairLen: 1.05, top: '#f3e6d0', topS: '#e0d0b6', low: '#f3e6d0', lowS: '#e0d0b6', garment: 'dress', hem: 0.2, waist: 0.6, sleeve: 'long', cardigan: ['#9a3d46', '#84333b'], shoe: '#7a4a3a', sock: '#f6f2ea', eye: 1.0},
 };
 
 export type ZProps = {
@@ -67,6 +75,7 @@ export type ZProps = {
 	walk?: number; walkAmt?: number; sit?: 'chair' | 'floor'; seatY?: number; sitAmt?: number; lean?: number;
 	reachL?: [number, number]; reachR?: [number, number]; // world-space point the hand should reach (two-bone IK)
 	tint?: string; tintA?: number; legsOff?: boolean; front?: React.ReactNode; breathe?: number; seed?: number;
+	part?: 'body' | 'arms'; // draw only the body (no arms) or only the arms — lets a table sit between them
 };
 
 const INK = '#5a3b2e';
@@ -112,6 +121,10 @@ const Arm: React.FC<{sx: number; sy: number; side: number; a: [number, number]; 
 			<path d={limb(sx, sy, ex, ey, r0, r1 * 1.04)} fill={sleeveC} />
 			<path d={limb(ex, ey, wx, wy, r1 * 1.02, r2 * 1.18)} fill={sleeveC} />
 			<path d={limb(ex + (wx - ex) * 0.86, ey + (wy - ey) * 0.86, wx, wy, r2 * 1.24, r2 * 1.26)} fill={cuff} />
+			{cf.stripe && [[sx, sy, ex, ey, r0 * 0.72, r1 * 0.74], [ex, ey, wx + (ex - wx) * 0.16, wy + (ey - wy) * 0.16, r1 * 0.74, r2 * 0.86]].map(([x1, y1, x2, y2, o1, o2], i) => {
+				const L = Math.max(1, Math.hypot(x2 - x1, y2 - y1)), nx = (side * (y2 - y1)) / L, ny = (-side * (x2 - x1)) / L;
+				return <path key={'st' + i} d={`M${x1 + nx * o1},${y1 + ny * o1} L${x2 + nx * o2},${y2 + ny * o2}`} stroke={cf.stripe} strokeWidth={cf.H * 0.009} strokeLinecap="round" opacity={0.95} />;
+			})}
 		</>}
 		{item && <g transform={`translate(${hx},${hy})`}>{item}</g>}
 		<g transform={`translate(${hx},${hy}) rotate(${handAng})`}>
@@ -211,6 +224,11 @@ export const Z: React.FC<ZProps> = (p) => {
 		<path d={`M${cx - hw * 0.4},${cy + 2} Q${cx - hw * 0.42},${cy - 22} ${cx},${cy - 22} Q${cx + hw * 0.42},${cy - 22} ${cx + hw * 0.42},${cy + 2} Z`} fill={dark ? mix(cf.shoe, '#000000', 0.15) : cf.shoe} />
 		<ellipse cx={cx - hw * 0.1} cy={cy - 15} rx={hw * 0.12} ry={4} fill="#fff" opacity={0.25} />
 	</g>);
+	const legStripe = (x1: number, y1: number, x2: number, y2: number, o1: number, o2: number, sd: number, k: string) => {
+		if (!cf.stripe || cf.garment !== 'trousers') return null;
+		const L = Math.max(1, Math.hypot(x2 - x1, y2 - y1)), nx = (sd * (y2 - y1)) / L, ny = (-sd * (x2 - x1)) / L;
+		return <path key={k} d={`M${x1 + nx * o1},${y1 + ny * o1} L${x2 + nx * o2},${y2 + ny * o2}`} stroke={cf.stripe} strokeWidth={cf.H * 0.009} strokeLinecap="round" opacity={0.9} />;
+	};
 	const legs = () => {
 		if (p.legsOff) return null;
 		if (floorSit) {
@@ -228,14 +246,16 @@ export const Z: React.FC<ZProps> = (p) => {
 			const ky = hipY + hd * 0.38;
 			return (<g>
 				{cf.garment === 'trousers' && <><path d={limb(-hw * 0.5, hipY, -hw * 0.55, ky, hw * 0.46, hw * 0.4)} fill={cf.low} /><path d={limb(hw * 0.5, hipY, hw * 0.55, ky, hw * 0.46, hw * 0.4)} fill={cf.lowS} />
-					<path d={limb(-hw * 0.55, ky, -hw * 0.52, -18, hw * 0.38, hw * 0.3)} fill={cf.low} /><path d={limb(hw * 0.55, ky, hw * 0.52, -18, hw * 0.38, hw * 0.3)} fill={cf.lowS} /></>}
+					<path d={limb(-hw * 0.55, ky, -hw * 0.52, -18, hw * 0.38, hw * 0.3)} fill={cf.low} /><path d={limb(hw * 0.55, ky, hw * 0.52, -18, hw * 0.38, hw * 0.3)} fill={cf.lowS} />
+					{legStripe(-hw * 0.55, ky, -hw * 0.52, -30, hw * 0.3, hw * 0.24, -1, 'ls1')}{legStripe(hw * 0.55, ky, hw * 0.52, -30, hw * 0.3, hw * 0.24, 1, 'ls2')}</>}
 				{cf.kid && cf.garment === 'dress' && <><path d={limb(-hw * 0.4, hemY - 10, -hw * 0.45, -16, hw * 0.24, hw * 0.21)} fill={skin} /><path d={limb(hw * 0.4, hemY - 10, hw * 0.45, -16, hw * 0.24, hw * 0.21)} fill={skinS} /></>}
 				{shoe(-hw * 0.5, -4)}{shoe(hw * 0.5, -4, true)}
 			</g>);
 		}
 		return (<g>
 			{cf.garment === 'trousers' && <><path d={limb(-hw * 0.46, hipY, fxR, -22 - fr, hw * 0.48, hw * 0.34)} fill={cf.low} /><path d={limb(hw * 0.46, hipY, fxL, -22 - fl, hw * 0.48, hw * 0.34)} fill={cf.lowS} />
-				<line x1={0} y1={hipY + 4} x2={0} y2={hipY + hd * 0.25} stroke={cf.lowS} strokeWidth={3} /></>}
+				<line x1={0} y1={hipY + 4} x2={0} y2={hipY + hd * 0.25} stroke={cf.lowS} strokeWidth={3} />
+				{legStripe(-hw * 0.46, hipY + 10, fxR, -34 - fr, hw * 0.4, hw * 0.27, -1, 'ls1')}{legStripe(hw * 0.46, hipY + 10, fxL, -34 - fl, hw * 0.4, hw * 0.27, 1, 'ls2')}</>}
 			{cf.kid && cf.garment === 'dress' && <><path d={limb(-hw * 0.38, hemY - 10, fxR, -16 - fr, hw * 0.25, hw * 0.21)} fill={skin} /><path d={limb(hw * 0.38, hemY - 10, fxL, -16 - fl, hw * 0.25, hw * 0.21)} fill={skinS} /></>}
 			{shoe(fxR, -4 - fr)}{shoe(fxL, -4 - fl, true)}
 		</g>);
@@ -309,10 +329,11 @@ export const Z: React.FC<ZProps> = (p) => {
 		</g>);
 		return null;
 	};
+	const bN = cf.braidN ?? 7;
 	const braid = cf.hairStyle === 'braid' ? (<g>
-		{Array.from({length: 7}).map((_, i) => {const bx = -w * 0.42 - i * 2 + hairSw * (i / 7), by = hcY + hd * 0.42 + i * hd * 0.16; return <ellipse key={i} cx={bx} cy={by} rx={hd * 0.1 * (1 - i * 0.04)} ry={hd * 0.1} fill={i % 2 ? cf.hairS : cf.hair} transform={`rotate(${i % 2 ? 20 : -20} ${bx} ${by})`} />;})}
-		<rect x={-w * 0.42 - 14 + hairSw} y={hcY + hd * 1.5} width={24} height={10} rx={5} fill="#c9a06a" />
-		<path d={`M${-w * 0.42 + hairSw},${hcY + hd * 1.56} l-8,26 l16,0 Z`} fill={cf.hair} />
+		{Array.from({length: bN}).map((_, i) => {const bx = -w * 0.42 - i * 2 + hairSw * (i / bN), by = hcY + hd * 0.42 + i * hd * 0.16; return <ellipse key={i} cx={bx} cy={by} rx={hd * 0.1 * (1 - i * (0.28 / bN))} ry={hd * 0.1} fill={i % 2 ? cf.hairS : cf.hair} transform={`rotate(${i % 2 ? 20 : -20} ${bx} ${by})`} />;})}
+		<rect x={-w * 0.42 - (bN - 1) * 2 - 13 + hairSw} y={hcY + hd * (0.42 + (bN - 1) * 0.16 + 0.08)} width={24} height={11} rx={5} fill={cf.tie ?? '#c9a06a'} />
+		<path d={`M${-w * 0.42 - (bN - 1) * 2 + hairSw},${hcY + hd * (0.42 + (bN - 1) * 0.16 + 0.14)} l-9,${hd * 0.17} q9,6 18,0 Z`} fill={cf.hair} />
 	</g>) : null;
 	const tintA = p.tintA ?? 0;
 	const printEl = cf.print && Array.from({length: 22}).map((_, i) => {
@@ -322,7 +343,7 @@ export const Z: React.FC<ZProps> = (p) => {
 		const xx = -spread + fx * spread * 2;
 		return <g key={i} transform={`translate(${xx},${yy})`} opacity={0.8}>{[0, 72, 144, 216, 288].map((a) => <circle key={a} cx={Math.cos(rad(a)) * 4.5} cy={Math.sin(rad(a)) * 4.5} r={3.2} fill={cf.print} />)}<circle r={2.4} fill={mix(cf.print!, '#b07040', 0.4)} /></g>;
 	});
-	const fig = (<g>
+	const fig = p.part === 'arms' ? <g>{armsEl}</g> : (<g>
 		<g transform={`translate(0,${hcY}) rotate(${tilt} 0 ${hd * 0.5})`}>{hairBack()}</g>
 		{cf.hood && <path d={`M${-sw * 0.8},${shY + 6} Q${-sw * 0.9},${shY - hd * 0.36} 0,${shY - hd * 0.3} Q${sw * 0.9},${shY - hd * 0.36} ${sw * 0.8},${shY + 6} Z`} fill={cf.topS} />}
 		{legs()}
@@ -344,7 +365,7 @@ export const Z: React.FC<ZProps> = (p) => {
 		{cf.hijab && <path d={`M${-w * 0.68},${hcY + hd * 0.2} Q${-sw * 1.16},${shY + hd * 0.2} ${-sw * 1.06},${shY + hd * 0.64} Q0,${shY + hd * 0.98 + br} ${sw * 1.06},${shY + hd * 0.64} Q${sw * 1.16},${shY + hd * 0.2} ${w * 0.68},${hcY + hd * 0.2} Q0,${hcY + hd * 0.74} ${-w * 0.68},${hcY + hd * 0.2} Z`} fill={cf.hijab[0]} />}
 		{cf.hijab && <path d={`M${-sw * 0.52},${shY + hd * 0.34} Q0,${shY + hd * 0.64} ${sw * 0.56},${shY + hd * 0.3} M${-sw * 0.3},${shY + hd * 0.5} Q${sw * 0.1},${shY + hd * 0.74} ${sw * 0.4},${shY + hd * 0.52}`} stroke={cf.hijab[1]} strokeWidth={4} fill="none" opacity={0.55} />}
 		{p.front}
-		{!p.armsFront && armsEl}
+		{!p.armsFront && p.part !== 'body' && armsEl}
 		<g transform={`translate(0,${hcY}) rotate(${tilt} 0 ${hd * 0.5})`}>
 			{!cf.hijab && <><ellipse cx={-w * 0.5} cy={hd * 0.06} rx={w * 0.075} ry={hd * 0.1} fill={skin} /><ellipse cx={w * 0.5} cy={hd * 0.06} rx={w * 0.075} ry={hd * 0.1} fill={skinS} /></>}
 			<path d={faceD} fill={skin} />
@@ -368,11 +389,11 @@ export const Z: React.FC<ZProps> = (p) => {
 			{hairFront()}
 		</g>
 		{braid}
-		{p.armsFront && armsEl}
+		{p.armsFront && p.part !== 'body' && armsEl}
 	</g>);
 	const ow = 2.4 / Math.max(0.5, s);
 	return (<g transform={`translate(${x},${y}) rotate(${lean} 0 0) scale(${(p.flip ? -1 : 1) * s},${s})`} opacity={p.opacity ?? 1}>
-		<ellipse cx={0} cy={2} rx={(floorSit ? hm * 1.5 : hw * 1.4)} ry={14} fill="#2a1a10" opacity={0.14} />
+		{p.part !== 'arms' && <ellipse cx={0} cy={2} rx={(floorSit ? hm * 1.5 : hw * 1.4)} ry={14} fill="#2a1a10" opacity={0.14} />}
 		<defs><g id={`${id}-fig`}>{fig}</g>
 			<mask id={`${id}-m`} style={{maskType: 'alpha'}}><use href={`#${id}-fig`} /></mask>
 			<linearGradient id={`${id}-sh`} x1="0" y1="0" x2="1" y2="0"><stop offset="0.5" stopColor="#5a3040" stopOpacity="0" /><stop offset="1" stopColor="#5a3040" stopOpacity="0.22" /></linearGradient>
