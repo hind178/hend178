@@ -9,11 +9,14 @@ const W = 1080, H = 1920;
 let EXTRA = () => require('./world/nature').natureDefs() + require('./scenes/kit').sceneDefs;
 const setExtraDefs = (fn) => { EXTRA = fn; };
 
-async function openPage(scale = 1) {
+async function openPage(scale = 1, dims = {}) {
+  const W = dims.w || 1080, H = dims.h || 1920, BG = dims.bg || '#000';
+  const LD = path.join(ROOT, 'build', 'layers');
+  const pre = fs.existsSync(LD) ? fs.readdirSync(LD).filter((n) => n.endsWith('.png')).map((n) => `<img class="pre" src="file://${path.join(LD, n)}" style="position:absolute;left:-99999px;width:8px;height:8px">`).join('') : '';
   const html = `<!doctype html><html><head><meta charset="utf-8">
   <link rel="stylesheet" href="${path.join(ROOT, 'assets/fonts/fonts.css')}">
-  <style>html,body{margin:0;background:#000;overflow:hidden} #stage{width:${W}px;height:${H}px}</style></head>
-  <body><svg width="0" height="0" style="position:absolute"><defs>${defs()}${defs2()}${EXTRA()}</defs></svg><div id="stage"></div>
+  <style>html,body{margin:0;background:${BG};overflow:hidden} #stage{width:${W}px;height:${H}px}</style></head>
+  <body><svg width="0" height="0" style="position:absolute"><defs>${defs()}${defs2()}${EXTRA()}</defs></svg><div id="stage"></div>${pre}
   <div style="position:absolute;left:-999px;font-family:Amiri;font-weight:700">هند</div><div style="position:absolute;left:-999px;font-family:'Reem Kufi'">هند</div></body></html>`;
   const file = path.join(ROOT, 'build', `page_${process.pid}.html`);
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -22,6 +25,7 @@ async function openPage(scale = 1) {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: scale });
   await page.goto('file://' + file);
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => Promise.all([...document.querySelectorAll('img.pre')].map((im) => im.decode().catch(() => null))));
   return { browser, page };
 }
 async function setFrame(page, svg) {

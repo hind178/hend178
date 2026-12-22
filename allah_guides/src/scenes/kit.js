@@ -1,6 +1,10 @@
 // Scene toolkit: camera with parallax planes, shot helpers, grading, transitions, text, flashback frames.
 const { f, lerp, clamp, kf, ease, easeInOut, easeOut, easeIn, mkRng, prog } = require('../lib/util');
 
+/** VIEW: when rendering the 16:9 version, the visible window (world units) — overlays are sized to it */
+const VIEW = { on: false, x: 0, y: 0, w: 1080, h: 1920 };
+/** run fn with the portrait frame (for memories that embed another episode frame) */
+function portrait(fn) { const was = VIEW.on; VIEW.on = false; try { return fn(); } finally { VIEW.on = was; } }
 /** camera: (cx,cy) = world point at frame centre, z = zoom; d = depth factor for parallax (1 = subject plane) */
 function cam(c, inner, d = 1) {
   const [cx, cy, z] = c;
@@ -21,13 +25,14 @@ const walk = (t, sp = 0.95) => t * Math.PI * 2 * sp;
 /** talking mouth (no audio dialogue: gentle natural articulation) */
 const talk = (t, ph = 0, k = 0.5) => Math.max(0, Math.sin(t * 10 + ph) * Math.sin(t * 2.7 + ph)) * k;
 
+const vr = () => VIEW.on ? `x="${f(VIEW.x)}" y="${f(VIEW.y)}" width="${f(VIEW.w)}" height="${f(VIEW.h)}"` : 'x="0" y="0" width="1080" height="1920"';
 function grade(opt = {}) {
   const warm = opt.warm ?? 0.1;
-  return `<rect width="1080" height="1920" fill="${opt.tint || '#ffb46a'}" opacity="${warm}" style="mix-blend-mode:soft-light"/>
-    ${opt.leak ? `<rect width="1080" height="1920" fill="url(#leak)" opacity="${opt.leak}"/>` : ''}
-    <rect width="1080" height="1920" fill="url(#vig)" opacity="${opt.vig ?? 0.45}"/>`;
+  return `<rect ${vr()} fill="${opt.tint || '#ffb46a'}" opacity="${warm}" style="mix-blend-mode:soft-light"/>
+    ${opt.leak ? `<rect ${vr()} fill="url(#leak)" opacity="${opt.leak}"/>` : ''}
+    <rect ${vr()} fill="url(#vig)" opacity="${opt.vig ?? 0.45}"/>`;
 }
-const fade = (a, col = '#000') => a > 0.001 ? `<rect width="1080" height="1920" fill="${col}" opacity="${clamp(a).toFixed(3)}"/>` : '';
+const fade = (a, col = '#000') => a > 0.001 ? `<rect ${vr()} fill="${col}" opacity="${clamp(a).toFixed(3)}"/>` : '';
 /** sun rays */
 function rays(t, x = 900, y = -100, op = 0.16) {
   let s = '';
@@ -41,8 +46,9 @@ function rays(t, x = 900, y = -100, op = 0.16) {
 function dust(t, n = 22, seed = 4, color = '#fff6dc') {
   const r = mkRng(seed); let s = '';
   for (let i = 0; i < n; i++) {
-    const x0 = r() * 1080, y0 = r() * 1920, sp = 8 + r() * 18, sz = 1.5 + r() * 3, ph = r() * 6;
-    const x = (x0 + Math.sin(t * 0.4 + ph) * 30 + t * sp * 0.6) % 1100, y = (y0 - t * sp + 1920 * 4) % 1920;
+    const VW = VIEW.on ? VIEW.w : 1080, VH = VIEW.on ? VIEW.h : 1920, VX = VIEW.on ? VIEW.x : 0, VY = VIEW.on ? VIEW.y : 0;
+    const x0 = r() * VW, y0 = r() * VH, sp = 8 + r() * 18, sz = 1.5 + r() * 3, ph = r() * 6;
+    const x = VX + (x0 + Math.sin(t * 0.4 + ph) * 30 + t * sp * 0.6) % (VW + 20), y = VY + (y0 - t * sp + VH * 4) % VH;
     s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(sz)}" fill="${color}" opacity="${f(0.2 + 0.3 * Math.abs(Math.sin(t + ph)))}"/>`;
   }
   return `<g filter="url(#blur1)">${s}</g>`;
@@ -57,7 +63,7 @@ function memory(inner, k, opt = {}) {
   const id = opt.id || 'mem';
   return `<g opacity="${clamp(k).toFixed(3)}" transform="translate(${x + w / 2},${y + h / 2}) scale(${sc}) translate(${-(x + w / 2)},${-(y + h / 2)})">
     <mask id="${id}M"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="40" fill="url(#memFeather)"/></mask>
-    <g mask="url(#${id}M)"><g style="filter:sepia(${opt.sepia ?? 0.45}) saturate(${opt.sat ?? 1.05}) brightness(1.04)"><g transform="translate(${x},${y}) scale(${w / 1080},${h / 1920})">${inner}</g></g></g></g>`;
+    <g mask="url(#${id}M)"><g style="filter:sepia(${opt.sepia ?? 0.45}) saturate(${opt.sat ?? 1.05}) brightness(1.04)">${opt.raw ? inner : `<g transform="translate(${x},${y}) scale(${w / 1080},${h / 1920})">${inner}</g>`}</g></g></g>`;
 }
 const sceneDefs = `
   <filter id="blur6" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
@@ -84,4 +90,4 @@ function timeline() {
     },
   };
 }
-module.exports = { cam, blink, idle, walk, talk, grade, fade, rays, dust, arabic, memory, sceneDefs, timeline, f, lerp, clamp, kf, ease, easeInOut, easeOut, easeIn, mkRng, prog };
+module.exports = { VIEW, portrait, cam, blink, idle, walk, talk, grade, fade, rays, dust, arabic, memory, sceneDefs, timeline, f, lerp, clamp, kf, ease, easeInOut, easeOut, easeIn, mkRng, prog };

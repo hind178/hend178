@@ -6,28 +6,33 @@ const { openPage, setFrame, wrap, ROOT } = require('./engine');
 const [, , ep, mode, ...args] = process.argv;
 const TL = require('./' + ep);
 const FPS = 30;
-const OUT = path.join(ROOT, 'build', ep);
+const LAND = !!process.env.LAND;
+const OUT = path.join(ROOT, 'build', LAND ? ep + '_16x9' : ep);
+const L16 = LAND ? require('./land') : null;
+const DIMS = LAND ? { w: 1920, h: 1080, bg: process.env.QCBG || '#000' } : {};
+const make = (t) => LAND ? L16.frame16(ep, TL, t) : wrap(TL.frame(t));
 
 async function stills(times) {
   const dir = path.join(OUT, 'stills'); fs.mkdirSync(dir, { recursive: true });
-  const { browser, page } = await openPage(0.5);
+  const { browser, page } = await openPage(0.5, DIMS);
+  if (times[0] === 'mid') times = TL.shots.map((s) => ((s.a + Math.min(s.b, TL.DUR)) / 2).toFixed(2));
   for (const t of times) {
     const t0 = Date.now();
-    await setFrame(page, wrap(TL.frame(+t)));
-    await page.waitForTimeout(60);
+    await setFrame(page, make(+t));
+    await page.waitForTimeout(150);
     await page.screenshot({ path: path.join(dir, `t${(+t).toFixed(2).padStart(6, '0')}.jpg`), type: 'jpeg', quality: 85 });
     process.stdout.write(`${t}(${Date.now() - t0}ms) `);
   }
   await browser.close(); console.log();
 }
 async function segment(idx, f0, f1, scale, outFile) {
-  const { browser, page } = await openPage(scale);
-  const W = Math.round(1080 * scale), H = Math.round(1920 * scale);
+  const { browser, page } = await openPage(scale, DIMS);
+  const W = Math.round((LAND ? 1920 : 1080) * scale), H = Math.round((LAND ? 1080 : 1920) * scale);
   const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
     '-vf', `scale=${W}:${H}`, '-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-pix_fmt', 'yuv420p', '-r', String(FPS), outFile], { stdio: ['pipe', 'inherit', 'inherit'] });
   const t0 = Date.now();
   for (let fr = f0; fr < f1; fr++) {
-    await setFrame(page, wrap(TL.frame(fr / FPS)));
+    await setFrame(page, make(fr / FPS));
     const buf = await page.screenshot({ type: 'jpeg', quality: 94 });
     if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
     if ((fr - f0) % 60 === 0) console.log(`[w${idx}] f${fr} ${fr - f0}/${f1 - f0} ${((Date.now() - t0) / Math.max(1, fr - f0)).toFixed(0)}ms/f`);

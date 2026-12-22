@@ -225,7 +225,14 @@ shot(36.46, 40.78, (t, u) => S.interior(t, { sky: 'sky_gold', smile: kf(t, [[36.
 /* ---- flashbacks: reuse the actual EP01 frames inside a soft sepia memory frame over Hind's reflection */
 function flash(t, t0, t1, ep1t, label, o = {}) {
   const k = ease((t - t0) / 0.35) * (1 - ease((t - (t1 - 0.3)) / 0.3));
-  const inner = EP1.frame(ep1t + (t - t0) * (o.rate ?? 0.6));
+  if (K.VIEW.on) { // 16:9: the EP01 moment fills a wide soft-edged panel over the dimmed car interior
+    const V = { ...K.VIEW }, pw = V.w * 0.9, ph = V.h * 0.8, px = V.x + (V.w - pw) / 2, py = V.y + V.h * 0.04;
+    const inner = require('./land').embed('ep1', EP1, ep1t + (t - t0) * (o.rate ?? 0.6), px, py, pw, ph);
+    const base = S.interior(t, { sky: 'sky_gold', smile: 0.15, look: [0.85, -0.15], brow: 0.35, turn: 0.5, tilt: 3 });
+    return `<rect width="1080" height="1920" fill="#120b05"/><g opacity="0.55">${base}</g><rect width="1080" height="1920" fill="#1d1208" opacity="0.35"/>` + memory(inner, k, { x: px, y: py, w: pw, h: ph, raw: true, sepia: 0.55, id: 'fb' + Math.round(t0 * 10) })
+      + (label ? `<g opacity="${(k * 0.95).toFixed(3)}">${arabic(label, V.x + V.w / 2, V.y + V.h - 40, 58, { fill: '#fff6e0', filter: 'textGlow' })}</g>` : '');
+  }
+  const inner = K.portrait(() => EP1.frame(ep1t + (t - t0) * (o.rate ?? 0.6)));
   const base = S.interior(t, { sky: 'sky_gold', smile: 0.15, look: [0.85, -0.15], brow: 0.35, turn: 0.5, tilt: 3 });
   return `<g opacity="0.55">${base}</g><rect width="1080" height="1920" fill="#1d1208" opacity="0.35"/>` + memory(inner, k, { x: 60, y: 230, w: 960, h: 1380, scale: lerp(1.04, 1.0, clamp((t - t0) / (t1 - t0))), sepia: 0.55, id: 'fb' + Math.round(t0 * 10) })
     + (label ? `<g opacity="${(k * 0.95).toFixed(3)}">${arabic(label, 540, 1740, 64, { fill: '#fff6e0', filter: 'textGlow' })}</g>` : '');
@@ -259,18 +266,21 @@ shot(53.86, 55.14, (t, u) => {
 shot(55.14, 59.9, (t, u) => {
   let s = `<rect width="1080" height="1920" fill="#2a1d14"/><rect width="1080" height="1920" fill="url(#leak)" opacity="0.5"/>`;
   const items = [[31.0, 'الزحمة'], [43.6, 'الحشرات'], [45.6, 'المي'], [56.0, 'الطريق'], [67.0, 'المعزايتين']];
-  const pos = [[250, 330], [770, 560], [260, 860], [780, 1150], [520, 1520]];
+  const L16 = K.VIEW.on, V = { ...K.VIEW };
+  // portrait: a zig-zag down the frame; 16:9: a wave across the frame (read right-to-left, like the story)
+  const pos = L16 ? [0.86, 0.66, 0.5, 0.33, 0.13].map((fx, i) => [V.x + V.w * fx, V.y + V.h * (i % 2 ? 0.62 : 0.34)]) : [[250, 330], [770, 560], [260, 860], [780, 1150], [520, 1520]];
   // golden thread linking each moment to the next
   let path = `M${pos[0][0]},${pos[0][1]}`;
-  for (let i = 1; i < pos.length; i++) path += ` C${pos[i - 1][0]},${pos[i - 1][1] + 160} ${pos[i][0]},${pos[i][1] - 160} ${pos[i][0]},${pos[i][1]}`;
+  for (let i = 1; i < pos.length; i++) path += L16 ? ` C${pos[i - 1][0] - 120},${pos[i - 1][1]} ${pos[i][0] + 120},${pos[i][1]} ${pos[i][0]},${pos[i][1]}` : ` C${pos[i - 1][0]},${pos[i - 1][1] + 160} ${pos[i][0]},${pos[i][1] - 160} ${pos[i][0]},${pos[i][1]}`;
   const prog = clamp((t - 55.4) / 3.4);
-  s += `<path d="${path}" stroke="#f2cf86" stroke-width="5" fill="none" stroke-dasharray="3000" stroke-dashoffset="${f(3000 * (1 - prog))}" opacity="0.85" filter="url(#textGlow)"/>`;
+  s += `<path d="${path}" stroke="#f2cf86" stroke-width="5" fill="none" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${(1 - prog).toFixed(4)}" opacity="0.85" filter="url(#textGlow)"/>`;
   items.forEach(([et, label], i) => {
     const k = ease((t - 55.3 - i * 0.7) / 0.4);
     if (k <= 0) return;
-    const [x, y] = pos[i], w = i === 4 ? 560 : 420, h = w * 0.62;
-    s += memory(EP1.frame(et + (t - 55.14) * 0.4), k, { x: x - w / 2, y: y - h / 2, w, h, sepia: i === 4 ? 0.15 : 0.5, id: 'ch' + i, scale: lerp(0.9, 1, k) });
-    s += `<g opacity="${k.toFixed(3)}">${arabic(label, x, y + h / 2 + 52, 40, { fill: '#fbe6bd', filter: 'textGlow' })}</g>`;
+    const [x, y] = pos[i], w = L16 ? V.w * (i === 4 ? 0.24 : 0.2) : (i === 4 ? 560 : 420), h = L16 ? w * 9 / 16 : w * 0.62;
+    const inner = L16 ? require('./land').embed('ep1', EP1, et + (t - 55.14) * 0.4, x - w / 2, y - h / 2, w, h) : K.portrait(() => EP1.frame(et + (t - 55.14) * 0.4));
+    s += memory(inner, k, { x: x - w / 2, y: y - h / 2, w, h, raw: L16, sepia: i === 4 ? 0.15 : 0.5, id: 'ch' + i, scale: lerp(0.9, 1, k) });
+    s += `<g opacity="${k.toFixed(3)}">${arabic(label, x, y + h / 2 + (L16 ? 46 : 52), L16 ? 36 : 40, { fill: '#fbe6bd', filter: 'textGlow' })}</g>`;
   });
   return s + grade({ warm: 0.12, vig: 0.5 });
 });
