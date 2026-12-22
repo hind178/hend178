@@ -3,10 +3,26 @@ import React from 'react';
 import {AbsoluteFill, Series, Freeze, Img, staticFile} from 'remotion';
 import {useFonts} from './lastcall/LastCallEP01';
 import {LandFrame} from './zahraa/Common';
+import {MLand} from './Sets4';
 import {Episode5} from './Episode5';
 import {Episode02, EP02_FRAMES} from './Episode02';
 import {Episode03, EP03_FRAMES} from './Episode03';
 export const MIMO1_FRAMES = 2928;
+/* native 16:9: the 1080×1920 stage seen through a wide window (sets are drawn wide for this) */
+export const WIN = {h: 1500, y: 230};
+const WS = 1080 / WIN.h;
+export const MLandFrame: React.FC<{children: React.ReactNode}> = ({children}) => (<AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
+	<style>{'svg{overflow:visible}'}</style>
+	<div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, transformOrigin: '0 0', transform: `translate(${960 - 540 * WS}px,${-WIN.y * WS}px) scale(${WS})`}}>
+		<MLand.Provider value={true}>{children}</MLand.Provider>
+	</div></AbsoluteFill>);
+export const MimoLand: React.FC = () => (<AbsoluteFill style={{background: '#000'}}>
+	<Series>
+		<Series.Sequence durationInFrames={MIMO1_FRAMES}><MLandFrame><Episode5 /></MLandFrame></Series.Sequence>
+		<Series.Sequence durationInFrames={EP02_FRAMES}><MLandFrame><Episode02 /></MLandFrame></Series.Sequence>
+		<Series.Sequence durationInFrames={EP03_FRAMES}><MLandFrame><Episode03 /></MLandFrame></Series.Sequence>
+	</Series>
+</AbsoluteFill>);
 export const MimoYTTest: React.FC = () => (<AbsoluteFill style={{background: '#000'}}>
 	<style>{'svg{overflow:visible}'}</style>
 	<Series>

@@ -373,7 +373,7 @@ const S28: React.FC = () => {
 			<WildSquirrel x={780} y={BY + 8} scale={0.44} pose={{t, age: 1, hold: 0.3, headTurn: 6, ear: 1, tailFlick: 0.5}} />
 			<g transform={`translate(${lerp(640, 330, go)},${lerp(BY + 22, BY - 90, go)}) rotate(${-16 * go})`}><Mimo x={0} y={0} scale={0.5} flip={look > 0.5 || go > 0} pose={{t, age: 1, hold: run ? 0 : 0.3, run, runPh: t * 20, headTurn: 18 * look, ear: 1, tailFlick: 0.7}} /></g>
 		</Stage></Mood></Fade>
-		<AbsoluteFill style={{background: '#000', opacity: black}} />
+		<AbsoluteFill style={{background: '#000', opacity: black, left: -1400, width: 3880}} />
 	</AbsoluteFill>);
 };
 
@@ -393,6 +393,6 @@ export const Episode03: React.FC = () => (
 				<Comp />
 			</Sequence>
 		))}
-		<Img src={staticFile('grain.png')} style={{position: 'absolute', width: 1080, height: 1920, mixBlendMode: 'multiply', opacity: 0.12}} />
+		<Img src={staticFile('grain.png')} style={{position: 'absolute', left: -1400, width: 3880, height: 1920, objectFit: 'cover', mixBlendMode: 'multiply', opacity: 0.12}} />
 	</AbsoluteFill>
 );

@@ -30,17 +30,17 @@ export const SetDefs: React.FC = () => (
 
 const Wall: React.FC<{h?: number; cool?: boolean}> = ({h = 1420, cool}) => (
 	<g>
-		<rect width={1080} height={h} fill={cool ? 'url(#sWallCool)' : 'url(#sWall)'} />
-		<rect width={1080} height={h} fill="url(#sSprig)" opacity={0.5} />
-		<rect width={1080} height={h} fill="url(#sLight)" />
+		<rect x={-1400} width={3880} height={h} fill={cool ? 'url(#sWallCool)' : 'url(#sWall)'} />
+		<rect x={-1400} width={3880} height={h} fill="url(#sSprig)" opacity={0.5} />
+		<rect x={-1400} width={3880} height={h} fill="url(#sLight)" />
 	</g>
 );
 const Floor: React.FC<{y?: number}> = ({y = 1420}) => (
 	<g>
-		<rect y={y} width={1080} height={1920 - y} fill="url(#sFloor)" />
-		{[38, 88, 152, 232, 330, 448].map((d, i) => <path key={d} d={`M 0,${y + d} H 1080`} stroke="#7e4f2a" strokeWidth={1.6} opacity={0.3 + i * 0.03} />)}
-		<rect y={y - 16} width={1080} height={18} fill="#8c5a33" />
-		<rect y={y} width={1080} height={14} fill="#2a160a" opacity={0.2} filter="url(#sB4)" />
+		<rect x={-1400} y={y} width={3880} height={2700 - y} fill="url(#sFloor)" />
+		{[38, 88, 152, 232, 330, 448].map((d, i) => <path key={d} d={`M -1400,${y + d} H 2480`} stroke="#7e4f2a" strokeWidth={1.6} opacity={0.3 + i * 0.03} />)}
+		<rect x={-1400} y={y - 16} width={3880} height={18} fill="#8c5a33" />
+		<rect x={-1400} y={y} width={3880} height={14} fill="#2a160a" opacity={0.2} filter="url(#sB4)" />
 	</g>
 );
 
@@ -135,11 +135,11 @@ export const Hallway: React.FC = () => (
 	<g>
 		<SetDefs />
 		<Wall cool />
-		<rect x={0} y={1100} width={1080} height={320} fill="#cdb894" opacity={0.6} />
-		<path d="M 0,1100 H 1080" stroke="#8c6a46" strokeWidth={8} />
+		<rect x={-1400} y={1100} width={3880} height={320} fill="#cdb894" opacity={0.6} />
+		<path d="M -1400,1100 H 2480" stroke="#8c6a46" strokeWidth={8} />
 		<g><rect x={90} y={360} width={240} height={360} rx={120} fill="#c9dbe6" stroke="#8a6a46" strokeWidth={10} /><ellipse cx={180} cy={480} rx={50} ry={90} fill="#fff" opacity={0.4} filter="url(#sB12)" /></g>
 		<Floor />
-		<rect x={0} y={1600} width={1080} height={320} fill="#6a3f22" opacity={0.15} />
+		<rect x={-1400} y={1600} width={3880} height={320} fill="#6a3f22" opacity={0.15} />
 	</g>
 );
 
@@ -194,10 +194,10 @@ export const JacketPocketFront: React.FC<{bulge?: number}> = ({bulge = 0}) => (
 
 export const DiningTable: React.FC<{y?: number}> = ({y = 1480}) => (
 	<g>
-		<rect x={-20} y={y} width={1120} height={2600 - y} fill="url(#sCloth)" />
-		<path d={`M -20,${y} H 1100`} stroke="#c9b28a" strokeWidth={3} />
-		{Array.from({length: 12}, (_, i) => <path key={i} d={`M ${i * 96},${y + 10} V 2600`} stroke="#d8c6a6" strokeWidth={2} opacity={0.5} />)}
-		<rect x={-20} y={y} width={1120} height={30} fill="#000" opacity={0.08} filter="url(#sB4)" />
+		<rect x={-1400} y={y} width={3880} height={2600 - y} fill="url(#sCloth)" />
+		<path d={`M -1400,${y} H 2480`} stroke="#c9b28a" strokeWidth={3} />
+		{Array.from({length: 40}, (_, i) => <path key={i} d={`M ${-1400 + i * 96},${y + 10} V 2600`} stroke="#d8c6a6" strokeWidth={2} opacity={0.5} />)}
+		<rect x={-1400} y={y} width={3880} height={30} fill="#000" opacity={0.08} filter="url(#sB4)" />
 		{/* rice platter, salad, bread, tea */}
 		<ellipse cx={540} cy={y + 150} rx={170} ry={46} fill="#e9e4da" stroke="#9a8f7e" strokeWidth={1.6} />
 		<ellipse cx={540} cy={y + 132} rx={140} ry={42} fill="#f6eed8" /><ellipse cx={540} cy={y + 120} rx={100} ry={30} fill="#efdcae" />

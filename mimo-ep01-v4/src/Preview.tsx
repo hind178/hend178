@@ -70,7 +70,7 @@ export const Preview: React.FC = () => (
 	<AbsoluteFill style={{background: '#f1e1c3'}}>
 		<Sequence durationInFrames={Math.round(4.5 * FPS) + 9}><ShotVisit /></Sequence>
 		<Sequence from={Math.round(4.5 * FPS)}><Fade><ShotNibble /></Fade></Sequence>
-		<Img src={staticFile('grain.png')} style={{position: 'absolute', width: 1080, height: 1920, mixBlendMode: 'multiply', opacity: 0.16}} />
+		<Img src={staticFile('grain.png')} style={{position: 'absolute', left: -1400, width: 3880, height: 1920, objectFit: 'cover', mixBlendMode: 'multiply', opacity: 0.16}} />
 		<AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(110,70,40,0.22))'}} />
 		<Audio src={staticFile('audio/Mimo_EP01.mp3')} startFrom={Math.round(START * FPS)} endAt={Math.round((START + 10) * FPS)} />
 	</AbsoluteFill>

@@ -39,7 +39,7 @@ import {HZPTest} from './hzp/Test';
 import {HZPEP01, HZP1_FRAMES} from './hzp/EP01';
 import {HZPEP02, HZP2_FRAMES} from './hzp/EP02';
 import {HairTest} from './hindC/HairTest';
-import {MimoYTTest, MimoCoverYT} from './MimoYT';
+import {MimoYTTest, MimoCoverYT, MimoLand} from './MimoYT';
 import {HZPYT, HZPYT_FRAMES, HZPCoverYT} from './hzp/YT';
 import {ZFriendEP01, ZFriendEP02, ZFriendYT, ZF1_FRAMES, ZF2_FRAMES, ZFYT_FRAMES} from './zahraa/ZFriend';
 import {ZahraaEP01, ZE1_FRAMES} from './zahraa/ZahraaEP01';
@@ -86,7 +86,8 @@ export const Root: React.FC = () => (
 		<Composition id="HZPYT" component={HZPYT} durationInFrames={HZPYT_FRAMES} fps={30} width={1920} height={1080} />
 		<Composition id="HZPCoverYT" component={HZPCoverYT} durationInFrames={1} fps={30} width={1920} height={1080} />
 		<Composition id="HairTest" component={HairTest} durationInFrames={1} fps={30} width={2400} height={1500} />
-		<Composition id="MimoYTTest" component={MimoYTTest} durationInFrames={2928 + 3669 + 2951} fps={30} width={1920} height={1080} />
+		<Composition id="MimoLand" component={MimoLand} durationInFrames={2928 + 3669 + 2951} fps={30} width={1920} height={1080} />
+			<Composition id="MimoYTTest" component={MimoYTTest} durationInFrames={2928 + 3669 + 2951} fps={30} width={1920} height={1080} />
 		<Composition id="MimoCoverYT" component={MimoCoverYT as any} durationInFrames={2928} fps={30} width={1920} height={1080} />
 		<Composition id="HZPTest" component={HZPTest} durationInFrames={300} fps={30} width={1080} height={1920} defaultProps={{v: 0}} />
 		<Composition id="ZFriendEP01" component={ZFriendEP01} durationInFrames={ZF1_FRAMES} fps={30} width={1080} height={1920} />

@@ -66,7 +66,7 @@ const A: React.FC = () => {
 	const t = useT();
 	return (<Mood mood="nostalgia"><Stage s={ez(t, 0, 5.6, 1, 1.07)} fy={900}>
 		<g style={{filter: 'blur(4px)'}}><LivingRoom4 t={t} evening={0.7} tvImg={TV2} /></g>
-		<rect width={1080} height={1920} fill="#2a1a10" opacity={0.25} />
+		<rect x={-1400} width={3880} height={1920} fill="#2a1a10" opacity={0.25} />
 		<Bust who="hind" x={560} y={1228} scale={1.95} t={t} gx={-5} gy={-2} smile={0.55 + 0.2 * ez(t, 2, 3, 0, 1)} browUp={2} tilt={-2} />
 		<TVLight t={t} x={180} y={900} r={420} />
 	</Stage></Mood>);
@@ -84,7 +84,7 @@ const C_: React.FC = () => {
 	const t = useT();
 	const k = ez(t, 0, 3, 0, 1);
 	return (<Fade><Mood mood="nostalgia"><Stage>
-		<rect width={1080} height={1920} fill="#21160f" />
+		<rect x={-1400} width={3880} height={1920} fill="#21160f" />
 		<rect x={60} y={380} width={960} height={1060} rx={90} fill="#4e3420" stroke="#2a180c" strokeWidth={6} />
 		<clipPath id="scr4"><rect x={130} y={450} width={820} height={920} rx={70} /></clipPath>
 		<g clipPath="url(#scr4)">
@@ -102,7 +102,7 @@ const D: React.FC = () => {
 	const b = ez(t, 1.8, 2.6, 0, 1);
 	return (<Fade><Mood mood="nostalgia"><Stage s={ez(t, 0, 7.6, 1, 1.05)} fy={900}>
 		<g style={{filter: 'blur(4px)'}}><LivingRoom4 t={t} evening={0.8} tvImg={TV2} /></g>
-		<rect width={1080} height={1920} fill="#2a1a10" opacity={0.3} />
+		<rect x={-1400} width={3880} height={1920} fill="#2a1a10" opacity={0.3} />
 		<Bust who="hind" x={430} y={1470} scale={1.3} t={t} gx={lerp(-5, 6, b)} gy={lerp(0, -6, b)} smile={0.5 + 0.5 * ez(t, 4.5, 5.2, 0, 1)} browUp={3 * b} tilt={lerp(-2, 3, b)} />
 		<TVLight t={t} x={60} y={1050} r={380} />
 		<Bubble x={790} y={500} r={220} op={b} from={[600, 860]}>
@@ -373,7 +373,7 @@ const R4: React.FC = () => {
 			<Father only="armL" x={DAD.x} y={DAD.y} scale={DAD.s} pose={{t, armR, armL: [8, -45]}} />
 			<g transform={`translate(${hR[0]},${hR[1] + 14}) scale(${JS})`}><JacketPocketFront bulge={1 + wiggle * 0.5} /></g>
 		</Stage></Mood>
-		<AbsoluteFill style={{background: '#000', opacity: black}} />
+		<AbsoluteFill style={{background: '#000', opacity: black, left: -1400, width: 3880}} />
 	</AbsoluteFill>);
 };
 
@@ -396,6 +396,6 @@ export const Episode5: React.FC = () => (
 				{i === 17 ? <Fade><Comp /></Fade> : <Comp />}
 			</Sequence>
 		))}
-		<Img src={staticFile('grain.png')} style={{position: 'absolute', width: 1080, height: 1920, mixBlendMode: 'multiply', opacity: 0.12}} />
+		<Img src={staticFile('grain.png')} style={{position: 'absolute', left: -1400, width: 3880, height: 1920, objectFit: 'cover', mixBlendMode: 'multiply', opacity: 0.12}} />
 	</AbsoluteFill>
 );

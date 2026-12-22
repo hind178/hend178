@@ -404,7 +404,7 @@ const S31: React.FC = () => {
 			<g style={{filter: 'blur(3px)'}}><WinterBrotherRoom t={t} /></g>
 			<Hind34 x={500} y={1300} s={1.5} P={{t, gx: 4 + 2 * Math.sin(t * 0.5), gy: 3, browIn: 9, browUp: 2, smile: 0, headTilt: -3, blink: blinkAt(t, 1), near: mixA(N_REST, N_CHEST, ez(t, 1, 2.2, 0, 1)), far: F_REST}} />
 		</Stage></Mood></Fade>
-		<AbsoluteFill style={{background: '#000', opacity: black}} />
+		<AbsoluteFill style={{background: '#000', opacity: black, left: -1400, width: 3880}} />
 	</AbsoluteFill>);
 };
 
@@ -425,6 +425,6 @@ export const Episode02: React.FC = () => (
 				<Comp />
 			</Sequence>
 		))}
-		<Img src={staticFile('grain.png')} style={{position: 'absolute', width: 1080, height: 1920, mixBlendMode: 'multiply', opacity: 0.12}} />
+		<Img src={staticFile('grain.png')} style={{position: 'absolute', left: -1400, width: 3880, height: 1920, objectFit: 'cover', mixBlendMode: 'multiply', opacity: 0.12}} />
 	</AbsoluteFill>
 );

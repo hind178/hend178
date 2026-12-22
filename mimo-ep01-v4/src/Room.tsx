@@ -92,9 +92,9 @@ export const Wardrobe: React.FC<{x0: number; top: number; w: number; bottom: num
 export const RoomWide: React.FC = () => (
 	<g>
 		<RoomDefs />
-		<rect width={1080} height={1440} fill="url(#rWall)" />
-		<rect width={1080} height={1440} fill="url(#rSprig)" opacity={0.55} />
-		<rect width={1080} height={1440} fill="url(#rWallLight)" />
+		<rect x={-1400} width={3880} height={1440} fill="url(#rWall)" />
+		<rect x={-1400} width={3880} height={1440} fill="url(#rSprig)" opacity={0.55} />
+		<rect x={-1400} width={3880} height={1440} fill="url(#rWallLight)" />
 		{/* window */}
 		<rect x={70} y={250} width={320} height={470} rx={10} fill="url(#rSky)" />
 		<ellipse cx={170} cy={360} rx={70} ry={20} fill="#fff" opacity={0.75} filter="url(#rB4)" />
@@ -115,13 +115,13 @@ export const RoomWide: React.FC = () => (
 		<rect x={470} y={330} width={110} height={140} rx={4} fill="#f1e6d1" stroke="#6b4a2f" strokeWidth={9} />
 		<path d="M 482,452 L 512,392 L 536,432 L 552,412 L 570,452 Z" fill="#93b27e" /><circle cx={556} cy={374} r={11} fill="#f1b96a" />
 		{/* floor */}
-		<rect y={1420} width={1080} height={500} fill="url(#rFloor)" />
-		{[1458, 1508, 1572, 1652, 1750, 1868].map((y, i) => <path key={y} d={`M 0,${y} H 1080`} stroke="#7e4f2a" strokeWidth={1.6} opacity={0.35 + i * 0.03} />)}
+		<rect x={-1400} y={1420} width={3880} height={1300} fill="url(#rFloor)" />
+		{[1458, 1508, 1572, 1652, 1750, 1868].map((y, i) => <path key={y} d={`M -1400,${y} H 2480`} stroke="#7e4f2a" strokeWidth={1.6} opacity={0.35 + i * 0.03} />)}
 		{[[1420, 1458], [1458, 1508], [1508, 1572], [1572, 1652], [1652, 1750], [1750, 1868]].map(([a, b], i) => (
 			[0, 1, 2].map((j) => { const x = ((i * 337 + j * 401) % 1000) + 40; return <path key={`${i}${j}`} d={`M ${x},${a} V ${b}`} stroke="#7e4f2a" strokeWidth={1.4} opacity={0.3} />; })
 		))}
-		<rect y={1404} width={1080} height={20} fill="#8c5a33" />
-		<rect y={1422} width={1080} height={14} fill="#2a160a" opacity={0.2} filter="url(#rB4)" />
+		<rect x={-1400} y={1404} width={3880} height={20} fill="#8c5a33" />
+		<rect x={-1400} y={1422} width={3880} height={14} fill="#2a160a" opacity={0.2} filter="url(#rB4)" />
 		{/* brother's bed */}
 		<ellipse cx={140} cy={1478} rx={240} ry={18} fill="#2a160a" opacity={0.3} filter="url(#rB12)" />
 		<rect x={-40} y={1100} width={44} height={390} fill="#7e4a24" />
@@ -150,12 +150,12 @@ export const RoomWide: React.FC = () => (
 export const CloseBg: React.FC = () => (
 	<g>
 		<RoomDefs />
-		<rect width={1080} height={1920} fill="url(#rWall)" />
-		<rect width={1080} height={1920} fill="url(#rSprig)" opacity={0.4} filter="url(#rB4)" />
+		<rect x={-1400} width={3880} height={1920} fill="url(#rWall)" />
+		<rect x={-1400} width={3880} height={1920} fill="url(#rSprig)" opacity={0.4} filter="url(#rB4)" />
 		<rect x={-60} y={100} width={420} height={640} fill="#bcd8ee" filter="url(#rB30)" />
 		<path d="M -80,80 C -30,400 -50,620 -10,760 L -100,760 Z" fill="#d78f86" filter="url(#rB30)" />
 		<circle cx={760} cy={320} r={110} fill="#fff3d8" opacity={0.7} filter="url(#rB30)" />
 		<circle cx={260} cy={980} r={70} fill="#fff3d8" opacity={0.5} filter="url(#rB30)" />
-		<rect width={1080} height={1920} fill="url(#rWallLight)" />
+		<rect x={-1400} width={3880} height={1920} fill="url(#rWallLight)" />
 	</g>
 );

@@ -39,7 +39,7 @@ export const SnowyHouse: React.FC<{t: number; mimo?: boolean}> = ({t, mimo = tru
 			<linearGradient id="eWall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#b9a487" /><stop offset="1" stopColor="#d9c6a6" /></linearGradient>
 			<radialGradient id="eWarm" cx="0.5" cy="0.5" r="0.6"><stop offset="0" stopColor="#ffd98f" /><stop offset="1" stopColor="#e89a4a" /></radialGradient>
 		</defs>
-		<rect width={1080} height={1920} fill="url(#eNight)" />
+		<rect x={-1400} width={3880} height={1920} fill="url(#eNight)" />
 		<circle cx={860} cy={260} r={60} fill="#f6f1dc" opacity={0.9} /><circle cx={860} cy={260} r={140} fill="#f6f1dc" opacity={0.12} filter="url(#sB30)" />
 		<rect x={80} y={520} width={920} height={1100} fill="url(#eWall)" stroke="#5a4630" strokeWidth={3} />
 		{Array.from({length: 14}, (_, i) => <path key={i} d={`M 80,${560 + i * 76} H 1000`} stroke="#9a8466" strokeWidth={2} opacity={0.4} />)}
@@ -54,10 +54,10 @@ export const SnowyHouse: React.FC<{t: number; mimo?: boolean}> = ({t, mimo = tru
 		<path d="M 316,1242 C 420,1222 660,1222 764,1242 L 764,1252 L 316,1252 Z" fill="#fbfdff" />
 		{/* Mimo curled on the inner sill, warm */}
 		{mimo && <g transform="translate(600,1228) scale(0.42)" opacity={0.9}><path d="M -90,0 C -100,-80 -20,-130 50,-110 C 120,-90 130,-20 100,0 Z" fill="#7a3a1c" /><path d="M -90,0 C -150,-40 -150,-140 -70,-150 C -20,-150 -10,-100 -40,-70" fill="#8a4520" /></g>}
-		<rect x={0} y={1600} width={1080} height={320} fill="#eef3fa" />
-		<path d="M 0,1600 C 200,1570 400,1590 560,1580 C 760,1570 900,1590 1080,1580 L 1080,1620 L 0,1620 Z" fill="#fbfdff" />
+		<rect x={-1400} y={1600} width={3880} height={320} fill="#eef3fa" />
+		<path d="M -1400,1590 C -600,1570 0,1600 200,1570 C 400,1590 560,1580 760,1570 C 900,1590 1080,1580 1500,1585 L 2480,1580 L 2480,1620 L -1400,1620 Z" fill="#fbfdff" />
 		<ellipse cx={540} cy={1640} rx={260} ry={30} fill="#ffcf8a" opacity={0.25} filter="url(#sB12)" />
-		<Snow t={t} x={0} y={0} w={1080} h={1920} n={140} seed={7} />
+		<Snow t={t} x={-1400} y={0} w={3880} h={1920} n={420} seed={7} />
 	</g>
 );
 
@@ -67,9 +67,9 @@ export const HouseInside: React.FC<{t: number; empty?: boolean}> = ({t}) => (
 		<defs>
 			<radialGradient id="hiDark" cx="0.5" cy="0.45" r="0.6"><stop offset="0" stopColor="#5a3a22" /><stop offset="1" stopColor="#1e120a" /></radialGradient>
 		</defs>
-		<rect width={1080} height={1920} fill="#b97b48" />
+		<rect x={-1400} width={3880} height={1920} fill="#b97b48" />
 		{Array.from({length: 9}, (_, i) => <path key={i} d={`M ${i * 130 - 20},0 V 1920`} stroke="#8a5530" strokeWidth={4} opacity={0.5} />)}
-		{Array.from({length: 20}, (_, i) => <path key={i} d={`M ${rnd(i, 1) * 1080},${rnd(i, 2) * 1920} c 20,60 -10,120 10,180`} stroke="#8a5530" strokeWidth={2} opacity={0.35} fill="none" />)}
+		{Array.from({length: 60}, (_, i) => <path key={i} d={`M ${-1400 + rnd(i, 1) * 3880},${rnd(i, 2) * 1920} c 20,60 -10,120 10,180`} stroke="#8a5530" strokeWidth={2} opacity={0.35} fill="none" />)}
 		<circle cx={540} cy={900} r={420} fill="url(#hiDark)" stroke="#4a2812" strokeWidth={14} />
 		<path d="M 150,900 A 390 390 0 0 1 930,900" stroke="#d6a271" strokeWidth={14} fill="none" opacity={0.6} />
 		<clipPath id="hiHole"><circle cx={540} cy={900} r={410} /></clipPath>

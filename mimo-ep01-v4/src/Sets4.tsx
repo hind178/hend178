@@ -15,25 +15,27 @@ const FILTER: Record<MoodName, string> = {
 	suspense: 'brightness(0.82) contrast(1.12) saturate(0.8)',
 	night: 'brightness(0.86) saturate(0.92)',
 };
-export const Mood: React.FC<{mood: MoodName; children: React.ReactNode; fx?: number; fy?: number; k?: number}> = ({mood, children, fx = 540, fy = 900, k = 1}) => (
+export const MLand = React.createContext(false);
+const W = (l: boolean): React.CSSProperties => (l ? {left: -1400, width: 3880, right: 'auto'} : {});
+export const Mood: React.FC<{mood: MoodName; children: React.ReactNode; fx?: number; fy?: number; k?: number}> = ({mood, children, fx = 540, fy = 900, k = 1}) => {const l = React.useContext(MLand); return (
 	<AbsoluteFill>
 		<AbsoluteFill style={{filter: FILTER[mood]}}>{children}</AbsoluteFill>
-		{mood === 'nostalgia' && <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 40%, rgba(255,226,170,0.25), rgba(120,70,30,0.35) 100%)', mixBlendMode: 'soft-light'}} />}
-		{mood === 'happy' && <AbsoluteFill style={{background: 'radial-gradient(ellipse at 35% 25%, rgba(255,236,190,0.35), transparent 60%)', mixBlendMode: 'screen'}} />}
-		{mood === 'worry' && <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(70,100,150,0.22), rgba(40,60,90,0.3))', mixBlendMode: 'multiply'}} />}
-		{mood === 'night' && <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(40,50,110,0.25), rgba(30,30,60,0.2))', mixBlendMode: 'multiply'}} />}
-		{mood === 'suspense' && <AbsoluteFill style={{background: `radial-gradient(circle at ${fx}px ${fy}px, transparent ${320 * k}px, rgba(8,4,2,0.55) ${900 * k}px)`}} />}
-		<AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(60,35,20,0.32))'}} />
+		{mood === 'nostalgia' && <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 40%, rgba(255,226,170,0.25), rgba(120,70,30,0.35) 100%)', mixBlendMode: 'soft-light', ...W(l)}} />}
+		{mood === 'happy' && <AbsoluteFill style={{background: 'radial-gradient(ellipse at 35% 25%, rgba(255,236,190,0.35), transparent 60%)', mixBlendMode: 'screen', ...W(l)}} />}
+		{mood === 'worry' && <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(70,100,150,0.22), rgba(40,60,90,0.3))', mixBlendMode: 'multiply', ...W(l)}} />}
+		{mood === 'night' && <AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(40,50,110,0.25), rgba(30,30,60,0.2))', mixBlendMode: 'multiply', ...W(l)}} />}
+		{mood === 'suspense' && <AbsoluteFill style={{background: `radial-gradient(circle at ${fx}px ${fy}px, transparent ${320 * k}px, rgba(8,4,2,0.55) ${900 * k}px)`, ...(l ? {left: -1400, width: 3880, background: `radial-gradient(circle at ${fx + 1400}px ${fy}px, transparent ${320 * k}px, rgba(8,4,2,0.55) ${900 * k}px)`} : {})}} />}
+		{!l && <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(60,35,20,0.32))'}} />}
 	</AbsoluteFill>
-);
+);};
 
 /* ---------------- shared pieces ---------------- */
 const Wainscot: React.FC<{y?: number}> = ({y = 1130}) => (
 	<g>
-		<rect y={y} width={1080} height={1420 - y} fill="#b98a5e" />
-		<rect y={y} width={1080} height={14} fill="#8c5a33" />
-		{Array.from({length: 6}, (_, i) => <rect key={i} x={24 + i * 178} y={y + 40} width={150} height={1420 - y - 80} rx={6} fill="none" stroke="#8c5a33" strokeWidth={3} opacity={0.7} />)}
-		<rect y={y} width={1080} height={1420 - y} fill="#000" opacity={0.08} />
+		<rect x={-1400} y={y} width={3880} height={1420 - y} fill="#b98a5e" />
+		<rect x={-1400} y={y} width={3880} height={14} fill="#8c5a33" />
+		{Array.from({length: 22}, (_, i) => <rect key={i} x={24 + (i - 8) * 178} y={y + 40} width={150} height={1420 - y - 80} rx={6} fill="none" stroke="#8c5a33" strokeWidth={3} opacity={0.7} />)}
+		<rect x={-1400} y={y} width={3880} height={1420 - y} fill="#000" opacity={0.08} />
 	</g>
 );
 const Lamp: React.FC<{x: number; y: number; on: number}> = ({x, y, on}) => (
@@ -116,8 +118,8 @@ const TeaTable: React.FC<{x: number; y: number}> = ({x, y}) => (
 export const LivingRoom4: React.FC<{t: number; evening?: number; door?: number; tv?: boolean; tvImg?: string; sofa?: boolean; teaTable?: boolean; curtainPull?: number}> = ({t, evening = 0, door = 0, tv = true, tvImg, sofa = true, teaTable = true, curtainPull = 0}) => (
 	<g>
 		<SetDefs />
-		<rect width={1080} height={1430} fill="url(#sWall)" />
-		<rect width={1080} height={1430} fill="url(#sSprig)" opacity={0.5} />
+		<rect x={-1400} width={3880} height={1430} fill="url(#sWall)" />
+		<rect x={-1400} width={3880} height={1430} fill="url(#sSprig)" opacity={0.5} />
 		<Wainscot />
 		{/* window: day sky or dusk */}
 		<g>
@@ -136,8 +138,8 @@ export const LivingRoom4: React.FC<{t: number; evening?: number; door?: number; 
 				<circle cx={px + w / 2} cy={py + h * 0.42} r={w * 0.18} fill="#c9a38a" /><path d={`M ${px + w * 0.25},${py + h - 12} C ${px + w * 0.3},${py + h * 0.62} ${px + w * 0.7},${py + h * 0.62} ${px + w * 0.75},${py + h - 12} Z`} fill="#b08a74" /></g>
 		))}
 		<Door x={820} y={560} open={door} />
-		<rect y={1420} width={1080} height={500} fill="url(#sFloor)" />
-		<rect y={1404} width={1080} height={18} fill="#8c5a33" />
+		<rect x={-1400} y={1420} width={3880} height={1300} fill="url(#sFloor)" />
+		<rect x={-1400} y={1404} width={3880} height={18} fill="#8c5a33" />
 		<PersianRug />
 		<Plant x={70} y={1430} s={1.05} t={t} />
 		<Lamp x={720} y={1000} on={0.35 + 0.65 * evening} />
@@ -145,15 +147,15 @@ export const LivingRoom4: React.FC<{t: number; evening?: number; door?: number; 
 		{sofa && <path d="M 640,1150 C 690,1200 700,1300 690,1440 L 760,1440 C 770,1300 740,1190 700,1140 Z" fill="#d9b48a" stroke="#8a6a46" strokeWidth={1.4} opacity={0.95} />}
 		{tv && <OldTV x={130} y={1270} s={0.8} t={t} img={tvImg} />}
 		{teaTable && <TeaTable x={520} y={1600} />}
-		<rect width={1080} height={1920} fill="#1a1440" opacity={0.18 * evening} />
+		<rect x={-1400} width={3880} height={1920} fill="#1a1440" opacity={0.18 * evening} />
 	</g>
 );
 
 export const DiningRoom: React.FC<{t: number}> = ({t}) => (
 	<g>
 		<SetDefs />
-		<rect width={1080} height={1500} fill="url(#sWall)" />
-		<rect width={1080} height={1500} fill="url(#sSprig)" opacity={0.45} />
+		<rect x={-1400} width={3880} height={1500} fill="url(#sWall)" />
+		<rect x={-1400} width={3880} height={1500} fill="url(#sSprig)" opacity={0.45} />
 		<Wainscot y={1150} />
 		<Window x={70} y={360} w={240} h={380} />
 		{/* vitrine with plates */}
@@ -181,8 +183,8 @@ export const DiningRoom: React.FC<{t: number}> = ({t}) => (
 export const Hallway4: React.FC<{t: number}> = ({t}) => (
 	<g>
 		<SetDefs />
-		<rect width={1080} height={1430} fill="url(#sWallCool)" />
-		<rect width={1080} height={1430} fill="url(#sSprig)" opacity={0.3} />
+		<rect x={-1400} width={3880} height={1430} fill="url(#sWallCool)" />
+		<rect x={-1400} width={3880} height={1430} fill="url(#sSprig)" opacity={0.3} />
 		<Wainscot y={1100} />
 		<g><rect x={90} y={360} width={240} height={360} rx={120} fill="#c9dbe6" stroke="#8a6a46" strokeWidth={10} /><ellipse cx={180} cy={480} rx={50} ry={90} fill="#fff" opacity={0.35} filter="url(#sB12)" /></g>
 		{/* wall sconce: the only warm light */}
@@ -190,8 +192,8 @@ export const Hallway4: React.FC<{t: number}> = ({t}) => (
 		<path d="M 450,600 L 490,600 L 500,540 L 440,540 Z" fill="#f6e2b8" stroke="#a88a5a" strokeWidth={1.4} />
 		<rect x={462} y={600} width={16} height={40} fill="#6e4a1e" />
 		{[[560, 300], [650, 330]].map(([px, py]) => <g key={px}><rect x={px} y={py} width={70} height={90} rx={3} fill="#efe3cc" stroke="#6b4a2f" strokeWidth={6} /><circle cx={px + 35} cy={py + 40} r={14} fill="#c9a38a" /></g>)}
-		<rect y={1420} width={1080} height={500} fill="url(#sFloor)" />
-		<rect y={1404} width={1080} height={18} fill="#8c5a33" />
+		<rect x={-1400} y={1420} width={3880} height={1300} fill="url(#sFloor)" />
+		<rect x={-1400} y={1404} width={3880} height={18} fill="#8c5a33" />
 		<path d="M 300,1460 L 780,1460 L 900,1930 L 180,1930 Z" fill="#7a3a34" stroke="#4a1e1a" strokeWidth={2} />
 		<path d="M 330,1480 L 750,1480 L 860,1910 L 220,1910 Z" fill="none" stroke="#e6c88e" strokeWidth={5} strokeDasharray="14 8" />
 		{/* shoe rack */}
