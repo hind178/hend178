@@ -85,7 +85,7 @@ export const Root: React.FC = () => (
 		<Composition id="HZPEP02" component={HZPEP02} durationInFrames={HZP2_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="HZPYT" component={HZPYT} durationInFrames={HZPYT_FRAMES} fps={30} width={1920} height={1080} />
 		<Composition id="HZPCoverYT" component={HZPCoverYT} durationInFrames={1} fps={30} width={1920} height={1080} />
-		<Composition id="HairTest" component={HairTest} durationInFrames={1} fps={30} width={2000} height={1400} />
+		<Composition id="HairTest" component={HairTest} durationInFrames={1} fps={30} width={2400} height={1500} />
 		<Composition id="MimoYTTest" component={MimoYTTest} durationInFrames={2928 + 3669 + 2951} fps={30} width={1920} height={1080} />
 		<Composition id="MimoCoverYT" component={MimoCoverYT as any} durationInFrames={2928} fps={30} width={1920} height={1080} />
 		<Composition id="HZPTest" component={HZPTest} durationInFrames={300} fps={30} width={1080} height={1920} defaultProps={{v: 0}} />

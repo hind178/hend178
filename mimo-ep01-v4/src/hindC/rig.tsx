@@ -9,7 +9,7 @@ import {hairDefs, hairBackA, hairFrontA, neckA} from './hairAdult.js';
 const MIRROR = 'translate(1000,0) scale(-1,1)';
 const prefixIds = (html: string, p: string) => html.replace(/id="([^"]+)"/g, `id="${p}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${p}$1)`);
 
-export type CharCfg = {key: string; mother?: boolean; swap?: Record<string, string>; head: 'hijabMirror' | 'hijab' | 'male' | 'hair'; hem: number; pockets: boolean; floral?: boolean; shoeBrown?: boolean; young?: boolean; beanie?: string};
+export type CharCfg = {key: string; hairStyle?: string; mother?: boolean; swap?: Record<string, string>; head: 'hijabMirror' | 'hijab' | 'male' | 'hair'; hem: number; pockets: boolean; floral?: boolean; shoeBrown?: boolean; young?: boolean; beanie?: string};
 
 export type Pose = {
 	t: number; p?: number; walk?: number; look?: number; smile?: number; wave?: number;
@@ -39,9 +39,9 @@ export function makeCharacter(cfg: CharCfg) {
 	const AL_U = sw(HIND.armUpper('aL')), AL_L = sw(HIND.armLower('aL')), AR_U = sw(HIND.armUpper('aR')), AR_L = sw(HIND.armLower('aR'));
 	const WATCH = sw(HIND.watch());
 	const floral = cfg.floral ? `<clipPath id="flr"><path d="${HIND.HIJAB_HEAD} ${HIND.FACE_HOLE}" clip-rule="evenodd"/></clipPath><rect x="300" y="100" width="400" height="520" fill="url(#fFloral)" clip-path="url(#flr)" opacity="0.8"/>` : '';
-	const HIJAB = hair ? sw(hairFrontA()) : cfg.head === 'male' ? '' : sw(HIND.hijabFront() + floral + HIND.hijabWrap());
+	const HIJAB = hair ? sw(hairFrontA(cfg.hairStyle)) : cfg.head === 'male' ? '' : sw(HIND.hijabFront() + floral + HIND.hijabWrap());
 	const TAIL = hair || cfg.head === 'male' ? '' : sw(HIND.hijabTail() + (cfg.head === 'hijabMirror' ? HIND.tailBorder() : ''));
-	const BACK = hair ? sw(hairBackA()) : cfg.head === 'male' ? '' : sw(HIND.hijabBack());
+	const BACK = hair ? sw(hairBackA(cfg.hairStyle)) : cfg.head === 'male' ? '' : sw(HIND.hijabBack());
 	const CAP = hair || cfg.head === 'male' ? '' : sw(HIND.underCap());
 	const MALE_PRE = hair ? sw(neckA()) : cfg.head === 'male' ? sw(neck(40) + `<path d="M458,452 L500,500 L542,452 L558,474 L500,522 L442,474 Z" fill="#f4ecdc" stroke="#9a8564" stroke-width="1.6"/>` + ears()) : '';
 	const BEANIE = cfg.beanie ? `<path d="M398,262 C392,170 446,126 500,126 C554,126 608,170 602,262 C570,246 530,240 500,240 C470,240 430,246 398,262 Z" fill="${cfg.beanie}" stroke="#1e2a1a" stroke-width="1.8"/><path d="M394,266 C430,244 570,244 606,266 L606,236 C570,216 430,216 394,236 Z" fill="${cfg.beanie}" stroke="#1e2a1a" stroke-width="1.6" opacity="0.92"/>${[420, 450, 480, 510, 540, 570].map((x) => `<path d="M${x},232 L${x},258" stroke="#1e2a1a" stroke-width="1.4" opacity="0.4"/>`).join('')}<circle cx="500" cy="122" r="22" fill="#f1ead8" stroke="#8a8270" stroke-width="1.4"/>` : '';
@@ -104,7 +104,9 @@ export function makeCharacter(cfg: CharCfg) {
 
 /* the family */
 export const AdultHindHijab = makeCharacter({key: 'hind', head: 'hijabMirror', hem: 990, pockets: false});
-export const AdultHind = makeCharacter({key: 'hindh', head: 'hair', hem: 990, pockets: false});
+export const AdultHind = makeCharacter({key: 'hindh', head: 'hair', hem: 990, pockets: false, hairStyle: 'waves'});
+export const HindHairSide = makeCharacter({key: 'hinds', head: 'hair', hem: 990, pockets: false, hairStyle: 'side'});
+export const HindHairPony = makeCharacter({key: 'hindp', head: 'hair', hem: 990, pockets: false, hairStyle: 'pony'});
 export const Mother = makeCharacter({
 	key: 'mom', head: 'hijab', hem: 1300, pockets: false, floral: true, shoeBrown: true, mother: true,
 	swap: {
