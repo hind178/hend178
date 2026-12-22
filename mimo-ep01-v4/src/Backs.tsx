@@ -1,4 +1,6 @@
 import React from 'react';
+// @ts-ignore
+import {hairDefs, strand} from './hindC/hairAdult.js';
 
 // Back-of-head views for over-the-shoulder shots, drawn in the same technique (gradients, soft shading, fine lines).
 // Local coords: head centre (0,0), shoulders below; ~ 760 wide at scale 1.
@@ -26,10 +28,15 @@ export const HindBack: React.FC<{x: number; y: number; s: number; tilt?: number;
 		<path d={shoulders} fill="url(#hbcard)" stroke="#2c0810" strokeWidth={2} />
 		<path d="M-330,520 C-300,600 -290,660 -290,700 M330,520 C300,600 290,660 290,700" stroke="#3f0d17" strokeWidth={22} opacity={0.4} filter="url(#hbb6)" fill="none" />
 		{[-200, -120, 120, 200].map((cx) => <path key={cx} d={`M${cx},330 c 10,20 10,40 0,60 c -10,20 -10,40 0,60 c 10,20 10,40 0,60 c -10,20 -10,40 0,60 c 10,20 10,40 0,60`} stroke="#5a1622" strokeWidth={3} fill="none" opacity={0.6} />)}
-		<path d="M-60,150 L-62,300 L62,300 L60,150 Z" fill="#e8b89e" />
-		<path d={`M0,-210 C-118,-212 -190,-130 -192,-10 C-196,90 -190,200 -196,320 C-200,420 -190,520 -176,600 C-150,${626 + Math.sin(t * 1.6) * 4} -110,630 -80,612 C-40,632 40,632 80,612 C110,630 150,${626 + Math.sin(t * 1.6 + 1) * 4} 176,600 C190,520 200,420 196,320 C190,200 196,90 192,-10 C190,-130 118,-212 0,-210 Z`}
-			fill="url(#hbhair)" stroke="#24130a" strokeWidth={2.4} />
-		{[-150, -96, -44, 8, 60, 112, 160].map((dx, i) => <path key={dx} d={`M${dx * 0.3},-200 C${dx * 0.8},-90 ${dx},80 ${dx * 0.95},${560 + (i % 2) * 30}`} stroke={i % 2 ? '#2a170d' : '#7a4c30'} strokeWidth={i % 2 ? 2.4 : 5} opacity={0.5} fill="none" />)}
+		<g transform="translate(-500,-330)" dangerouslySetInnerHTML={{__html: hairDefs() + `<path d="M500,118 C404,116 342,188 338,300 C332,450 334,650 350,870 C420,900 580,900 650,870 C666,650 668,450 662,300 C658,188 596,116 500,118 Z" fill="url(#hAd)" stroke="#1f1008" stroke-width="1.8"/>` + [
+			strand([[440,140],[372,320],[340,520],[334,720],[350,900]], 96, 110, {amp: 16, freq: 2.2, ph: 0.4 + t * 0.6, fill: 'url(#hAd)'}),
+			strand([[560,140],[628,320],[660,520],[666,720],[650,900]], 96, 110, {amp: 16, freq: 2.2, ph: 2.4 + t * 0.6, fill: 'url(#hAd)'}),
+			strand([[470,130],[420,320],[404,540],[410,740],[420,940]], 96, 116, {amp: 18, freq: 2.0, ph: 1.2 + t * 0.6, fill: 'url(#hA)'}),
+			strand([[530,130],[580,320],[596,540],[590,740],[580,940]], 96, 116, {amp: 18, freq: 2.0, ph: 3.6 + t * 0.6, fill: 'url(#hA)'}),
+			strand([[506,124],[500,320],[498,560],[504,780],[498,960]], 90, 110, {amp: 16, freq: 2.1, ph: 5.0 + t * 0.6, fill: 'url(#hAl)'}),
+			`<path d="M500,124 C420,122 366,180 360,260 C400,300 600,300 640,260 C634,180 580,122 500,124 Z" fill="url(#hAs)"/>`,
+			`<path d="M540,120 C536,180 530,230 524,300" stroke="#1f1008" stroke-width="2" fill="none" opacity="0.6"/>`,
+		].join('')}} />
 	</g>
 ) : (
 

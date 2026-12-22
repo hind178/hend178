@@ -19,7 +19,7 @@ const crPoint = (p0, p1, p2, p3, t) => {
   const t2 = t * t, t3 = t2 * t;
   return [0, 1].map((k) => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3));
 };
-const sample = (cl, n) => { // Catmull-Rom through the control line
+export const sample = (cl, n) => { // Catmull-Rom through the control line
   const P = [cl[0], ...cl, cl[cl.length - 1]], out = [];
   const seg = cl.length - 1;
   for (let i = 0; i <= n; i++) {
@@ -37,7 +37,7 @@ const smoothClosed = (pts) => { // closed Catmull-Rom → cubic Béziers
   }
   return d + ' Z';
 };
-const smoothOpen = (pts) => {
+export const smoothOpen = (pts) => {
   let d = `M${f(pts[0][0])},${f(pts[0][1])}`;
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
@@ -58,7 +58,7 @@ const strandPts = (cl, w0, w1, amp = 10, freq = 2.2, ph = 0, n = 26) => {
   }
   return {L, R, mid: c.map((p, i) => { const t = i / n; return [p[0] + amp * Math.sin(freq * t * Math.PI * 2 + ph) * Math.min(1, t * 1.8) * 0, p[1]]; })};
 };
-const strand = (cl, w0, w1, opt = {}) => {
+export const strand = (cl, w0, w1, opt = {}) => {
   const {amp = 10, freq = 2.2, ph = 0, fill = 'url(#hA)', line = true} = opt;
   const {L, R} = strandPts(cl, w0, w1, amp, freq, ph);
   const d = smoothClosed([...L, ...R.reverse()]);

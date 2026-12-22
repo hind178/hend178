@@ -1,6 +1,8 @@
 import React from 'react';
 // @ts-ignore
 import {HIND} from './parts.js';
+// @ts-ignore
+import {hairDefs, strand, smoothOpen, sample} from './hairAdult.js';
 import {Seg} from '../kit';
 
 /*
@@ -12,7 +14,22 @@ import {Seg} from '../kit';
 const C = HIND.C;
 /** «Mimo» YouTube cut: Hind without hijab — long wavy brown hair, side part (set false for the original look) */
 export const HAIR34 = true;
-const HA = {base: '#4a2c1c', light: '#7a4c30', dark: '#2a170d', line: '#24130a'};
+const HA = {base: '#4b2c1b', light: '#8a5634', dark: '#2a160c', line: '#1f1008'};
+const H = (html: string) => <g dangerouslySetInnerHTML={{__html: html}} />;
+const CAP34 = 'M 472,330 C 458,232 470,150 532,114 C 602,102 672,150 682,250 C 684,282 676,302 664,312 C 660,266 646,232 622,212 C 598,204 562,206 532,216 C 508,226 492,252 484,330 Z';
+const HAIR34_FRONT = [
+	strand([[480,250],[462,330],[460,420],[470,510],[460,610],[470,720]], 30, 46, {amp: 13, freq: 2.2, ph: 0.4, fill: 'url(#hA)'}),
+	strand([[494,240],[478,330],[478,420],[490,510],[484,620],[494,730]], 24, 38, {amp: 15, freq: 2.0, ph: 2.0, fill: 'url(#hAl)'}),
+	strand([[470,280],[452,350],[446,440],[446,540],[456,640]], 22, 30, {amp: 10, freq: 2.4, ph: 3.4, fill: 'url(#hAd)'}),
+	strand([[664,300],[674,370],[672,450],[678,520]], 20, 26, {amp: 7, freq: 1.8, ph: 1.0, fill: 'url(#hA)'}),
+].join('');
+const HAIR34_CAP = `<path d="${CAP34}" fill="url(#hA)" stroke="${HA.line}" stroke-width="1.8"/><path d="${CAP34}" fill="url(#hAs)"/>` +
+	[[[600,206],[620,160],[660,170]], [[580,206],[570,150],[530,122]], [[560,210],[520,170],[480,180]], [[620,214],[656,230],[676,280]]].map((cl) => `<path d="${smoothOpen(sample(cl, 8))}" fill="none" stroke="${HA.dark}" stroke-width="1.8" opacity="0.5" stroke-linecap="round"/>`).join('') +
+	strand([[606,200],[570,212],[532,236],[500,272],[486,318]], 26, 18, {amp: 3, freq: 1, ph: 0, fill: 'url(#hAl)'});
+const HAIR34_BACK = [
+	strand([[440,330],[410,480],[396,640],[404,800],[396,890]], 70, 88, {amp: 15, freq: 2.2, ph: 0.6, fill: 'url(#hAd)'}),
+	strand([[650,330],[682,480],[694,640],[688,800]], 64, 80, {amp: 14, freq: 2.3, ph: 2.6, fill: 'url(#hAd)'}),
+].join('');
 const DEFS = HIND.defs();
 const CARD = '#7b2232', CARD_SH = '#5a1622', CARD_DEEP = '#3f0d17', CARD_LINE = '#2c0810', CARD_HI = '#9c3c4d';
 
@@ -142,15 +159,14 @@ const Head34: React.FC<{P: Pose34}> = ({P}) => {
 	const eyeP = {gx, gy, open: o * (1 - 0.35 * he)};
 	return (
 		<g>
+			{HAIR34 && H(hairDefs())}
 			{HAIR34 && <defs>
 				<linearGradient id="h34hair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={HA.light} /><stop offset="0.45" stopColor={HA.base} /><stop offset="1" stopColor={HA.dark} /></linearGradient>
 				<linearGradient id="h34neck" x1="0" x2="1"><stop offset="0" stopColor={C.skinShade} /><stop offset="0.6" stopColor={C.skin} /><stop offset="1" stopColor={C.skinShade} /></linearGradient>
 			</defs>}
 			{HAIR34 ? <g>
 				<path d={HEAD_OUT} transform="translate(0,8)" fill="#3a2518" opacity={0.3} filter="url(#blur8)" />
-				<path d={HEAD_OUT} fill="url(#h34hair)" stroke={HA.line} strokeWidth={2.2} />
-				<path d="M 420,200 C 396,280 398,380 424,470 M 452,170 C 430,260 432,360 448,460" stroke={HA.dark} strokeWidth={2.4} fill="none" opacity={0.5} />
-				<path d="M 470,150 C 444,220 440,300 452,380" stroke={HA.light} strokeWidth={6} fill="none" opacity={0.35} />
+				<path d={HEAD_OUT} fill="url(#hAd)" stroke={HA.line} strokeWidth={2} />
 				<path d="M 540,384 L 538,520 L 614,520 L 614,380 Z" fill="url(#h34neck)" stroke={C.skinLine} strokeWidth={1.2} />
 				<path d="M 532,500 C 556,496 574,508 584,530 C 596,506 616,496 646,502 L 654,526 C 628,528 610,542 590,572 C 576,546 556,534 526,528 Z" fill="#fbf5ea" stroke="#c4b08f" strokeWidth={1.6} />
 				<path d="M 544,404 C 566,426 594,428 612,410" stroke={C.skinShade} strokeWidth={10} fill="none" opacity={0.55} filter="url(#blur4)" />
@@ -221,14 +237,8 @@ const Head34: React.FC<{P: Pose34}> = ({P}) => {
 				</g>
 			)}
 			{HAIR34 ? <g>
-				{/* side-parted fringe sweeping over the forehead */}
-				<path d="M 472,330 C 458,232 470,150 532,114 C 602,102 672,150 682,250 C 684,282 676,302 664,312 C 660,266 646,234 624,214 C 600,222 566,232 536,240 C 512,250 494,280 486,330 Z" fill="url(#h34hair)" stroke={HA.line} strokeWidth={2} />
-				<path d="M 622,234 C 600,206 576,190 540,184 M 600,176 C 640,190 664,226 668,270" stroke={HA.light} strokeWidth={5} fill="none" opacity={0.4} />
-				<path d="M 536,266 C 560,230 590,200 630,186" stroke={HA.dark} strokeWidth={2.2} fill="none" opacity={0.55} />
-				{/* near lock falling in front of her shoulder */}
-				<path d="M 470,300 C 456,370 466,440 452,520 C 442,590 440,650 452,712 C 466,720 480,714 486,702 C 484,642 494,584 502,524 C 510,464 498,404 494,344 Z" fill="url(#h34hair)" stroke={HA.line} strokeWidth={1.8} />
-				<path d="M 478,340 C 472,440 466,580 462,700" stroke={HA.dark} strokeWidth={2.2} fill="none" opacity={0.5} />
-				<path d="M 488,380 C 484,480 478,600 474,690" stroke={HA.light} strokeWidth={4} fill="none" opacity={0.3} />
+				{H(HAIR34_FRONT)}
+				{H(HAIR34_CAP)}
 			</g> : <g>
 			{/* white under-cap and hijab front edge */}
 			<path d="M 488,268 C 490,224 526,200 566,200 C 610,200 644,224 652,262 C 634,240 604,228 566,228 C 530,228 504,244 488,268 Z" fill="url(#capGrad)" stroke={C.capShade} strokeWidth={1.2} />
@@ -258,7 +268,7 @@ export const Hind34: React.FC<{x: number; y: number; s: number; P: Pose34; flip?
 				<linearGradient id="h34SleeveFar" x1="0" x2="1"><stop offset="0" stopColor={CARD_DEEP} /><stop offset="0.5" stopColor={CARD_SH} /><stop offset="1" stopColor={CARD} /></linearGradient>
 			</defs>
 			{HAIR34 && <g>
-				<path d="M 392,420 C 372,560 362,700 372,860 C 392,884 436,884 456,868 L 470,500 Z M 656,440 C 694,560 704,700 694,852 C 674,870 642,870 622,858 L 640,500 Z" fill="#3a2316" stroke={HA.line} strokeWidth={2} />
+				{H(hairDefs())}{H(HAIR34_BACK)}
 			</g>}
 			{!HAIR34 && <>
 			{/* hijab tail with woven border, falling behind her near shoulder */}

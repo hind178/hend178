@@ -104,8 +104,8 @@ export function makeCharacter(cfg: CharCfg) {
 
 /* the family */
 export const AdultHindHijab = makeCharacter({key: 'hind', head: 'hijabMirror', hem: 990, pockets: false});
-export const AdultHind = makeCharacter({key: 'hindh', head: 'hair', hem: 990, pockets: false, hairStyle: 'waves'});
-export const HindHairSide = makeCharacter({key: 'hinds', head: 'hair', hem: 990, pockets: false, hairStyle: 'side'});
+export const AdultHind = makeCharacter({key: 'hindh', head: 'hair', hem: 990, pockets: false, hairStyle: 'side'});
+export const HindHairWaves = makeCharacter({key: 'hindw', head: 'hair', hem: 990, pockets: false, hairStyle: 'waves'});
 export const HindHairPony = makeCharacter({key: 'hindp', head: 'hair', hem: 990, pockets: false, hairStyle: 'pony'});
 export const Mother = makeCharacter({
 	key: 'mom', head: 'hijab', hem: 1300, pockets: false, floral: true, shoeBrown: true, mother: true,
