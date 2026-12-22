@@ -34,8 +34,8 @@ function scene(v) {
   // text
   s += `<rect x="0" y="0" width="1920" height="330" fill="url(#thTop)"/>`;
   s += K.text('نيسكو الصغير', 700, 210, 190, { fill: '#F2CC6E', stroke: '#3a1206', sw: 16, font: 'Reem Kufi' });
-  s += `<g transform="rotate(-3 640 330)"><rect x="300" y="265" width="700" height="120" rx="20" fill="#8F3A48" stroke="#F2CC6E" stroke-width="6"/></g>`;
-  s += `<g transform="rotate(-3 640 330)">${K.text('بحجم حبة العدس!', 650, 350, 78, { fill: '#FFF6E2', stroke: '#3a1206', sw: 5, font: 'Reem Kufi' })}</g>`;
+  s += `<g transform="rotate(-3 640 330)"><rect x="400" y="262" width="500" height="126" rx="20" fill="#8F3A48" stroke="#F2CC6E" stroke-width="6"/></g>`;
+  s += `<g transform="rotate(-3 640 330)">${K.text('أمنية الأم', 650, 355, 100, { fill: '#FFF6E2', stroke: '#3a1206', sw: 5, font: 'Reem Kufi' })}</g>`;
   s += `<rect x="1540" y="40" width="340" height="80" rx="40" fill="#25364E" opacity=".9" stroke="#D9B66B" stroke-width="4"/>` + K.text('حكايات جدتي', 1710, 95, 40, { fill: '#D9B66B' });
   s += K.grade({ warm: 0.12, vig: 0.55 });
   return `<defs><linearGradient id="thTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0a04" stop-opacity=".75"/><stop offset="1" stop-color="#1a0a04" stop-opacity="0"/></linearGradient></defs>` + s;
