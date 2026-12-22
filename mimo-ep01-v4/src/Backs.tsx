@@ -17,7 +17,22 @@ const BackDefs: React.FC<{id: string}> = ({id}) => (
 const shoulders = 'M-380,700 C-378,470 -300,330 -170,290 L170,290 C300,330 378,470 380,700 Z';
 
 /* adult Hind from behind: cream hijab dome, wrap falling over the shoulders, burgundy cardigan */
-export const HindBack: React.FC<{x: number; y: number; s: number; tilt?: number; t?: number}> = ({x, y, s, tilt = 0, t = 0}) => (
+/** «Mimo» YouTube cut: Hind from behind without hijab — long wavy brown hair over the cardigan */
+export const HIND_BACK_HAIR = true;
+export const HindBack: React.FC<{x: number; y: number; s: number; tilt?: number; t?: number}> = ({x, y, s, tilt = 0, t = 0}) => HIND_BACK_HAIR ? (
+	<g transform={`translate(${x},${y}) scale(${s}) rotate(${tilt + Math.sin(t * 1.3) * 0.6})`}>
+		<BackDefs id="hb" />
+		<defs><linearGradient id="hbhair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7a4c30" /><stop offset="0.5" stopColor="#4a2c1c" /><stop offset="1" stopColor="#2a170d" /></linearGradient></defs>
+		<path d={shoulders} fill="url(#hbcard)" stroke="#2c0810" strokeWidth={2} />
+		<path d="M-330,520 C-300,600 -290,660 -290,700 M330,520 C300,600 290,660 290,700" stroke="#3f0d17" strokeWidth={22} opacity={0.4} filter="url(#hbb6)" fill="none" />
+		{[-200, -120, 120, 200].map((cx) => <path key={cx} d={`M${cx},330 c 10,20 10,40 0,60 c -10,20 -10,40 0,60 c 10,20 10,40 0,60 c -10,20 -10,40 0,60 c 10,20 10,40 0,60`} stroke="#5a1622" strokeWidth={3} fill="none" opacity={0.6} />)}
+		<path d="M-60,150 L-62,300 L62,300 L60,150 Z" fill="#e8b89e" />
+		<path d={`M0,-210 C-118,-212 -190,-130 -192,-10 C-196,90 -190,200 -196,320 C-200,420 -190,520 -176,600 C-150,${626 + Math.sin(t * 1.6) * 4} -110,630 -80,612 C-40,632 40,632 80,612 C110,630 150,${626 + Math.sin(t * 1.6 + 1) * 4} 176,600 C190,520 200,420 196,320 C190,200 196,90 192,-10 C190,-130 118,-212 0,-210 Z`}
+			fill="url(#hbhair)" stroke="#24130a" strokeWidth={2.4} />
+		{[-150, -96, -44, 8, 60, 112, 160].map((dx, i) => <path key={dx} d={`M${dx * 0.3},-200 C${dx * 0.8},-90 ${dx},80 ${dx * 0.95},${560 + (i % 2) * 30}`} stroke={i % 2 ? '#2a170d' : '#7a4c30'} strokeWidth={i % 2 ? 2.4 : 5} opacity={0.5} fill="none" />)}
+	</g>
+) : (
+
 	<g transform={`translate(${x},${y}) scale(${s}) rotate(${tilt + Math.sin(t * 1.3) * 0.6})`}>
 		<BackDefs id="hb" />
 		<path d={shoulders} fill="url(#hbcard)" stroke="#2c0810" strokeWidth={2} />

@@ -1,6 +1,7 @@
 import React from 'react';
 // @ts-ignore — plain JS generator module (approved design C, original Hind drawing code)
 import {HIND} from './parts.js';
+import {AdultHind} from './rig';
 
 const DEFS = HIND.defs();
 const MIRROR = 'translate(1000,0) scale(-1,1)';
@@ -33,7 +34,10 @@ const blinkAt = (t: number) => {
 };
 
 // x, y = point between her feet on the floor; scale 1 = 1735 px tall
-export const HindC: React.FC<{x: number; y: number; scale: number; pose: HindCPose}> = ({x, y, scale, pose}) => {
+/** «Mimo» YouTube cut: Hind without hijab — the family rig with long hair stands in for this drawing */
+export const HINDC_HAIR = true;
+export const HindC: React.FC<{x: number; y: number; scale: number; pose: HindCPose}> = (pr) => HINDC_HAIR ? <AdultHind {...pr} /> : <HindCHijab {...pr} />;
+const HindCHijab: React.FC<{x: number; y: number; scale: number; pose: HindCPose}> = ({x, y, scale, pose}) => {
 	const {t, p = 0, walk = 0, look = 0, smile = 0, wave = 0} = pose;
 	const s = Math.sin(p);
 	const liftL = Math.max(0, s) * walk, liftR = Math.max(0, -s) * walk;
