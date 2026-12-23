@@ -269,7 +269,8 @@ export const Z: React.FC<ZProps> = (p) => {
 		if (chairSit) {
 			const ky = hipY + hd * 0.38;
 			return (<g>
-				{cf.garment === 'trousers' && <><path d={limb(-hw * 0.5, hipY, -hw * 0.55, ky, hw * 0.46, hw * 0.4)} fill={cf.low} /><path d={limb(hw * 0.5, hipY, hw * 0.55, ky, hw * 0.46, hw * 0.4)} fill={cf.lowS} />
+				{cf.garment === 'trousers' && <><path d={limb(-hw * 0.55, ky, -hw * 0.52, -18, hw * 0.38, hw * 0.3)} fill={cf.low} /><path d={limb(hw * 0.55, ky, hw * 0.52, -18, hw * 0.38, hw * 0.3)} fill={cf.lowS} /><ellipse cx={-hw * 0.5} cy={ky - hd * 0.04} rx={hw * 0.52} ry={hd * 0.3} fill={cf.low} /><ellipse cx={hw * 0.5} cy={ky - hd * 0.04} rx={hw * 0.52} ry={hd * 0.3} fill={cf.lowS} /><path d={`M${-hw * 0.9},${ky + hd * 0.12} Q0,${ky + hd * 0.3} ${hw * 0.9},${ky + hd * 0.12}`} stroke={mix(cf.lowS, '#000000', 0.15)} strokeWidth={4} fill="none" opacity={0.5} />
+				<path d={limb(-hw * 0.5, hipY, -hw * 0.55, ky, hw * 0.46, hw * 0.4)} fill={cf.low} /><path d={limb(hw * 0.5, hipY, hw * 0.55, ky, hw * 0.46, hw * 0.4)} fill={cf.lowS} />
 					<path d={limb(-hw * 0.55, ky, -hw * 0.52, -18, hw * 0.38, hw * 0.3)} fill={cf.low} /><path d={limb(hw * 0.55, ky, hw * 0.52, -18, hw * 0.38, hw * 0.3)} fill={cf.lowS} />
 					{legStripe(-hw * 0.55, ky, -hw * 0.52, -30, hw * 0.3, hw * 0.24, -1, 'ls1')}{legStripe(hw * 0.55, ky, hw * 0.52, -30, hw * 0.3, hw * 0.24, 1, 'ls2')}</>}
 				{cf.kid && cf.garment === 'dress' && <><path d={limb(-hw * 0.4, hemY - 10, -hw * 0.45, -16, hw * 0.24, hw * 0.21)} fill={cf.tights ?? skin} /><path d={limb(hw * 0.4, hemY - 10, hw * 0.45, -16, hw * 0.24, hw * 0.21)} fill={cf.tights ? mix(cf.tights, '#000000', 0.06) : skinS} /></>}
