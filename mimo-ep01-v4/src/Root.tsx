@@ -21,6 +21,8 @@ import {LastCallEP03, LC3_FRAMES} from './lastcall/LastCallEP03';
 import {LastCallFilm, FILM_FRAMES} from './lastcall/LastCallFilm';
 import {LastCallThumb} from './lastcall/LastCallThumb';
 import {ZModelSheet} from './zahraa/ModelSheet';
+import {HDSheet} from './hd/Sheet';
+import {HDMomOpts} from './hd/MomOpts';
 import {AModelSheet} from './aseel/ModelSheet';
 import {APlate} from './aseel/APlate';
 import {APoseTest} from './aseel/PoseTest';
@@ -115,6 +117,8 @@ export const Root: React.FC = () => (
 		<Composition id="HHDance" component={HHDance} durationInFrames={HH_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="APlate" component={APlate as any} durationInFrames={1} fps={30} width={4312} height={3080} defaultProps={{name: "aroom_e1"}} />
 		<Composition id="AModelSheet" component={AModelSheet} durationInFrames={30} fps={30} width={2400} height={1700} />
+		<Composition id="HDMomOpts" component={HDMomOpts} durationInFrames={1} fps={30} width={2000} height={1200} />
+		<Composition id="HDSheet" component={HDSheet} durationInFrames={1} fps={30} width={2400} height={1500} />
 		<Composition id="ZModelSheet" component={ZModelSheet} durationInFrames={1} fps={30} width={2400} height={1600} />
 		<Composition id="CastCover" component={CastCover} durationInFrames={1} fps={30} width={1080} height={1920} />
 		<Composition id="CastBanner" component={CastBanner} durationInFrames={1} fps={30} width={1920} height={1080} />
