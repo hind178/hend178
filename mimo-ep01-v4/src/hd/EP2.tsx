@@ -98,20 +98,20 @@ const EP2: Shot[] = [
 		</Cam>;}},
 	/* 9 — in hope: the family arrives at the treatment centre with their bags */
 	{a: 30.98, b: 33.78, x: 0.3, f: (t, lt) => {const go = lt / 2.8;
-		return <Cam fx={L(300, 620, go)} fy={1120} z={1.3}>
+		return <Cam fx={L(380, 540, go)} fy={1120} z={1.3}>
 			<Center t={t} />
-			<Z id="b9f" who="hdDadO" t={t} x={L(-80, 520, go)} y={FLOOR + 40} s={0.9} walk={lt * 5.4} walkAmt={1} turn={0.4} look={[1, 0]} mouth="flat" itemR={<SmallCase />} armR={[4, -4]} seed={3} />
-			<Z id="b9d" who="duaa2" t={t} x={L(100, 700, go)} y={FLOOR + 50} s={0.88} walk={lt * 5.4 + 1} walkAmt={1} turn={0.4} look={[0.8, -0.2]} mouth="soft" seed={7} />
-			<Z id="b9m" who="hdMomO" t={t} x={L(260, 860, go)} y={FLOOR + 40} s={0.9} walk={lt * 5.4 + 2} walkAmt={1} turn={0.4} look={[-0.6, 0.3]} mouth="flat" seed={4} />
+			<Z id="b9f" who="hdDadO" t={t} x={L(60, 440, go)} y={FLOOR + 40} s={0.9} walk={lt * 5.4} walkAmt={1} turn={0.4} look={[1, 0]} mouth="flat" itemR={<SmallCase />} armR={[4, -4]} seed={3} />
+			<Z id="b9d" who="duaa2" t={t} x={L(240, 620, go)} y={FLOOR + 50} s={0.88} walk={lt * 5.4 + 1} walkAmt={1} turn={0.4} look={[0.8, -0.2]} mouth="soft" seed={7} />
+			<Z id="b9m" who="hdMomO" t={t} x={L(400, 780, go)} y={FLOOR + 40} s={0.9} walk={lt * 5.4 + 2} walkAmt={1} turn={0.4} look={[-0.6, 0.3]} mouth="flat" seed={4} />
 			<MoodGrade m="ill" a={0.25} />
 		</Cam>;}},
 	/* 10 — moving from place to place: waiting on a bench, her father brings tea */
-	{a: 33.78, b: 36.12, x: 0.3, f: (t, lt) => {const walk = k(lt, 0, 1.4);
+	{a: 33.78, b: 36.12, x: 0.3, f: (t, lt) => {const walk = Math.min(1, lt / 2.0);
 		return <Cam fx={-200} fy={1100} z={1.45}>
 			<Center t={t} />
 			<Z id="b10d" who="duaa2" t={t} x={-420} y={FLOOR} s={0.88} sit="chair" seatY={-210} look={[L(-0.2, 0.8, walk), 0.4]} mouth="soft" reachR={[-460, 1250]} reachL={[-380, 1250]} seed={7} />
 			<Z id="b10m" who="hdMomO" t={t} x={-620} y={FLOOR} s={0.9} sit="chair" seatY={-210} look={[0.8, 0.5]} turn={0.3} mouth="soft" seed={4} />
-			<Z id="b10f" who="hdDadO" t={t} x={L(200, -180, walk)} y={FLOOR + 30} s={0.9} walk={lt * 5} walkAmt={walk < 1 ? 1 : 0} turn={-0.4} look={[-1, 0.5]} mouth="smile" itemR={<Cup />} armR={[30, -70]} seed={3} />
+			<Z id="b10f" who="hdDadO" t={t} x={L(120, -180, walk)} y={FLOOR + 30} s={0.9} walk={lt * 5} walkAmt={walk < 1 ? 1 : 0} turn={-0.4} look={[-1, 0.5]} mouth="smile" itemR={<Cup />} armR={[30, -70]} seed={3} />
 			<MoodGrade m="ill" a={0.3} />
 		</Cam>;}},
 	/* 11 — «بحسب رسالة حنين»: the letter */

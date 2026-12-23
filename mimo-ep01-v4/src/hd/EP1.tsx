@@ -29,7 +29,7 @@ const walking = (x: number) => (x > 0 && x < 1 ? 1 : 0);
 
 const EP1: Shot[] = [
 	/* 0 — every morning: Haneen walks along the quiet street to her friend's house */
-	{a: 0, b: 5.18, f: (t, lt) => {const x = L(-420, 700, lt / 5.4);
+	{a: 0, b: 5.18, f: (t, lt) => {const x = L(-160, 540, lt / 5.4);
 		return <Cam fx={L(x + 120, x + 120, 0)} fy={1130} z={1.3}>
 			<Street t={t} m="am" />
 			<Z id="a0h" who="han" t={t} x={x} y={FLOOR + 60} s={0.82} walk={lt * 6.4} walkAmt={1} turn={0.45} look={[1, 0.05]} mouth="soft" seed={2} />
@@ -98,7 +98,7 @@ const EP1: Shot[] = [
 			<MoodGrade m="warm" a={0.4} />
 		</Cam>;}},
 	/* 9 — Haneen helps her to her classroom */
-	{a: 38.82, b: 41.88, f: (t, lt) => {const go = k(lt, 0, 3.1), dx = L(300, 860, go), hx = dx - 175;
+	{a: 38.82, b: 41.88, f: (t, lt) => {const go = lt / 3.1, dx = L(420, 820, go), hx = dx - 175;
 		return <Cam fx={L(520, 860, go)} fy={1120} z={1.45}>
 			<School t={t} m="e1" />
 			<Z id="a10d" who="duaa" t={t} x={dx} y={FLOOR + 40} s={0.88} walk={lt * 4.6} walkAmt={0.7} turn={0.4} look={[0.6, 0.35]} lid={0.35} brows={-0.6} tilt={4} mouth="flat" seed={5} />
@@ -119,7 +119,7 @@ const EP1: Shot[] = [
 			<MoodGrade m="warm" a={0.5} />
 		</Cam>;}},
 	/* 13 — the way home (afternoon); Duaa a few steps ahead */
-	{a: 45.84, b: 49.7, f: (t, lt) => {const hx = L(-260, 520, lt / 3.86), dx = L(-30, 1120, k(lt, 0, 3.86) * 0.4 + (lt / 3.86) * 0.6);
+	{a: 45.84, b: 49.7, f: (t, lt) => {const hx = L(-60, 480, lt / 3.86), dx = L(150, 690, lt / 3.86);
 		return <Cam fx={hx + 160} fy={1140} z={1.3}>
 			<Street t={t} m="pm" />
 			<Z id="a13d" who="duaa" t={t} x={dx} y={FLOOR + 60} s={0.78} walk={lt * 6.6} walkAmt={1} turn={0.45} look={[1, 0]} mouth="soft" seed={5} />
@@ -159,7 +159,7 @@ const EP1: Shot[] = [
 			<MoodGrade m="loss" a={0.8} />
 		</Cam>;}},
 	/* 18 — the girl who left with her bag that morning did not come back: Haneen walks home alone */
-	{a: 61.76, b: 65.76, x: 0.45, f: (t, lt) => {const hx = L(80, 760, lt / 4);
+	{a: 61.76, b: 65.76, x: 0.45, f: (t, lt) => {const hx = L(200, 680, lt / 4);
 		return <Cam fx={540} fy={1150} z={1.3}>
 			<Street t={t} m="pm" still={0.7} />
 			<Z id="a18h" who="han" t={t} x={hx} y={FLOOR + 66} s={0.82} walk={lt * 4.2} walkAmt={0.8} turn={0.4} look={[0.5, 0.75]} tilt={5} brows={-0.8} mouth="flat" seed={2} />

@@ -90,7 +90,7 @@ export type ZProps = {
 	itemL?: React.ReactNode; itemR?: React.ReactNode; armsFront?: boolean;
 	blink?: number; mouth?: ZMouth; talk?: number; look?: [number, number]; tilt?: number; turn?: number; brows?: number;
 	tear?: number; blush?: number; pale?: number; lid?: number;
-	walk?: number; walkAmt?: number; sit?: 'chair' | 'floor'; seatY?: number; sitAmt?: number; lean?: number;
+	walk?: number; walkAmt?: number; walkFree?: boolean; sit?: 'chair' | 'floor'; seatY?: number; sitAmt?: number; lean?: number;
 	reachL?: [number, number]; reachR?: [number, number]; // world-space point the hand should reach (two-bone IK)
 	tint?: string; tintA?: number; legsOff?: boolean; front?: React.ReactNode; breathe?: number; seed?: number;
 	part?: 'body' | 'arms'; bagOff?: boolean; // draw only the body (no arms) or only the arms — lets a table sit between them
@@ -201,12 +201,15 @@ export const Z: React.FC<ZProps> = (p) => {
 	const hipY0 = -H * (cf.kid ? 0.44 : 0.48);
 	const seatY = p.seatY ?? (p.sit === 'floor' ? -hd * 0.26 : -H * 0.27);
 	const dyS = p.sit ? (seatY - hipY0) * sitAmt : 0;
-	const bob = walkAmt > 0 ? -Math.abs(Math.cos(walk)) * 7 * walkAmt : 0;
+	// walk phase is locked to how far the character has travelled, so planted feet don't skate
+	const gDir = (turn < 0 ? -1 : 1) * (p.flip ? -1 : 1);
+	const wph = walkAmt > 0 && !p.walkFree ? (-gDir * (x / s) * Math.PI) / (2 * cf.hipW * 0.55) : walk;
+	const bob = walkAmt > 0 ? -Math.abs(Math.sin(wph)) * 9 * walkAmt : 0;
 	const up = dyS + bob;
 	const shY = shoulderY0 + up - br * 1.2, hipY = hipY0 + up;
 	const waistY = shY + (hipY - shY) * (cf.waist ?? 0.72);
 	const sw = cf.shW, hw = cf.hipW, hm = cf.hemW || hw;
-	const sway = Math.sin(t * 1.3 + seed) * 3 + Math.sin(walk) * 10 * walkAmt;
+	const sway = Math.sin(t * 1.3 + seed) * 3 + Math.sin(wph) * 6 * walkAmt;
 	const hemY = -H * cf.hem;
 	const floorSit = p.sit === 'floor' && sitAmt > 0.5, chairSit = p.sit === 'chair' && sitAmt > 0.5;
 	const twoTone = cf.low !== cf.top;
@@ -219,7 +222,7 @@ export const Z: React.FC<ZProps> = (p) => {
 	const torsoD = (cf.garment === 'dress' ? bodice + (floorSit ? skirtFloor : chairSit ? skirtChair : skirtStand) : bodice + topTrousers) +
 		` L${sw + 2},${shY + sw * 0.5} Q${sw + 4},${shY - 2} ${sw * 0.55},${shY - 4} Z`;
 	const skirtOnly = twoTone && cf.garment === 'dress' ? `M${-sw * 0.8},${waistY} ` + (floorSit ? skirtFloor : chairSit ? skirtChair : skirtStand) + ' Z' : null;
-	const swing = Math.sin(walk) * 16 * walkAmt;
+	const swing = Math.sin(wph) * 12 * walkAmt;
 	const asx = sw * 0.84, asy = shY + sw * 0.32;
 	// two-bone IK: returns [shoulder°, elbow°] so the hand centre lands on a world point
 	const ik = (side: number, tw: [number, number]): [number, number] => {
@@ -241,8 +244,10 @@ export const Z: React.FC<ZProps> = (p) => {
 		<Arm sx={-asx} sy={asy} side={-1} a={armR} wrist={p.handR ?? 0} cf={cf} skin={skin} skinS={skinS} item={p.itemR} />
 		<Arm sx={asx} sy={asy} side={1} a={armL} wrist={p.handL ?? 0} cf={cf} skin={skin} skinS={skinS} item={p.itemL} />
 	</>);
-	const fl = walkAmt > 0 ? Math.max(0, Math.sin(walk)) * 14 * walkAmt : 0, fr = walkAmt > 0 ? Math.max(0, -Math.sin(walk)) * 14 * walkAmt : 0;
-	const fxL = hw * 0.42 + Math.sin(walk) * 6 * walkAmt, fxR = -hw * 0.42 - Math.sin(walk) * 6 * walkAmt;
+	// gait: each foot travels along the walking direction and lifts while it swings forward (no skating)
+	const stride = hw * 0.55 * walkAmt;
+	const fl = walkAmt > 0 ? Math.max(0, -Math.cos(wph)) * 22 * walkAmt : 0, fr = walkAmt > 0 ? Math.max(0, Math.cos(wph)) * 22 * walkAmt : 0;
+	const fxL = hw * 0.4 + gDir * Math.sin(wph) * stride, fxR = -hw * 0.4 - gDir * Math.sin(wph) * stride;
 	const shoe = (cx: number, cy: number, dark?: boolean) => (<g>
 		{cf.sock && <rect x={cx - hw * 0.2} y={cy - 34} width={hw * 0.4} height={26} rx={8} fill={cf.sock} />}
 		<path d={`M${cx - hw * 0.4},${cy + 2} Q${cx - hw * 0.42},${cy - 22} ${cx},${cy - 22} Q${cx + hw * 0.42},${cy - 22} ${cx + hw * 0.42},${cy + 2} Z`} fill={dark ? mix(cf.shoe, '#000000', 0.15) : cf.shoe} />
@@ -308,7 +313,7 @@ export const Z: React.FC<ZProps> = (p) => {
 		if (mouth === 'frown') return <path d={`M${mx - mw * 0.7},${mY + 4} Q${mx - mw * 0.1},${mY - 3} ${mx + mw * 0.7},${mY + 2}`} fill="none" stroke="#8e4038" strokeWidth={3.4} strokeLinecap="round" />;
 		return <path d={`M${mx - mw * 0.45},${mY + 1} Q${mx},${mY + 3} ${mx + mw * 0.45},${mY + 1}`} stroke="#8e4038" strokeWidth={3.2} strokeLinecap="round" fill="none" />;
 	};
-	const hairSw = Math.sin(t * 1.4 + seed) * 4 + Math.sin(walk) * 6 * walkAmt;
+	const hairSw = Math.sin(t * 1.4 + seed) * 4 + Math.sin(wph) * 6 * walkAmt;
 	const hairBack = () => {
 		if (cf.hijab) return <path d={`M${-w * 0.68},${-hd * 0.1} C${-w * 0.74},${-hd * 0.86} ${w * 0.74},${-hd * 0.86} ${w * 0.68},${-hd * 0.1} C${w * 0.76},${hd * 0.5} ${sw * 1.05},${hd * 0.8} ${sw * 1.12},${hd * 1.2} Q0,${hd * 1.4} ${-sw * 1.12},${hd * 1.2} C${-sw * 1.05},${hd * 0.8} ${-w * 0.76},${hd * 0.5} ${-w * 0.68},${-hd * 0.1} Z`} fill={cf.hijab[1]} />;
 		if (cf.hairStyle === 'long') {
