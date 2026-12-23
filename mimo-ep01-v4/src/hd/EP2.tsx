@@ -55,8 +55,8 @@ const EP2: Shot[] = [
 		</Cam>;}},
 	/* 4 — «نفس الاسم»: the photo of the first Duaa on the shelf */
 	{a: 17.32, b: 18.6, x: 0.25, f: (t, lt) => <Cam fx={540} fy={960} z={L(1.0, 1.05, k(lt, 0, 1.3))}>
-		<rect x={-200} y={-200} width={1500} height={2400} fill="#e9dcc4" />
-		<rect x={-200} y={1240} width={1500} height={60} fill="#a87e52" /><rect x={-200} y={1300} width={1500} height={900} fill="#8a6446" opacity={0.5} />
+		<rect x={-1100} y={-200} width={3300} height={2400} fill="#e9dcc4" />
+		<rect x={-1100} y={1240} width={3300} height={60} fill="#a87e52" /><rect x={-1100} y={1300} width={3300} height={900} fill="#8a6446" opacity={0.5} />
 		<g transform="translate(540,1000)"><Frame s={4.2} /></g>
 		<MoodGrade m="mem" a={0.6} />
 	</Cam>},
@@ -207,4 +207,5 @@ const EP2: Shot[] = [
 		</Cam>;}},
 ];
 
-export const HDEP02: React.FC = () => <HDEp list={EP2} frames={HD2_FRAMES} />;
+export const HDEP02: React.FC<{land?: boolean}> = ({land}) => <HDEp list={EP2} frames={HD2_FRAMES} land={land} />;
+export const HDYT2: React.FC = () => <HDEP02 land />;

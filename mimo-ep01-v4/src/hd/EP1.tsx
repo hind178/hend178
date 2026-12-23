@@ -128,7 +128,7 @@ const EP1: Shot[] = [
 		</Cam>;}},
 	/* 14 — no impact on screen: the teacher at the gate turns, and runs */
 	{a: 49.7, b: 52.14, x: 0, f: (t, lt) => {const turnT = k(lt, 0.15, 0.45), run = k(lt, 1.2, 2.4);
-		return <Cam fx={L(560, 620, k(lt, 0, 2.4))} fy={1150} z={L(1.9, 1.75, k(lt, 0, 2.4))}>
+		return <Cam fx={L(560, 620, k(lt, 0, 2.4))} fy={1060} z={L(1.9, 1.75, k(lt, 0, 2.4))}>
 			<Yard t={t} />
 			<Z id="a14t" who="teacher" t={t} x={L(540, 1300, run)} y={FLOOR + 30} s={0.9} walk={lt * 9} walkAmt={run > 0 && run < 1 ? 1 : 0} turn={L(-0.4, 0.5, turnT)} look={[L(-0.6, 1, turnT), 0]} brows={-0.2 - turnT * 0.7} reachR={run < 0.05 ? [L(470, 532, k(lt, 0.4, 0.8)), L(1150, 875, k(lt, 0.4, 0.8))] : undefined} mouth="flat" seed={12} />
 			<Grade c="#8a9aa6" a={0.18} mode="color" />
@@ -244,4 +244,5 @@ const EP1: Shot[] = [
 		</Cam>;}},
 ];
 
-export const HDEP01: React.FC = () => <HDEp list={EP1} frames={HD1_FRAMES} />;
+export const HDEP01: React.FC<{land?: boolean}> = ({land}) => <HDEp list={EP1} frames={HD1_FRAMES} land={land} />;
+export const HDYT1: React.FC = () => <HDEP01 land />;

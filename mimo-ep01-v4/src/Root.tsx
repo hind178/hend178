@@ -24,8 +24,9 @@ import {ZModelSheet} from './zahraa/ModelSheet';
 import {HDSheet} from './hd/Sheet';
 import {HDMomOpts} from './hd/MomOpts';
 import {HDPlate} from './hd/Plate';
-import {HDEP01, HD1_FRAMES} from './hd/EP1';
-import {HDEP02, HD2_FRAMES} from './hd/EP2';
+import {HDEP01, HDYT1, HD1_FRAMES} from './hd/EP1';
+import {HDEP02, HDYT2, HD2_FRAMES} from './hd/EP2';
+import {HDThumb} from './hd/Thumb';
 import {AModelSheet} from './aseel/ModelSheet';
 import {APlate} from './aseel/APlate';
 import {APoseTest} from './aseel/PoseTest';
@@ -122,6 +123,9 @@ export const Root: React.FC = () => (
 		<Composition id="AModelSheet" component={AModelSheet} durationInFrames={30} fps={30} width={2400} height={1700} />
 		<Composition id="HDEP01" component={HDEP01} durationInFrames={HD1_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="HDEP02" component={HDEP02} durationInFrames={HD2_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="HDYT1" component={HDYT1} durationInFrames={HD1_FRAMES} fps={30} width={1920} height={1080} />
+		<Composition id="HDYT2" component={HDYT2} durationInFrames={HD2_FRAMES} fps={30} width={1920} height={1080} />
+		<Composition id="HDThumb" component={HDThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
 		<Composition id="HDPlate" component={HDPlate as any} durationInFrames={1} fps={30} width={4312} height={3080} defaultProps={{name: "yard"}} />
 		<Composition id="HDMomOpts" component={HDMomOpts} durationInFrames={1} fps={30} width={2000} height={1200} />
 		<Composition id="HDSheet" component={HDSheet} durationInFrames={1} fps={30} width={2400} height={1500} />

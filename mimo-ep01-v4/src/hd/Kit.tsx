@@ -2,7 +2,7 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {SetDefs} from '../zahraa/Sets';
-import {Shots, Shot, Vig, Paper, FadeBlack, k, L} from '../zahraa/Common';
+import {Shots, Shot, Vig, Paper, FadeBlack, LandFrame, k, L} from '../zahraa/Common';
 import {Cam} from '../hzp/Scene';
 
 export {k, L, Cam};
@@ -14,18 +14,18 @@ export const knocks = (t: number, at: number[]) => Math.max(0, ...at.map((a) => 
 export const lp2 = (a: [number, number], b: [number, number], x: number): [number, number] => [L(a[0], b[0], x), L(a[1], b[1], x)];
 
 /* episode shell: black fade in/out, vignette, paper texture. Audio is muxed afterwards (narration + SFX bed). */
-export const HDEp: React.FC<{list: Shot[]; frames: number; vig?: number}> = ({list, frames, vig = 0.42}) => {
+export const HDEp: React.FC<{list: Shot[]; frames: number; vig?: number; land?: boolean}> = ({list, frames, vig = 0.42, land}) => {
 	const t = useCurrentFrame() / 30, end = frames / 30;
 	const o = Math.max(1 - k(t, 0, 0.4), k(t, end - 1.4, end - 0.15));
-	return (<AbsoluteFill style={{background: '#000'}}>
-		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute'}}>
+	return (<LandFrame land={land}><AbsoluteFill style={{background: '#000'}}>
+		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', overflow: land ? 'visible' : undefined}}>
 			<SetDefs />
 			<Shots t={t} list={list} />
 			<Vig a={vig} />
 		</svg>
 		<Paper a={0.3} />
 		<FadeBlack o={o} />
-	</AbsoluteFill>);
+	</AbsoluteFill></LandFrame>);
 };
 
 /* ---------- Duaa's front door (sits exactly over the painted door of the «out_home» plate) ---------- */
@@ -97,8 +97,8 @@ export const ClosedBook: React.FC<{c?: string}> = ({c = '#6f9a62'}) => (<g><rect
 export const ClockClose: React.FC<{t: number; lt: number; speed?: number}> = ({lt, speed = 1}) => {
 	const m = (lt * 360 * 1.3 * speed) % 360, h = 210 + lt * 32 * speed;
 	return (<g>
-		<rect x={-200} y={-200} width={1500} height={2400} fill="#ebe6cf" />
-		<rect x={-200} y={1400} width={1500} height={600} fill="#b8c6a6" />
+		<rect x={-1100} y={-200} width={3300} height={2400} fill="#ebe6cf" />
+		<rect x={-1100} y={1400} width={3300} height={600} fill="#b8c6a6" />
 		<g transform={`translate(540,${L(930, 900, k(lt, 0, 1.3))}) scale(${L(1.0, 1.06, k(lt, 0, 1.3))})`}>
 			<circle r={380} fill="#8a6040" /><circle r={346} fill="#f7f3ea" />
 			{Array.from({length: 12}).map((_, i) => <rect key={i} x={-7} y={-320} width={14} height={i % 3 ? 30 : 52} rx={5} fill="#4a3a30" transform={`rotate(${i * 30})`} />)}
@@ -114,8 +114,8 @@ export const NotebookClose: React.FC<{t: number; lt: number; d: number}> = ({lt,
 	const turn = k(lt, d * 0.62, d * 0.92);
 	const lines = Array.from({length: 9});
 	return (<g>
-		<rect x={-200} y={-200} width={1500} height={2400} fill="#a87e52" />
-		<rect x={-200} y={-200} width={1500} height={2400} fill="#000" opacity={0.08} />
+		<rect x={-1100} y={-200} width={3300} height={2400} fill="#a87e52" />
+		<rect x={-1100} y={-200} width={3300} height={2400} fill="#000" opacity={0.08} />
 		<g transform={`translate(540,980) rotate(-4) scale(${L(1.04, 1.1, k(lt, 0, d))})`}>
 			<rect x={-470} y={-600} width={940} height={1200} rx={18} fill="#26315a" />
 			<rect x={-450} y={-580} width={440} height={1160} fill="#fbf7ee" /><rect x={10} y={-580} width={440} height={1160} fill="#fbf7ee" />
@@ -130,7 +130,7 @@ export const NotebookClose: React.FC<{t: number; lt: number; d: number}> = ({lt,
 export const LetterClose: React.FC<{t: number; lt: number; write?: number; fold?: number}> = ({t, lt, write = 1, fold = 0}) => {
 	const pen: [number, number] = [L(-300, 300, (lt * 0.42 * write) % 1), -260 + Math.floor(lt * 0.42 * write) * 90 + Math.sin(lt * 14) * 6 * write];
 	return (<g>
-		<rect x={-200} y={-200} width={1500} height={2400} fill="#5a3e2c" />
+		<rect x={-1100} y={-200} width={3300} height={2400} fill="#5a3e2c" />
 		<circle cx={240} cy={500} r={900} fill="#ffcf80" opacity={0.18} filter="url(#soft)" />
 		<g transform={`translate(560,1000) rotate(-6) scale(${L(1, 1.06, k(lt, 0, 6))})`}>
 			<g transform={`scale(1,${1 - fold * 0.5})`}>
