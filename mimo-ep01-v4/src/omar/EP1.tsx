@@ -99,5 +99,8 @@ const EP1: Shot[] = [
 const CarKeyRing: React.FC = () => (<g><rect x={-14} y={-10} width={28} height={44} rx={12} fill="#24282e" /><circle cx={0} cy={-18} r={10} fill="none" stroke="#b9b4aa" strokeWidth={4} /><rect x={10} y={-26} width={8} height={36} fill="#d8b45a" transform="rotate(30)" /></g>);
 const PhoneMini: React.FC = () => (<g><rect x={-22} y={-40} width={44} height={80} rx={8} fill="#1d2026" /><rect x={-18} y={-34} width={36} height={68} rx={4} fill="#cfe3ef" /></g>);
 
-export const OMEP01: React.FC = () => {useFonts(); return <HDEp list={EP1} frames={OM1_FRAMES} vig={0.36} />;};
+export const OMEP01: React.FC<{land?: boolean; frames?: number}> = ({land, frames = OM1_FRAMES}) => {useFonts(); return <HDEp list={EP1} frames={frames} vig={0.36} land={land} />;};
+/* YouTube: EP1 ends before «تابعوا الصفحة…» (starts 103.24 s) */
+export const OMYT1_FRAMES = 3110;
+export const OMYT1: React.FC = () => <OMEP01 land frames={OMYT1_FRAMES} />;
 export {DeskBits, FY};

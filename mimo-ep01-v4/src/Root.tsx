@@ -28,8 +28,10 @@ import {HDEP01, HDYT1, HD1_FRAMES} from './hd/EP1';
 import {HDEP02, HDYT2, HD2_FRAMES} from './hd/EP2';
 import {HDThumb} from './hd/Thumb';
 import {OmSheet} from './omar/Sheet';
-import {OMEP01, OM1_FRAMES} from './omar/EP1';
-import {OMEP02, OM2_FRAMES} from './omar/EP2';
+import {OMEP01, OM1_FRAMES, OMYT1, OMYT1_FRAMES} from './omar/EP1';
+import {OMHook, HOOK_FRAMES} from './omar/Hook';
+import {OMThumb} from './omar/Thumb';
+import {OMEP02, OM2_FRAMES, OMYT2} from './omar/EP2';
 import {AModelSheet} from './aseel/ModelSheet';
 import {APlate} from './aseel/APlate';
 import {APoseTest} from './aseel/PoseTest';
@@ -130,6 +132,10 @@ export const Root: React.FC = () => (
 		<Composition id="HDYT2" component={HDYT2} durationInFrames={HD2_FRAMES} fps={30} width={1920} height={1080} />
 		<Composition id="OMEP01" component={OMEP01} durationInFrames={OM1_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="OMEP02" component={OMEP02} durationInFrames={OM2_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="OMYT1" component={OMYT1} durationInFrames={OMYT1_FRAMES} fps={30} width={1920} height={1080} />
+		<Composition id="OMYT2" component={OMYT2} durationInFrames={OM2_FRAMES} fps={30} width={1920} height={1080} />
+		<Composition id="OMHook" component={OMHook} durationInFrames={HOOK_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ep: 1}} />
+		<Composition id="OMThumb" component={OMThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
 		<Composition id="OmSheet" component={OmSheet} durationInFrames={10} fps={30} width={1080} height={1920} defaultProps={{i: 0}} />
 		<Composition id="HDThumb" component={HDThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
 		<Composition id="HDPlate" component={HDPlate as any} durationInFrames={1} fps={30} width={4312} height={3080} defaultProps={{name: "yard"}} />

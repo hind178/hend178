@@ -103,4 +103,5 @@ const EP2: Shot[] = [
 ];
 const FLOOR_ = 1450;
 
-export const OMEP02: React.FC = () => {useFonts(); return <HDEp list={EP2} frames={OM2_FRAMES} vig={0.36} />;};
+export const OMEP02: React.FC<{land?: boolean}> = ({land}) => {useFonts(); return <HDEp list={EP2} frames={OM2_FRAMES} vig={0.36} land={land} />;};
+export const OMYT2: React.FC = () => <OMEP02 land />;
