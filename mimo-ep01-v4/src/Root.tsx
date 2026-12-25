@@ -28,6 +28,13 @@ import {HDEP01, HDYT1, HD1_FRAMES} from './hd/EP1';
 import {HDEP02, HDYT2, HD2_FRAMES} from './hd/EP2';
 import {HDThumb} from './hd/Thumb';
 import {OmSheet} from './omar/Sheet';
+import {NoorSheet} from './noor/Sheet';
+import {NTest} from './noor/Test';
+import {NREP01, NR1_FRAMES} from './noor/EP1';
+import {NREP02, NR2_FRAMES} from './noor/EP2';
+import {NREP03, NR3_FRAMES} from './noor/EP3';
+import {NROutro, NR_OUTRO_FRAMES} from './noor/Outro';
+import {NRCover, NRThumb} from './noor/Covers';
 import {OMEP01, OM1_FRAMES, OMYT1, OMYT1_FRAMES} from './omar/EP1';
 import {OMHook, HOOK_FRAMES} from './omar/Hook';
 import {OMThumb} from './omar/Thumb';
@@ -136,6 +143,19 @@ export const Root: React.FC = () => (
 		<Composition id="OMYT2" component={OMYT2} durationInFrames={OM2_FRAMES} fps={30} width={1920} height={1080} />
 		<Composition id="OMHook" component={OMHook} durationInFrames={HOOK_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ep: 1}} />
 		<Composition id="OMThumb" component={OMThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
+		<Composition id="NREP01" component={NREP01} durationInFrames={NR1_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="NTest" component={NTest} durationInFrames={1} fps={30} width={1080} height={1920} />
+		<Composition id="NREP02" component={NREP02} durationInFrames={NR2_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="NREP03" component={NREP03} durationInFrames={NR3_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="NRL1" component={NREP01} defaultProps={{land: true, frames: 3428}} durationInFrames={3428} fps={30} width={1920} height={1080} />
+		<Composition id="NRL2" component={NREP02} defaultProps={{land: true, frames: 3489}} durationInFrames={3489} fps={30} width={1920} height={1080} />
+		<Composition id="NRL3" component={NREP03} defaultProps={{land: true}} durationInFrames={NR3_FRAMES} fps={30} width={1920} height={1080} />
+		<Composition id="NRLOut" component={NROutro} defaultProps={{land: true}} durationInFrames={NR_OUTRO_FRAMES} fps={30} width={1920} height={1080} />
+		<Composition id="NRCover1" component={NRCover} defaultProps={{img: 'ep1', title: ['كانت تنتظر', 'اتصال أمها'], ep: 1, s: 1.45, tx: 230, ty: 60}} durationInFrames={1} fps={30} width={1080} height={1920} />
+		<Composition id="NRCover2" component={NRCover} defaultProps={{img: 'ep2c', title: ['رفضت علي…', 'وبعدين؟'], ep: 2, s: 1.08, tx: -40, ty: 40}} durationInFrames={1} fps={30} width={1080} height={1920} />
+		<Composition id="NRCover3" component={NRCover} defaultProps={{img: 'ep3', title: ['المكالمة اللي', 'ما إجت'], ep: 3, s: 1.08, tx: 0, ty: 50}} durationInFrames={1} fps={30} width={1080} height={1920} />
+		<Composition id="NRThumb" component={NRThumb} durationInFrames={1} fps={30} width={1280} height={720} />
+		<Composition id="NoorSheet" component={NoorSheet} durationInFrames={1} fps={30} width={2400} height={1500} />
 		<Composition id="OmSheet" component={OmSheet} durationInFrames={10} fps={30} width={1080} height={1920} defaultProps={{i: 0}} />
 		<Composition id="HDThumb" component={HDThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
 		<Composition id="HDPlate" component={HDPlate as any} durationInFrames={1} fps={30} width={4312} height={3080} defaultProps={{name: "yard"}} />
