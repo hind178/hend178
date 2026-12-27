@@ -22,6 +22,7 @@ import {LastCallFilm, FILM_FRAMES} from './lastcall/LastCallFilm';
 import {LastCallThumb} from './lastcall/LastCallThumb';
 import {ZModelSheet} from './zahraa/ModelSheet';
 import {HDSheet} from './hd/Sheet';
+import {HDCmp} from './hd/Cmp';
 import {HDMomOpts} from './hd/MomOpts';
 import {HDPlate} from './hd/Plate';
 import {HDEP01, HDYT1, HD1_FRAMES} from './hd/EP1';
@@ -160,6 +161,7 @@ export const Root: React.FC = () => (
 		<Composition id="HDThumb" component={HDThumb} durationInFrames={1} fps={30} width={1920} height={1080} />
 		<Composition id="HDPlate" component={HDPlate as any} durationInFrames={1} fps={30} width={4312} height={3080} defaultProps={{name: "yard"}} />
 		<Composition id="HDMomOpts" component={HDMomOpts} durationInFrames={1} fps={30} width={2000} height={1200} />
+		<Composition id="HDCmp" component={HDCmp} durationInFrames={1} fps={30} width={2400} height={1100} />
 		<Composition id="HDSheet" component={HDSheet} durationInFrames={1} fps={30} width={2400} height={1500} />
 		<Composition id="ZModelSheet" component={ZModelSheet} durationInFrames={1} fps={30} width={2400} height={1600} />
 		<Composition id="CastCover" component={CastCover} durationInFrames={1} fps={30} width={1080} height={1920} />

@@ -48,7 +48,7 @@ const EP1: Shot[] = [
 	/* 2b — Duaa, ten, settles her green bag at home */
 	{a: 12.4, b: 14.52, f: (t, lt) => <Cam fx={540} fy={L(1000, 980, k(lt, 0, 2))} z={L(2.2, 2.32, k(lt, 0, 2.1))}>
 		<LivingRoom t={t} m="warm" />
-		<Z id="a3d" who="duaa" t={t} x={540} y={FLOOR + 40} s={0.95} reachR={[505, L(980, 940, k(lt, 0.2, 0.9))]} reachL={[575, L(980, 940, k(lt, 0.2, 0.9))]} look={[L(0, 0.8, k(lt, 1.0, 1.5)), 0]} turn={L(0, 0.3, k(lt, 1.0, 1.5))} mouth="smile" seed={5} />
+		<Z id="a3d" who="duaa" t={t} x={540} y={FLOOR + 40} s={0.95} armR={[L(7, 16, k(lt, 0.2, 0.9)), L(-8, -150, k(lt, 0.2, 0.9))]} armL={[L(7, 16, k(lt, 0.2, 0.9)), L(-8, -150, k(lt, 0.2, 0.9))]} look={[L(0, 0.8, k(lt, 1.0, 1.5)), 0]} turn={L(0, 0.3, k(lt, 1.0, 1.5))} mouth="smile" seed={5} />
 		<MoodGrade m="warm" a={0.7} />
 	</Cam>},
 	/* 3 — that morning: she reaches the door and knocks */
@@ -194,7 +194,7 @@ const EP1: Shot[] = [
 	/* 23 — Duaa's mother, expecting */
 	{a: 76.3, b: 78.76, x: 0.4, f: (t, lt) => <Cam fx={700} fy={L(980, 960, k(lt, 0, 2.5))} z={L(1.9, 2.0, k(lt, 0, 2.5))}>
 		<LivingRoom t={t} m="warm" />
-		<Z id="a23m" who="hdMom" t={t} x={700} y={FLOOR + 30} s={0.92} turn={0.25} look={[0.3, 0.7]} brows={-0.3} mouth="soft" reachR={[672, 1150]} reachL={[728, 1170]} front={<ellipse cx={0} cy={-470} rx={74} ry={66} fill="#8a6478" />} seed={4} />
+		<Z id="a23m" who="hdMom" t={t} x={700} y={FLOOR + 30} s={0.92} turn={0.25} look={[0.3, 0.7]} brows={-0.3} mouth="soft" reachR={[672, 1150]} reachL={[728, 1170]} front={<ellipse cx={0} cy={-470} rx={74} ry={66} fill="#7e3f58" />} seed={4} />
 		<MoodGrade m="warm" a={0.6} />
 	</Cam>},
 	/* 24 — a second girl is born; they give her the same name */

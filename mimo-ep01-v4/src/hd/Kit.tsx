@@ -70,8 +70,8 @@ export const Cup: React.FC = () => (<g><path d="M-22,-46 L22,-46 L18,0 L-18,0 Z"
 export const BookHeld: React.FC<{c?: string}> = ({c = '#8a6aa8'}) => (<g transform="rotate(-10)"><rect x={-52} y={-70} width={104} height={140} rx={6} fill={c} /><rect x={-46} y={-64} width={8} height={128} fill="#fff" opacity={0.25} /></g>);
 export const Frame: React.FC<{s?: number}> = ({s = 1}) => (<g transform={`scale(${s})`}>
 	<rect x={-70} y={-90} width={140} height={180} rx={6} fill="#a8784c" /><rect x={-56} y={-76} width={112} height={152} fill="#efe2c8" />
-	<circle cx={0} cy={-22} r={30} fill="#f4d4b6" /><path d="M-32,-26 Q-30,-62 0,-62 Q30,-62 32,-26 L28,-34 Q0,-52 -28,-34 Z" fill="#1f1a19" />
-	<path d="M-30,-20 l-6,70 M30,-20 l6,70" stroke="#1f1a19" strokeWidth={12} strokeLinecap="round" />
+	<path d="M-36,-24 Q-38,-64 0,-64 Q38,-64 36,-24 L38,14 Q30,22 22,14 L-22,14 Q-30,22 -38,14 Z" fill="#c3974a" />
+	<circle cx={0} cy={-22} r={30} fill="#f6dcc4" /><path d="M-33,-20 Q-34,-64 4,-62 Q34,-58 33,-22 Q20,-44 -2,-46 Q-20,-44 -33,-20 Z" fill="#e2b75e" />
 	<path d="M-40,76 Q-40,20 0,14 Q40,20 40,76 Z" fill="#26315a" /><path d="M-14,16 L0,30 L14,16" fill="#fff" />
 	<path d="M-12,-18 q4,3 8,0 M4,-18 q4,3 8,0" stroke="#5a3b2e" strokeWidth={3} fill="none" /><path d="M-6,-2 q6,5 12,0" stroke="#8e4038" strokeWidth={3} fill="none" />
 </g>);
