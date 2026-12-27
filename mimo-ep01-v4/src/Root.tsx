@@ -30,6 +30,7 @@ import {HDEP02, HDYT2, HD2_FRAMES} from './hd/EP2';
 import {HDThumb} from './hd/Thumb';
 import {OmSheet} from './omar/Sheet';
 import {NoorSheet} from './noor/Sheet';
+import {HDMSheet} from './hdm/Sheet';
 import {NTest} from './noor/Test';
 import {NREP01, NR1_FRAMES} from './noor/EP1';
 import {NREP02, NR2_FRAMES} from './noor/EP2';
@@ -156,6 +157,7 @@ export const Root: React.FC = () => (
 		<Composition id="NRCover2" component={NRCover} defaultProps={{img: 'ep2c', title: ['رفضت علي…', 'وبعدين؟'], ep: 2, s: 1.08, tx: -40, ty: 40}} durationInFrames={1} fps={30} width={1080} height={1920} />
 		<Composition id="NRCover3" component={NRCover} defaultProps={{img: 'ep3', title: ['المكالمة اللي', 'ما إجت'], ep: 3, s: 1.08, tx: 0, ty: 50}} durationInFrames={1} fps={30} width={1080} height={1920} />
 		<Composition id="NRThumb" component={NRThumb} durationInFrames={1} fps={30} width={1280} height={720} />
+		<Composition id="HDMSheet" component={HDMSheet} durationInFrames={1} fps={30} width={2400} height={1400} />
 		<Composition id="NoorSheet" component={NoorSheet} durationInFrames={1} fps={30} width={2400} height={1500} />
 		<Composition id="OmSheet" component={OmSheet} durationInFrames={10} fps={30} width={1080} height={1920} defaultProps={{i: 0}} />
 		<Composition id="HDThumb" component={HDThumb} durationInFrames={1} fps={30} width={1920} height={1080} />

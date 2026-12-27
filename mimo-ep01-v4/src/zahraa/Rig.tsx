@@ -7,7 +7,7 @@ export type ZWho = 'zKid' | 'zTeen' | 'zAdult' | 'mom' | 'dad' | 'b1' | 'b2' | '
 	| 'aseel' | 'suha' | 'aMom' | 'aDad' | 'sDad' | 'granny' | 'bro' | 'st1' | 'st2' | 'st3' | 'aunt' | 'uncle' | 'cousin' | 'suhaC' | 'aseel2' | 'suha2'
 	| 'zBride' | 'zfTeen' | 'zfAdult' | 'sisA' | 'sisB'
 	| 'hind' | 'zari' | 'pari' | 'hSis' | 'hKid'
-	| 'han' | 'duaa' | 'duaa2' | 'duaa2k' | 'hdMom' | 'hdDad' | 'hdMomO' | 'hdDadO' | 'teacher' | 'hanA' | 'hanH' | 'duaaH' | 'momV1' | 'momV2' | 'momV3' | 'omar' | 'omarC' | 'buyer' | 'friend'
+	| 'hnd' | 'dmn' | 'cls1' | 'cls2' | 'cls3' | 'han' | 'duaa' | 'duaa2' | 'duaa2k' | 'hdMom' | 'hdDad' | 'hdMomO' | 'hdDadO' | 'teacher' | 'hanA' | 'hanH' | 'duaaH' | 'momV1' | 'momV2' | 'momV3' | 'omar' | 'omarC' | 'buyer' | 'friend'
 	| 'noor' | 'noorK' | 'ali' | 'nMom' | 'bro16' | 'bro12' | 'bro10' | 'bro6' | 'gpa' | 'gma';
 export type ZMouth = 'smile' | 'soft' | 'sad' | 'flat' | 'open' | 'talk' | 'frown' | 'grin';
 
@@ -21,7 +21,7 @@ type Cfg = {
 	fringe?: boolean; tiara?: string; clip?: string;
 	stripe?: string; tie?: string; braidN?: number; fingers?: boolean;
 	pinafore?: boolean; bag?: [string, string]; tights?: string; noBag?: boolean;
-	real?: boolean; oh?: number; sidePart?: boolean; ear?: string; puff?: boolean; sash?: boolean; tunic?: boolean; // «حنين ودعاء» v2 details // tracksuit side stripes, braid tie colour, braid length (segments)
+	real?: boolean; oh?: number; sidePart?: boolean; ear?: string; puff?: boolean; sash?: boolean; tunic?: boolean; wide?: boolean; arm?: number; rib?: boolean; jeans?: boolean; satchel?: [string, string]; crew?: boolean; // «حنين ودعاء» v2 details // tracksuit side stripes, braid tie colour, braid length (segments)
 };
 
 export const ZC: Record<ZWho, Cfg> = {
@@ -68,6 +68,13 @@ export const ZC: Record<ZWho, Cfg> = {
 	hSis: {fingers: true, H: 960, head: 172, shW: 78, hipW: 76, hemW: 120, skin: '#f2d0b4', skinS: '#e0b190', hair: '#3f2618', hairS: '#2a1810', hairStyle: 'bun', top: '#8c9a72', topS: '#77845f', low: '#8c9a72', lowS: '#77845f', garment: 'dress', hem: 0.03, waist: 0.55, sleeve: 'long', shoe: '#6a5244', eye: 0.94},
 	hKid: {fingers: true, H: 790, head: 192, shW: 68, hipW: 62, hemW: 104, kid: true, skin: '#f5d6bd', skinS: '#e6b896', hair: '#4a2c1c', hairS: '#331d11', hairStyle: 'long', wavy: true, hairLen: 1.05, top: '#f3e6d0', topS: '#e0d0b6', low: '#f3e6d0', lowS: '#e0d0b6', garment: 'dress', hem: 0.2, waist: 0.6, sleeve: 'long', cardigan: ['#9a3d46', '#84333b'], shoe: '#7a4a3a', sock: '#f6f2ea', eye: 1.0},
 	/* «حنين ودعاء» — after the user's character sheet (no hijab for the girls or the mother) */
+	// «هند وديمَن» — institute students (reference sheet): Hind = long wavy dark-brown hair, sky-blue shirt, wide brown trousers, camel shoulder bag;
+	// Deman = black low ponytail, pale-pink sweater, dark jeans, white sneakers, navy backpack. No hijab.
+	hnd: {fingers: true, oh: 172, H: 1010, head: 150, shW: 64, hipW: 64, hemW: 0, skin: '#f4d5bc', skinS: '#e3b597', hair: '#3e2619', hairS: '#2a190f', hairStyle: 'long', wavy: true, hairLen: 1.25, top: '#9dbde6', topS: '#83a5d2', low: '#8a4f2a', lowS: '#733f20', garment: 'trousers', hem: 0, sleeve: 'long', collar: '#c4d8f2', waist: 0.6, arm: 0.8, wide: true, satchel: ['#c99a62', '#b0834f'], shoe: '#4a2e20', eye: 0.94, real: true},
+	dmn: {fingers: true, oh: 172, H: 1000, head: 150, shW: 63, hipW: 60, hemW: 0, skin: '#f1d0b5', skinS: '#dfb091', hair: '#1d1a1b', hairS: '#0f0d0e', hairStyle: 'pony', tie: '#0f0d0e', top: '#e7aab0', topS: '#d39299', low: '#252d4a', lowS: '#1c2239', garment: 'trousers', hem: 0, sleeve: 'long', crew: true, rib: true, jeans: true, arm: 0.8, bag: ['#2b3456', '#222a47'], shoe: '#f6f5f2', eye: 0.94, real: true},
+	cls1: {fingers: true, arm: 0.8, oh: 172, H: 950, head: 150, shW: 72, hipW: 68, hemW: 0, skin: '#ecc7a6', skinS: '#d9aa86', hair: '#5a3a26', hairS: '#3e2718', hairStyle: 'bun', top: '#efe3c8', topS: '#dccfb0', low: '#5f6f5a', lowS: '#4d5c49', garment: 'trousers', hem: 0, sleeve: 'long', shoe: '#6a4a36', eye: 0.92, real: true},
+	cls2: {fingers: true, arm: 0.8, oh: 172, H: 945, head: 150, shW: 72, hipW: 70, hemW: 112, skin: '#e8bf9c', skinS: '#d4a27e', hair: '#2a1e18', hairS: '#1a120e', hairStyle: 'none', hijab: ['#b7c4d6', '#9fadc2'], top: '#6f8fae', topS: '#5d7b98', low: '#3d4a5e', lowS: '#323d4e', garment: 'dress', hem: 0.02, waist: 0.6, sleeve: 'long', shoe: '#3a3330', eye: 0.9, real: true},
+	cls3: {fingers: true, arm: 0.8, oh: 172, H: 960, head: 150, shW: 72, hipW: 68, hemW: 0, skin: '#f2cfb2', skinS: '#dfb293', hair: '#6a4630', hairS: '#4a301f', hairStyle: 'long', hairLen: 0.8, top: '#d9b46a', topS: '#c49e56', low: '#3f3f46', lowS: '#323238', garment: 'trousers', hem: 0, sleeve: 'long', shoe: '#efeae2', eye: 0.92, real: true},
 	han: {fingers: true, oh: 186, H: 860, head: 162, shW: 68, hipW: 62, hemW: 106, kid: true, skin: '#f3d2b6', skinS: '#e2b394', hair: '#5a3622', hairS: '#3e2414', hairStyle: 'pony', tie: '#3e2414', top: '#f6efe4', topS: '#e3d9ca', low: '#27305a', lowS: '#1d2447', garment: 'dress', hem: 0.13, waist: 0.6, sleeve: 'long', collar: '#ffffff', pinafore: true, bag: ['#8a6aa8', '#735792'], tights: '#f4efe6', shoe: '#6a4028', eye: 0.94, real: true},
 	duaa: {fingers: true, oh: 190, H: 800, head: 162, shW: 66, hipW: 60, hemW: 104, kid: true, skin: '#f6dcc4', skinS: '#e6bfa0', hair: '#e2b75e', hairS: '#c3974a', hairStyle: 'long', hairLen: 0.36, sidePart: true, top: '#f6efe4', topS: '#e3d9ca', low: '#27305a', lowS: '#1d2447', garment: 'dress', hem: 0.13, waist: 0.6, sleeve: 'long', collar: '#ffffff', pinafore: true, bag: ['#6f9a62', '#5b8350'], tights: '#f4efe6', shoe: '#6a4028', eye: 0.94, real: true},
 	duaa2: {fingers: true, oh: 180, H: 880, head: 156, shW: 70, hipW: 66, hemW: 0, kid: true, skin: '#f3d3b8', skinS: '#e2b496', hair: '#3a2519', hairS: '#27180f', hairStyle: 'braid', braidN: 11, tie: '#3a2519', top: '#f4ead8', topS: '#e2d6c0', low: '#2f5a5c', lowS: '#264a4c', garment: 'trousers', hem: 0, sleeve: 'long', cardigan: ['#cf8a78', '#b97665'], shoe: '#f1ece2', eye: 0.94, real: true},
@@ -133,7 +140,7 @@ const autoBlink = (t: number, seed: number) => {
 
 /* ---------------- arm: sleeve + soft mitten hand ---------------- */
 const Arm: React.FC<{sx: number; sy: number; side: number; a: [number, number]; wrist: number; cf: Cfg; skin: string; skinS: string; item?: React.ReactNode}> = ({sx, sy, side, a, wrist, cf, skin, skinS, item}) => {
-	const UA = cf.H * 0.17, FA = cf.H * 0.155, HL = cf.H * 0.072;
+	const am = cf.arm ?? 1, UA = cf.H * 0.17 * am, FA = cf.H * 0.155 * am, HL = cf.H * 0.072 * (am < 1 ? 0.92 : 1);
 	const a1 = rad(a[0]) * side, a2 = rad(a[0] + a[1]) * side, a3 = rad(a[0] + a[1] + wrist) * side;
 	const ex = sx + Math.sin(a1) * UA, ey = sy + Math.cos(a1) * UA;
 	const wx = ex + Math.sin(a2) * FA, wy = ey + Math.cos(a2) * FA;
@@ -245,7 +252,7 @@ export const Z: React.FC<ZProps> = (p) => {
 	const ik = (side: number, tw: [number, number]): [number, number] => {
 		const lx = ((tw[0] - x) / s) * (p.flip ? -1 : 1), ly = (tw[1] - y) / s;
 		const dx = (lx - side * asx) * side, dy = ly - asy;
-		const A = H * 0.17, B = H * 0.155 + H * 0.072 * 0.5;
+		const am = cf.arm ?? 1, A = H * 0.17 * am, B = H * 0.155 * am + H * 0.072 * (am < 1 ? 0.92 : 1) * 0.5;
 		const d = Math.max(Math.abs(A - B) + 1, Math.min(A + B - 0.5, Math.hypot(dx, dy)));
 		const phi = Math.atan2(dx, dy);
 		const al = Math.acos(Math.max(-1, Math.min(1, (A * A + d * d - B * B) / (2 * A * d))));
@@ -264,7 +271,7 @@ export const Z: React.FC<ZProps> = (p) => {
 	// gait: each foot travels along the walking direction and lifts while it swings forward (no skating)
 	const stride = hw * 0.55 * walkAmt;
 	const fl = walkAmt > 0 ? Math.max(0, -Math.cos(wph)) * 22 * walkAmt : 0, fr = walkAmt > 0 ? Math.max(0, Math.cos(wph)) * 22 * walkAmt : 0;
-	const fxL = hw * 0.4 + gDir * Math.sin(wph) * stride, fxR = -hw * 0.4 - gDir * Math.sin(wph) * stride;
+	const fsp = cf.wide ? 0.62 : 0.4; const fxL = hw * fsp + gDir * Math.sin(wph) * stride, fxR = -hw * fsp - gDir * Math.sin(wph) * stride;
 	const shoe = (cx: number, cy: number, dark?: boolean) => (<g>
 		{cf.sock && <rect x={cx - hw * 0.2} y={cy - 34} width={hw * 0.4} height={26} rx={8} fill={cf.sock} />}
 		<path d={`M${cx - hw * 0.4},${cy + 2} Q${cx - hw * 0.42},${cy - 22} ${cx},${cy - 22} Q${cx + hw * 0.42},${cy - 22} ${cx + hw * 0.42},${cy + 2} Z`} fill={dark ? mix(cf.shoe, '#000000', 0.15) : cf.shoe} />
@@ -300,7 +307,9 @@ export const Z: React.FC<ZProps> = (p) => {
 			</g>);
 		}
 		return (<g>
-			{cf.garment === 'trousers' && <><path d={limb(-hw * 0.46, hipY, fxR, -22 - fr, hw * 0.48, hw * 0.34)} fill={cf.low} /><path d={limb(hw * 0.46, hipY, fxL, -22 - fl, hw * 0.48, hw * 0.34)} fill={cf.lowS} />
+			{cf.garment === 'trousers' && <><path d={limb(-hw * 0.46, hipY, fxR, -22 - fr, hw * (cf.wide ? 0.56 : 0.48), hw * (cf.wide ? 0.8 : 0.34))} fill={cf.low} /><path d={limb(hw * 0.46, hipY, fxL, -22 - fl, hw * (cf.wide ? 0.56 : 0.48), hw * (cf.wide ? 0.8 : 0.34))} fill={cf.lowS} />
+				{cf.jeans && <><path d={`M${-hw * 0.9},${hipY + hd * 0.15} L${fxR - hw * 0.28},${-40 - fr} M${hw * 0.9},${hipY + hd * 0.15} L${fxL + hw * 0.28},${-40 - fl}`} stroke="#c9a45a" strokeWidth={2} opacity={0.55} strokeDasharray="6 5" /><path d={`M${fxR - hw * 0.34},${-60 - fr} l${hw * 0.68},0 M${fxL - hw * 0.34},${-60 - fl} l${hw * 0.68},0`} stroke={cf.lowS} strokeWidth={4} opacity={0.8} /></>}
+				{cf.wide && <><line x1={-hw * 0.46} y1={hipY + 14} x2={fxR} y2={-30 - fr} stroke={cf.lowS} strokeWidth={3} opacity={0.6} /><line x1={hw * 0.46} y1={hipY + 14} x2={fxL} y2={-30 - fl} stroke={cf.low} strokeWidth={3} opacity={0.35} /></>}
 				<line x1={0} y1={hipY + 4} x2={0} y2={hipY + hd * 0.25} stroke={cf.lowS} strokeWidth={3} />
 				{legStripe(-hw * 0.46, hipY + 10, fxR, -34 - fr, hw * 0.4, hw * 0.27, -1, 'ls1')}{legStripe(hw * 0.46, hipY + 10, fxL, -34 - fl, hw * 0.4, hw * 0.27, 1, 'ls2')}</>}
 			{cf.kid && cf.garment === 'dress' && <><path d={limb(-hw * 0.38, hemY - 10, fxR, -16 - fr, hw * 0.25, hw * 0.21)} fill={cf.tights ?? skin} /><path d={limb(hw * 0.38, hemY - 10, fxL, -16 - fl, hw * 0.25, hw * 0.21)} fill={cf.tights ? mix(cf.tights, '#000000', 0.06) : skinS} /></>}
@@ -430,6 +439,23 @@ export const Z: React.FC<ZProps> = (p) => {
 			{[-1, 1].map((sd) => <circle key={sd} cx={sd * sw * 0.42} cy={shY + hd * 0.34} r={3.5} fill={cf.lowS} />)}
 		</g>}
 		{cf.bag && !p.bagOff && !p.sit && <path d={`M${-sw * 0.6},${shY - 2} Q${-sw * 0.78},${shY + hd * 0.35} ${-sw * 0.86},${shY + hd * 0.85} M${sw * 0.6},${shY - 2} Q${sw * 0.78},${shY + hd * 0.35} ${sw * 0.86},${shY + hd * 0.85}`} stroke={cf.bag[0]} strokeWidth={sw * 0.16} fill="none" strokeLinecap="round" />}
+		{cf.wide && !p.sit && <g>{/* high-waisted, tucked-in trousers */}
+			<path d={`M${-sw * 0.9},${waistY} L${sw * 0.9},${waistY} L${hw * 1.08},${hipY + hd * 0.32} L${-hw * 1.08},${hipY + hd * 0.32} Z`} fill={cf.low} />
+			<path d={`M${sw * 0.2},${waistY} L${hw * 1.02},${hipY + 6} L${sw * 0.9},${waistY} Z`} fill={cf.lowS} opacity={0.5} />
+			<rect x={-sw * 0.92} y={waistY - hd * 0.03} width={sw * 1.84} height={hd * 0.1} rx={3} fill={cf.lowS} />
+			<circle cx={0} cy={waistY + hd * 0.02} r={hd * 0.022} fill="#3a2414" />
+			<path d={`M${-sw * 0.45},${waistY + hd * 0.07} L${-hw * 0.55},${hipY + 6} M${sw * 0.45},${waistY + hd * 0.07} L${hw * 0.55},${hipY + 6} M0,${waistY + hd * 0.07} L0,${hipY + hd * 0.3}`} stroke={cf.lowS} strokeWidth={3} />
+			<path d={`M${-sw * 0.8},${waistY + hd * 0.1} q${sw * 0.25},${hd * 0.2} ${sw * 0.12},${hd * 0.42} M${sw * 0.8},${waistY + hd * 0.1} q${-sw * 0.25},${hd * 0.2} ${-sw * 0.12},${hd * 0.42}`} stroke={cf.lowS} strokeWidth={3} fill="none" /></g>}
+		{cf.wide && <g>{/* shirt: pointed collar + button placket */}
+			<path d={`M${-w * 0.3},${shY - 4} L${-w * 0.04},${shY + hd * 0.2} L${-w * 0.02},${shY + hd * 0.04} Z`} fill={cf.collar ?? cf.top} stroke={cf.topS} strokeWidth={2} />
+			<path d={`M${w * 0.3},${shY - 4} L${w * 0.04},${shY + hd * 0.2} L${w * 0.02},${shY + hd * 0.04} Z`} fill={cf.collar ?? cf.top} stroke={cf.topS} strokeWidth={2} />
+			<line x1={0} y1={shY + hd * 0.2} x2={0} y2={(p.sit ? hipY : waistY) - 4} stroke={cf.topS} strokeWidth={3} />
+			{[0.36, 0.62, 0.88].map((f) => <circle key={f} cx={0} cy={shY + (waistY - shY) * f} r={3.4} fill="#eef3fb" />)}</g>}
+		{cf.rib && !p.sit && <g>{/* loose sweater: ribbed hem */}
+			<rect x={-hw * 1.04} y={hipY - hd * 0.02} width={hw * 2.08} height={hd * 0.12} rx={hd * 0.04} fill={cf.topS} />
+			{Array.from({length: 11}).map((_, i) => <line key={i} x1={-hw + i * hw * 0.2} y1={hipY} x2={-hw + i * hw * 0.2} y2={hipY + hd * 0.08} stroke={cf.top} strokeWidth={2} opacity={0.6} />)}</g>}
+		{cf.satchel && !p.bagOff && !p.sit && <g><path d={`M${-sw * 0.6},${shY - 2} L${-sw * 1.32},${hipY - hd * 0.14}`} stroke={cf.satchel[1]} strokeWidth={hd * 0.065} strokeLinecap="round" /><rect x={-sw * 1.95} y={hipY - hd * 0.16} width={sw * 1.05} height={hd * 0.66} rx={hd * 0.08} fill={cf.satchel[0]} /><path d={`M${-sw * 1.95},${hipY - hd * 0.04} Q${-sw * 1.42},${hipY + hd * 0.1} ${-sw * 0.9},${hipY - hd * 0.04} L${-sw * 0.9},${hipY - hd * 0.16} L${-sw * 1.95},${hipY - hd * 0.16} Z`} fill={cf.satchel[1]} /></g>}
+		{cf.crew && <path d={`M${-w * 0.26},${shY - 1} Q0,${shY + hd * 0.12} ${w * 0.26},${shY - 1}`} stroke={cf.topS} strokeWidth={6} fill="none" />}
 		{cf.placket && !cf.hijab && <path d={`M${-w * 0.22},${shY - 2} Q0,${shY + 24} ${w * 0.22},${shY - 2}`} stroke={cf.topS} strokeWidth={5} fill="none" />}
 		{cf.hijab && <path d={`M${-w * 0.68},${hcY + hd * 0.2} Q${-sw * 1.16},${shY + hd * 0.2} ${-sw * 1.06},${shY + hd * 0.64} Q0,${shY + hd * 0.98 + br} ${sw * 1.06},${shY + hd * 0.64} Q${sw * 1.16},${shY + hd * 0.2} ${w * 0.68},${hcY + hd * 0.2} Q0,${hcY + hd * 0.74} ${-w * 0.68},${hcY + hd * 0.2} Z`} fill={cf.hijab[0]} />}
 		{cf.hijab && <path d={`M${-sw * 0.52},${shY + hd * 0.34} Q0,${shY + hd * 0.64} ${sw * 0.56},${shY + hd * 0.3} M${-sw * 0.3},${shY + hd * 0.5} Q${sw * 0.1},${shY + hd * 0.74} ${sw * 0.4},${shY + hd * 0.52}`} stroke={cf.hijab[1]} strokeWidth={4} fill="none" opacity={0.55} />}
