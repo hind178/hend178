@@ -103,7 +103,7 @@ const Sadu: React.FC<{x: number; y: number; w: number; h: number; c: string; c2:
 	<rect x={x + 10} y={y + h * 0.42} width={w - 20} height={h * 0.18} fill={c2} />
 	{Array.from({length: Math.floor(w / 60)}).map((_, i) => <path key={i} d={`M${x + 30 + i * 60},${y + h * 0.42} l20,${h * 0.09} l-20,${h * 0.09} l-20,${-h * 0.09} Z`} fill={c} opacity={0.8} />)}
 </g>);
-export const Majlis: React.FC<{t: number; m: AM; old?: boolean}> = ({t, m, old}) => {
+export const Majlis: React.FC<{t: number; m: AM; old?: boolean; noSun?: boolean}> = ({t, m, old, noSun}) => {
 	const p = AP[m], k = desat(m);
 	return (<g>
 		<APl name={`majlis_${m}${old ? '_old' : ''}`}>
@@ -132,8 +132,8 @@ export const Majlis: React.FC<{t: number; m: AM; old?: boolean}> = ({t, m, old})
 				<g transform="translate(-40,-10)"><path d="M-30,0 Q-36,-60 -10,-80 L-6,-100 L10,-100 Q30,-70 34,-40 L60,-62 L48,-30 Q40,0 30,0 Z" fill={dull('#b8942e', k)} /></g>
 				{[50, 90].map((x) => <path key={x} d={`M${x - 14},-30 L${x + 14},-30 L${x + 10},-6 L${x - 10},-6 Z`} fill="#f4efe6" />)}</g>
 		</APl>
-		<Dyn><Shaft x1={600} x2={920} y={420} dx={-360} len={1300} c={p.light} a={p.lightA} t={t} /></Dyn>
-		<Dyn><Dust t={t} x={240} y={500} w={600} h={1100} n={22} c={p.light} a={0.55} /></Dyn>
+		{!noSun && <Dyn><Shaft x1={600} x2={920} y={420} dx={-360} len={1300} c={p.light} a={p.lightA} t={t} /></Dyn>}
+		{!noSun && <Dyn><Dust t={t} x={240} y={500} w={600} h={1100} n={22} c={p.light} a={0.55} /></Dyn>}
 	</g>);
 };
 

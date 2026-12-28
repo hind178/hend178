@@ -122,3 +122,42 @@ export const NightGrade: React.FC<{a?: number}> = ({a = 1}) => (<>
 	<rect x={-1500} y={-1000} width={4400} height={4000} fill="#3b4d86" opacity={0.26 * a} style={{mixBlendMode: 'multiply'}} />
 	<rect x={-1500} y={-1000} width={4400} height={4000} fill="#9fb4e8" opacity={0.08 * a} style={{mixBlendMode: 'screen'}} />
 </>);
+
+/* ---------- a quieter corner of the garden: no building, a second bench under a lamp ---------- */
+export const G2_X = 760, G2_Y = 1600;
+export const Garden2: React.FC<{t: number}> = ({t}) => (<g>
+	<rect x={-1500} y={-400} width={4400} height={2000} fill="url(#bntsky2)" />
+	<defs><linearGradient id="bntsky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#13203f" /><stop offset="1" stopColor="#30466e" /></linearGradient></defs>
+	{Array.from({length: 50}).map((_, i) => <circle key={i} cx={-1400 + rnd(i, 11) * 4200} cy={-300 + rnd(i, 12) * 700} r={1.5 + rnd(i, 13) * 1.5} fill="#fff" opacity={0.35 + 0.3 * Math.sin(t * 2 + i)} />)}
+	{/* far hospital wing, low and dim */}
+	<rect x={-1400} y={760} width={1700} height={520} fill="#34415f" />
+	{Array.from({length: 2}).map((_, r) => Array.from({length: 10}).map((_, c) => <rect key={r + '' + c} x={-1340 + c * 160} y={820 + r * 200} width={90} height={110} rx={4} fill={rnd(r * 9 + c, 21) > 0.5 ? '#efd48e' : '#28324c'} opacity={0.85} />))}
+	<rect x={-1500} y={1280} width={4400} height={1200} fill="#2e4a46" />
+	<path d="M-1500,1700 Q300,1560 2900,1660 L2900,1900 Q300,1820 -1500,1960 Z" fill="#5a6474" opacity={0.85} />
+	{Array.from({length: 90}).map((_, i) => <path key={i} d={`M${-1400 + rnd(i, 17) * 4200},${1300 + rnd(i, 18) * 1000} l-6,-22 M${-1396 + rnd(i, 17) * 4200},${1300 + rnd(i, 18) * 1000} l6,-20`} stroke="#3e5e58" strokeWidth={4} />)}
+	{[-300, 260, 1500, 2100].map((x, i) => <ellipse key={x} cx={x} cy={1310} rx={260} ry={80} fill={i % 2 ? '#23403c' : '#284842'} />)}
+	{/* flower bed */}
+	<ellipse cx={1500} cy={1500} rx={300} ry={60} fill="#3a2e28" />
+	{Array.from({length: 22}).map((_, i) => <circle key={i} cx={1240 + rnd(i, 31) * 520} cy={1470 + rnd(i, 32) * 50} r={12} fill={['#e8a0b4', '#f3e3a0', '#d8c4ee'][i % 3]} opacity={0.75} />)}
+	<NTree x={-80} y={1330} s={1.2} t={t} /><NTree x={1900} y={1320} s={1.3} t={t} /><NTree x={1100} y={1300} s={0.8} t={t} />
+	<Lamp x={1180} y={1500} t={t} /><Lamp x={-500} y={1480} t={t} />
+	<Bench x={G2_X} y={G2_Y} />
+</g>);
+
+/** a phone held in a hand (origin at the hand) */
+export const Phone: React.FC<{r?: number; lit?: number}> = ({r = 0, lit = 1}) => (<g transform={`rotate(${r})`}>
+	<rect x={-15} y={-30} width={30} height={58} rx={6} fill="#22252e" />
+	<rect x={-12} y={-26} width={24} height={48} rx={4} fill="#a8d0ff" opacity={0.25 + 0.6 * lit} />
+</g>);
+
+/** a family saloon car, side view, facing left; origin = ground under its centre */
+export const Car: React.FC<{x: number; y: number; s?: number; door?: number}> = ({x, y, s = 1, door = 0}) => (<g transform={`translate(${x},${y}) scale(${s})`}>
+	<ellipse cx={0} cy={6} rx={470} ry={30} fill="#000" opacity={0.3} />
+	<path d="M-440,-70 Q-450,-170 -360,-190 L-250,-205 Q-170,-330 -40,-335 L150,-335 Q250,-330 320,-210 L420,-190 Q460,-170 450,-70 Z" fill="#8c98a8" />
+	<path d="M-215,-210 Q-150,-310 -40,-312 L40,-312 L40,-210 Z" fill="#cfe0ee" opacity={0.85} /><path d="M65,-312 L140,-312 Q230,-305 290,-210 L65,-210 Z" fill="#cfe0ee" opacity={0.85} />
+	<line x1={52} y1={-330} x2={52} y2={-75} stroke="#6e7a8a" strokeWidth={6} />
+	<rect x={-445} y={-120} width={895} height={14} fill="#a8b2c0" />
+	<rect x={-440} y={-150} width={40} height={22} rx={6} fill="#ffe6a8" /><rect x={410} y={-150} width={36} height={22} rx={6} fill="#c8483e" />
+	{[-270, 270].map((cx) => <g key={cx}><circle cx={cx} cy={-60} r={70} fill="#1e2028" /><circle cx={cx} cy={-60} r={34} fill="#9aa0aa" /></g>)}
+	{door > 0 && <path d={`M52,-312 L${52 - 230 * door},-300 L${52 - 230 * door},-80 L52,-75 Z`} fill="#7a8696" />}
+</g>);
