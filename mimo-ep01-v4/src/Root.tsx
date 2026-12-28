@@ -31,6 +31,11 @@ import {HDThumb} from './hd/Thumb';
 import {OmSheet} from './omar/Sheet';
 import {NoorSheet} from './noor/Sheet';
 import {HDMSheet} from './hdm/Sheet';
+import {HDMSets} from './hdm/SetsPreview';
+import {HDMScn} from './hdm/ScnTest';
+import {HDMEp, FR as HDM_FR} from './hdm/Eps';
+import {HDMYT, YT_FRAMES as HDM_YTF} from './hdm/YT';
+import {HDMCover, HDMThumb} from './hdm/Covers';
 import {NTest} from './noor/Test';
 import {NREP01, NR1_FRAMES} from './noor/EP1';
 import {NREP02, NR2_FRAMES} from './noor/EP2';
@@ -157,6 +162,24 @@ export const Root: React.FC = () => (
 		<Composition id="NRCover2" component={NRCover} defaultProps={{img: 'ep2c', title: ['رفضت علي…', 'وبعدين؟'], ep: 2, s: 1.08, tx: -40, ty: 40}} durationInFrames={1} fps={30} width={1080} height={1920} />
 		<Composition id="NRCover3" component={NRCover} defaultProps={{img: 'ep3', title: ['المكالمة اللي', 'ما إجت'], ep: 3, s: 1.08, tx: 0, ty: 50}} durationInFrames={1} fps={30} width={1080} height={1920} />
 		<Composition id="NRThumb" component={NRThumb} durationInFrames={1} fps={30} width={1280} height={720} />
+		<Composition id="HDM1" component={HDMEp} defaultProps={{ep: 1}} durationInFrames={HDM_FR[1]} fps={30} width={1080} height={1920} />
+		<Composition id="HDM2" component={HDMEp} defaultProps={{ep: 2}} durationInFrames={HDM_FR[2]} fps={30} width={1080} height={1920} />
+		<Composition id="HDM3" component={HDMEp} defaultProps={{ep: 3}} durationInFrames={HDM_FR[3]} fps={30} width={1080} height={1920} />
+		<Composition id="HDM4" component={HDMEp} defaultProps={{ep: 4}} durationInFrames={HDM_FR[4]} fps={30} width={1080} height={1920} />
+		<Composition id="HDM5" component={HDMEp} defaultProps={{ep: 5}} durationInFrames={HDM_FR[5]} fps={30} width={1080} height={1920} />
+		<Composition id="HDM6" component={HDMEp} defaultProps={{ep: 6}} durationInFrames={HDM_FR[6]} fps={30} width={1080} height={1920} />
+		<Composition id="HDMCover" component={HDMCover} defaultProps={{ep: 1}} durationInFrames={2000} fps={30} width={1080} height={1920} />
+		<Composition id="HDMThumb" component={HDMThumb} durationInFrames={2000} fps={30} width={1280} height={720} />
+		<Composition id="HDMYT" component={HDMYT} durationInFrames={HDM_YTF} fps={30} width={1920} height={1080} />
+		<Composition id="HDML1" component={HDMEp} defaultProps={{ep: 1, land: true}} durationInFrames={HDM_FR[1]} fps={30} width={1920} height={1080} />
+		<Composition id="HDML2" component={HDMEp} defaultProps={{ep: 2, land: true}} durationInFrames={HDM_FR[2]} fps={30} width={1920} height={1080} />
+		<Composition id="HDML3" component={HDMEp} defaultProps={{ep: 3, land: true}} durationInFrames={HDM_FR[3]} fps={30} width={1920} height={1080} />
+		<Composition id="HDML4" component={HDMEp} defaultProps={{ep: 4, land: true}} durationInFrames={HDM_FR[4]} fps={30} width={1920} height={1080} />
+		<Composition id="HDML5" component={HDMEp} defaultProps={{ep: 5, land: true}} durationInFrames={HDM_FR[5]} fps={30} width={1920} height={1080} />
+		<Composition id="HDML6" component={HDMEp} defaultProps={{ep: 6, land: true}} durationInFrames={HDM_FR[6]} fps={30} width={1920} height={1080} />
+		<Composition id="HDMScn" component={HDMScn} durationInFrames={1020} fps={30} width={1080} height={1920} />
+		<Composition id="HDMScnL" component={HDMScn} defaultProps={{land: true}} durationInFrames={1020} fps={30} width={1920} height={1080} />
+		<Composition id="HDMSets" component={HDMSets} durationInFrames={300} fps={30} width={1080} height={1920} />
 		<Composition id="HDMSheet" component={HDMSheet} durationInFrames={1} fps={30} width={2400} height={1400} />
 		<Composition id="NoorSheet" component={NoorSheet} durationInFrames={1} fps={30} width={2400} height={1500} />
 		<Composition id="OmSheet" component={OmSheet} durationInFrames={10} fps={30} width={1080} height={1920} defaultProps={{i: 0}} />
