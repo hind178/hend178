@@ -28,9 +28,11 @@ def clip_audio(c, n, out):
 def part_audio(p, out, fin, fout):
     n = plen(p)
     if 'clip' in p: clip_audio(p['clip'], n, out + '.raw.wav'); src, a = out + '.raw.wav', 0
-    else: src, a = MIXED % p['ep'], p['a'] / 30
+    else: src, a = MIXED % p['ep'], p.get('aas', p['a'] / 30)  # aas: tail audio starts in the silence before the closing call
     L = n / 30
-    af = f'atrim=start={a:.4f}:end={a+L:.4f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,afade=t=in:d={fin},afade=t=out:st={L-fout:.4f}:d={fout}'
+    if 'fo' in p: fout, end = 0.08, p['fo'] - a  # fo: fade out before the next word starts (never clip its first syllable)
+    else: end = L
+    af = f'atrim=start={a:.4f}:end={a+L:.4f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,afade=t=in:d={fin},afade=t=out:st={end-fout:.4f}:d={fout},apad,atrim=0:{L:.4f}'
     run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-af', af, '-c:a', 'pcm_s16le', out])
 
 def audio(parts, out):
