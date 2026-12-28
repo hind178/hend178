@@ -25,7 +25,7 @@ export const EP1_SHOTS: Shot[] = [
 			<Z id="o1k" who="bKid" t={t} x={L(500, 470, back)} y={y} s={depthS(y)} walkAmt={go} walkFree walk={lt * 7.5} turn={L(0, 0.92, back)} look={[L(-0.4, 0.95, back) + Math.sin(lt * 2) * 0.2 * go, L(-0.1, -0.25, back)]} tilt={L(0, -5, back)} brows={L(0, 0.35, back)} mouth="flat" seed={1} />
 		</Cam>;}},
 	/* 2 — close on her: worried look over the shoulder */
-	{a: 3.4, b: 5.3, x: 0, f: (t, lt) => <Cam fx={520} fy={1040} z={L(2.2, 2.3, k(lt, 0, 1.9))}>
+	{a: 3.4, b: 5.3, x: 0, f: (t, lt) => <Cam fx={520} fy={1180} z={L(2.2, 2.3, k(lt, 0, 1.9))}>
 		<Corr t={t} />
 		<Z id="o2k" who="bKid" t={t} x={520} y={1700} s={0.92} turn={L(0.55, 0.75, k(lt, 0.2, 1.0))} look={[0.95, -0.15]} tilt={-4} brows={0.45} mouth="flat" seed={1} />
 	</Cam>},
@@ -36,7 +36,7 @@ export const EP1_SHOTS: Shot[] = [
 	</Cam>},
 	/* 4 — back on her; she drops her eyes. Fade to the start of that night */
 	{a: 6.5, b: 7.35, x: 0, f: (t, lt) => <>
-		<Cam fx={520} fy={1040} z={2.3}>
+		<Cam fx={520} fy={1180} z={2.3}>
 			<Corr t={t} />
 			<Z id="o4k" who="bKid" t={t} x={520} y={1700} s={0.92} turn={L(0.6, 0.1, k(lt, 0, 0.5))} look={[L(0.9, 0.1, k(lt, 0, 0.5)), L(-0.1, 0.6, k(lt, 0.1, 0.6))]} brows={0.5} mouth="sad" seed={1} />
 		</Cam>
@@ -44,7 +44,7 @@ export const EP1_SHOTS: Shot[] = [
 	</>},
 	/* 5 — «چنت بالثالث ابتدائي»: her, earlier that night, waiting room light */
 	{a: 7.35, b: 9.15, x: 0, f: (t, lt) => <>
-		<Cam fx={760} fy={L(1110, 1090, k(lt, 0, 1.8))} z={1.75}>
+		<Cam fx={760} fy={L(1270, 1250, k(lt, 0, 1.8))} z={1.75}>
 			<Hosp t={t} />
 			<Z id="o5k" who="bKid" t={t} x={760} y={1470} s={1.0} turn={Math.sin(lt * 1.6) * 0.25} look={[Math.sin(lt * 1.6) * 0.5, -0.15]} mouth="smile" armL={[8 + Math.sin(lt * 2.2) * 4, -10]} armR={[6, -12]} tilt={Math.sin(lt * 1.6) * 3} seed={1} />
 			<MoodGrade m="warm" a={0.55} />
@@ -62,7 +62,7 @@ export const EP1_SHOTS: Shot[] = [
 		</Cam>;}},
 	/* 7 — «وآني أنتظر ويا أبوي وخالي»: closer; the uncle smiles down at her, she looks up at him */
 	{a: 12.45, b: 14.8, f: (t, lt) => {const up = k(lt, 0.3, 0.9);
-		return <Cam fx={1060} fy={1130} z={1.6}>
+		return <Cam fx={1060} fy={1150} z={1.6}>
 			<Hosp t={t} />
 			<Z id="o7k" who="bKid" t={t} x={CH[0]} y={1470} s={0.96} sit="chair" seatY={-228} {...lap('bKid', CH[0], 1470, 0.96, -228, 1.2)} look={[L(-0.5, 0.75, up), L(0, -0.45, up)]} turn={L(-0.2, 0.35, up)} mouth={up > 0.5 ? 'smile' : 'soft'} walk={Math.sin(lt * 4) * 0.6} seed={1} />
 			<Z id="o7u" who="bUncle" t={t} x={CH[1]} y={1470} s={0.96} sit="chair" seatY={-228} {...lap('bUncle', CH[1], 1470, 0.96, -228, 1.2)} look={[L(-0.4, -0.8, up), L(0, 0.45, up)]} turn={L(-0.2, -0.4, up)} tilt={L(0, -5, up)} mouth={up > 0.6 ? 'smile' : 'soft'} seed={5} />
