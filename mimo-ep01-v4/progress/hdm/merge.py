@@ -60,13 +60,13 @@ def ep(m):
     args = ['ffmpeg', '-y', '-v', 'error']; fl = []
     for k, (f, a, b, dip) in enumerate(segs):
         args += ['-i', f]; n = b - a
-        fl.append(f'[{k}:v]trim=start_frame={a}:end_frame={b},setpts=PTS-STARTPTS' + (f',fade=t=out:start_frame={n-18}:nb_frames=18' if dip else '') + f'[v{k}]')
+        fl.append(f'[{k}:v]trim=start_frame={a}:end_frame={b},setpts=PTS-STARTPTS,settb=1/30,setpts=N' + (f',fade=t=out:start_frame={n-18}:nb_frames=18' if dip else '') + f'[v{k}]')
     fl.append(''.join(f'[v{k}]' for k in range(len(segs))) + f'concat=n={len(segs)}:v=1:a=0[v]')
     vid = f'{T}/v{m}.mp4'
-    run(args + ['-filter_complex', ';'.join(fl), '-map', '[v]', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-r', '30', vid])
+    run(args + ['-filter_complex', ';'.join(fl), '-map', '[v]', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-fps_mode', 'passthrough', vid])
     aud = f'{T}/a{m}.m4a'; audio(fades(parts), aud)
     out = f'{D}/Hind_Deman_v2_EP0{m}.mp4'
-    run(['ffmpeg', '-y', '-v', 'error', '-i', vid, '-i', aud, '-map', '0:v', '-map', '1:a', '-c', 'copy', '-shortest', '-movflags', '+faststart', out]); print(out)
+    run(['ffmpeg', '-y', '-v', 'error', '-i', vid, '-i', aud, '-map', '0:v', '-map', '1:a', '-c', 'copy', '-movflags', '+faststart', out]); print(out)
 
 def yt():
     parts = []
@@ -76,7 +76,7 @@ def yt():
         parts += ps
     aud = f'{T}/ayt.m4a'; audio(fades(parts), aud)
     out = f'{D}/Hind_Deman_v2_YouTube_Full_16x9.mp4'
-    run(['ffmpeg', '-y', '-v', 'error', '-i', 'out/v2/yt.mp4', '-i', aud, '-map', '0:v', '-map', '1:a', '-c', 'copy', '-shortest', '-movflags', '+faststart', out]); print(out)
+    run(['ffmpeg', '-y', '-v', 'error', '-i', 'out/v2/yt.mp4', '-i', aud, '-map', '0:v', '-map', '1:a', '-c', 'copy', '-movflags', '+faststart', out]); print(out)
 
 if sys.argv[1] == 'ep': ep(int(sys.argv[2]))
 else: yt()
