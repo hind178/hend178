@@ -31,6 +31,9 @@ import {HDThumb} from './hd/Thumb';
 import {OmSheet} from './omar/Sheet';
 import {NoorSheet} from './noor/Sheet';
 import {HDMSheet} from './hdm/Sheet';
+import {BNTSheet} from './bnt/Sheet';
+import {BNTSit} from './bnt/SitTest';
+import {EP1Test, BNT_TEST_FRAMES} from './bnt/EP1';
 import {HDMSets} from './hdm/SetsPreview';
 import {HDMScn} from './hdm/ScnTest';
 import {HDMEp, FR as HDM_FR} from './hdm/Eps';
@@ -186,6 +189,9 @@ export const Root: React.FC = () => (
 		<Composition id="HDMScn" component={HDMScn} durationInFrames={1020} fps={30} width={1080} height={1920} />
 		<Composition id="HDMScnL" component={HDMScn} defaultProps={{land: true}} durationInFrames={1020} fps={30} width={1920} height={1080} />
 		<Composition id="HDMSets" component={HDMSets} durationInFrames={300} fps={30} width={1080} height={1920} />
+		<Composition id="BNTTest" component={EP1Test} durationInFrames={BNT_TEST_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="BNTSit" component={BNTSit} durationInFrames={1} fps={30} width={2400} height={1400} />
+		<Composition id="BNTSheet" component={BNTSheet} durationInFrames={1} fps={30} width={2400} height={1400} />
 		<Composition id="HDMSheet" component={HDMSheet} durationInFrames={1} fps={30} width={2400} height={1400} />
 		<Composition id="NoorSheet" component={NoorSheet} durationInFrames={1} fps={30} width={2400} height={1500} />
 		<Composition id="OmSheet" component={OmSheet} durationInFrames={10} fps={30} width={1080} height={1920} defaultProps={{i: 0}} />

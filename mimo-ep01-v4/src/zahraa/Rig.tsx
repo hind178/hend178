@@ -8,7 +8,8 @@ export type ZWho = 'zKid' | 'zTeen' | 'zAdult' | 'mom' | 'dad' | 'b1' | 'b2' | '
 	| 'zBride' | 'zfTeen' | 'zfAdult' | 'sisA' | 'sisB'
 	| 'hind' | 'zari' | 'pari' | 'hSis' | 'hKid'
 	| 'hnd' | 'dmn' | 'cls1' | 'cls2' | 'cls3' | 'cls4' | 'hndW' | 'dmnH' | 'dmnO' | 'hmom' | 'hsis' | 'hbro' | 'dsis' | 'dmnK' | 'han' | 'duaa' | 'duaa2' | 'duaa2k' | 'hdMom' | 'hdDad' | 'hdMomO' | 'hdDadO' | 'teacher' | 'hanA' | 'hanH' | 'duaaH' | 'momV1' | 'momV2' | 'momV3' | 'omar' | 'omarC' | 'buyer' | 'friend'
-	| 'noor' | 'noorK' | 'ali' | 'nMom' | 'bro16' | 'bro12' | 'bro10' | 'bro6' | 'gpa' | 'gma';
+	| 'noor' | 'noorK' | 'ali' | 'nMom' | 'bro16' | 'bro12' | 'bro10' | 'bro6' | 'gpa' | 'gma'
+	| 'bKid' | 'bGirl' | 'bDad' | 'bUncle' | 'bMom' | 'bMan' | 'bDoc' | 'bGpa' | 'bGma';
 export type ZMouth = 'smile' | 'soft' | 'sad' | 'flat' | 'open' | 'talk' | 'frown' | 'grin';
 
 type Cfg = {
@@ -18,13 +19,23 @@ type Cfg = {
 	top: string; topS: string; low: string; lowS: string; garment: 'dress' | 'trousers'; hem: number; waist?: number;
 	sleeve: 'long' | 'short'; collar?: string; print?: string; shoe: string; sock?: string; cardigan?: [string, string];
 	moustache?: string; beard?: string; wavy?: boolean; hairLen?: number; belt?: string; mark?: boolean; eye: number; older?: boolean; hood?: boolean; placket?: boolean; boy?: boolean;
-	fringe?: boolean; tiara?: string; clip?: string;
+	fringe?: boolean; tiara?: string; clip?: string; flower?: string; tee?: boolean;
 	stripe?: string; tie?: string; braidN?: number; fingers?: boolean;
 	pinafore?: boolean; bag?: [string, string]; tights?: string; noBag?: boolean;
 	real?: boolean; oh?: number; sidePart?: boolean; ear?: string; puff?: boolean; sash?: boolean; tunic?: boolean; wide?: boolean; arm?: number; rib?: boolean; jeans?: boolean; satchel?: [string, string]; crew?: boolean; // «حنين ودعاء» v2 details // tracksuit side stripes, braid tie colour, braid length (segments)
 };
 
 export const ZC: Record<ZWho, Cfg> = {
+	// «البنية اللي لعبت وياها» — after the user's reference sheet
+	bKid: {tee: true, fingers: true, oh: 192, H: 790, head: 172, shW: 62, hipW: 58, hemW: 0, kid: true, skin: '#f2cfb2', skinS: '#e0b090', hair: '#4a2c1c', hairS: '#331d11', hairStyle: 'braids2', braidN: 7, tie: '#3a2216', top: '#f4c64e', topS: '#ddae3c', low: '#4f74a8', lowS: '#40618f', garment: 'trousers', hem: 0, sleeve: 'short', crew: true, jeans: true, flower: '#fbfaf4', shoe: '#ec7a64', sock: '#f8f4ec', eye: 0.98, real: true},
+	bGirl: {tee: true, fingers: true, oh: 196, H: 730, head: 168, shW: 58, hipW: 54, hemW: 104, kid: true, skin: '#f6d9c4', skinS: '#e6bea2', hair: '#e2bd62', hairS: '#c49d46', hairStyle: 'long', hairLen: 0.72, top: '#c8b4e2', topS: '#b29dd0', low: '#c8b4e2', lowS: '#b29dd0', garment: 'dress', hem: 0.24, waist: 0.5, sleeve: 'short', shoe: '#6a3858', sock: '#fbfaf6', eye: 0.98, real: true},
+	bDad: {tee: true, fingers: true, oh: 170, H: 1010, head: 150, shW: 92, hipW: 80, hemW: 0, skin: '#e8bb96', skinS: '#d1a07b', hair: '#4a3224', hairS: '#33221a', hairStyle: 'short', beard: '#4a3224', top: '#a8463a', topS: '#903a30', low: '#3a3a3e', lowS: '#2c2c30', garment: 'trousers', hem: 0, sleeve: 'short', collar: '#b85446', placket: true, belt: '#2a2220', shoe: '#4a3428', eye: 0.88, real: true},
+	bUncle: {fingers: true, oh: 170, H: 1005, head: 150, shW: 88, hipW: 78, hemW: 0, skin: '#e2b48e', skinS: '#cc9c76', hair: '#1c1a1c', hairS: '#100e10', hairStyle: 'short', moustache: '#1c1a1c', top: '#4f72a6', topS: '#41608f', low: '#cdb48a', lowS: '#b89e74', garment: 'trousers', hem: 0, sleeve: 'long', belt: '#2a2220', placket: true, collar: '#5a7eb2', shoe: '#7a4e30', eye: 0.88, real: true},
+	bMom: {fingers: true, oh: 170, H: 955, head: 148, shW: 76, hipW: 78, hemW: 120, skin: '#efcdb0', skinS: '#dcae8e', hair: '#4a3020', hairS: '#33201a', hairStyle: 'bun', top: '#4f7c7a', topS: '#416967', low: '#4f7c7a', lowS: '#416967', garment: 'dress', hem: 0.02, waist: 0.55, sleeve: 'long', shoe: '#3a2a24', eye: 0.9, real: true},
+	bMan: {tee: true, fingers: true, oh: 170, H: 1000, head: 150, shW: 90, hipW: 82, hemW: 0, skin: '#e6b893', skinS: '#cf9f7a', hair: '#9a948e', hairS: '#7e7872', hairStyle: 'short', top: '#a08c74', topS: '#8a7862', low: '#4c4a34', lowS: '#3c3a28', garment: 'trousers', hem: 0, sleeve: 'short', placket: true, collar: '#ab977f', belt: '#2a2220', shoe: '#3a2a20', eye: 0.86, older: true, real: true},
+	bDoc: {fingers: true, oh: 170, H: 965, head: 148, shW: 74, hipW: 72, hemW: 0, skin: '#ecc5a4', skinS: '#d8a886', hair: '#2e1e16', hairS: '#1e130e', hairStyle: 'pony', tie: '#1e130e', top: '#b9a3d6', topS: '#a48ec2', low: '#b9a3d6', lowS: '#a48ec2', garment: 'trousers', hem: 0, sleeve: 'long', cardigan: ['#f7f7f5', '#e4e4e1'], shoe: '#f2f2f0', eye: 0.9, real: true},
+	bGpa: {fingers: true, oh: 170, H: 985, head: 150, shW: 90, hipW: 84, hemW: 0, skin: '#e0b28e', skinS: '#c99b77', hair: '#d6d2cc', hairS: '#b4afa8', hairStyle: 'short', beard: '#dedad4', top: '#ece2cf', topS: '#d6cab4', low: '#5a4636', lowS: '#47382b', garment: 'trousers', hem: 0, sleeve: 'long', placket: true, belt: '#2a2220', shoe: '#3a2a20', eye: 0.84, older: true, real: true},
+	bGma: {fingers: true, oh: 170, H: 930, head: 148, shW: 80, hipW: 84, hemW: 122, skin: '#e9c09f', skinS: '#d5a883', hair: '#b8b2ac', hairS: '#9a948e', hairStyle: 'bun', top: '#7d6a8c', topS: '#6a5878', low: '#7d6a8c', lowS: '#6a5878', garment: 'dress', hem: 0.02, waist: 0.6, sleeve: 'long', shoe: '#3a2a24', eye: 0.86, older: true, real: true},
 	// Zahraa — same face at every age: big warm-brown eyes, beauty mark under the left eye, dark-brown hair
 	zKid: {H: 760, head: 200, shW: 70, hipW: 64, hemW: 112, kid: true, skin: '#f7dcc6', skinS: '#eabfa2', hair: '#3b2519', hairS: '#27170f', hairStyle: 'long', band: '#e9b949', top: '#e9a59a', topS: '#d48b80', low: '#e9a59a', lowS: '#d48b80', garment: 'dress', hem: 0.27, waist: 0.6, sleeve: 'short', collar: '#fdf6ea', print: '#f6e3c8', shoe: '#7a4a34', sock: '#fbf5ec', mark: true, eye: 1.0},
 	zTeen: {H: 905, head: 178, shW: 76, hipW: 70, hemW: 104, skin: '#f7dcc6', skinS: '#eabfa2', hair: '#3b2519', hairS: '#27170f', hairStyle: 'braid', top: '#f0e3cc', topS: '#dccdb2', low: '#4a3d3a', lowS: '#3a2f2d', garment: 'dress', hem: 0.04, waist: 0.56, sleeve: 'long', cardigan: ['#7d7a4c', '#68663e'], shoe: '#3e2c26', mark: true, eye: 0.96},
@@ -124,7 +135,7 @@ export type ZProps = {
 	tear?: number; blush?: number; pale?: number; lid?: number;
 	walk?: number; walkAmt?: number; walkFree?: boolean; sit?: 'chair' | 'floor'; seatY?: number; sitAmt?: number; lean?: number;
 	reachL?: [number, number]; reachR?: [number, number]; // world-space point the hand should reach (two-bone IK)
-	tint?: string; tintA?: number; legsOff?: boolean; front?: React.ReactNode; breathe?: number; seed?: number;
+	tint?: string; tintA?: number; noBlink?: boolean; legsOff?: boolean; front?: React.ReactNode; breathe?: number; seed?: number;
 	part?: 'body' | 'arms'; bagOff?: boolean; // draw only the body (no arms) or only the arms — lets a table sit between them
 };
 
@@ -165,8 +176,9 @@ const Arm: React.FC<{sx: number; sy: number; side: number; a: [number, number]; 
 		{cf.sleeve === 'short' ? <>
 			<path d={limb(ex, ey, wx, wy, r1 * 0.82, r2 * 0.86)} fill={sk} />
 			<path d={limb(sx, sy, ex, ey, r0 * 0.86, r1 * 0.82)} fill={sk} />
-			<ellipse cx={px} cy={py} rx={r0 * 1.25} ry={r0 * (cf.kid && !cf.boy ? 1.25 : 1.05)} fill={sleeveC} transform={`rotate(${a1d} ${px} ${py})`} />
-			{cf.collar && <path d={`M${px - r0 * 1.1},${py + r0 * 0.9} q${r0 * 1.1},${r0 * 0.45} ${r0 * 2.2},0`} stroke={cf.collar} strokeWidth={4} fill="none" transform={`rotate(${a1d} ${px} ${py})`} />}
+			{cf.tee ? (() => {const qx = sx + (ex - sx) * 0.5, qy = sy + (ey - sy) * 0.5; return <><path d={limb(sx, sy, qx, qy, r0 * 1.16, r1 * 1.14)} fill={sleeveC} /><path d={limb(sx + (ex - sx) * 0.43, sy + (ey - sy) * 0.43, qx, qy, r1 * 1.16, r1 * 1.16)} fill={cuff} /></>;})()
+				: <ellipse cx={px} cy={py} rx={r0 * 1.25} ry={r0 * (cf.kid && !cf.boy ? 1.25 : 1.05)} fill={sleeveC} transform={`rotate(${a1d} ${px} ${py})`} />}
+			{cf.collar && !cf.tee && <path d={`M${px - r0 * 1.1},${py + r0 * 0.9} q${r0 * 1.1},${r0 * 0.45} ${r0 * 2.2},0`} stroke={cf.collar} strokeWidth={4} fill="none" transform={`rotate(${a1d} ${px} ${py})`} />}
 		</> : <>
 			<path d={limb(sx, sy, ex, ey, r0, r1 * 1.04)} fill={sleeveC} />
 			<path d={limb(ex, ey, wx, wy, r1 * 1.02, r2 * 1.18)} fill={sleeveC} />
@@ -307,7 +319,8 @@ export const Z: React.FC<ZProps> = (p) => {
 		if (chairSit) {
 			const ky = hipY + hd * 0.38;
 			return (<g>
-				{cf.garment === 'trousers' && <><path d={limb(-hw * 0.55, ky, -hw * 0.52, -18, hw * 0.38, hw * 0.3)} fill={cf.low} /><path d={limb(hw * 0.55, ky, hw * 0.52, -18, hw * 0.38, hw * 0.3)} fill={cf.lowS} /><ellipse cx={-hw * 0.5} cy={ky - hd * 0.04} rx={hw * 0.52} ry={hd * 0.3} fill={cf.low} /><ellipse cx={hw * 0.5} cy={ky - hd * 0.04} rx={hw * 0.52} ry={hd * 0.3} fill={cf.lowS} /><path d={`M${-hw * 0.9},${ky + hd * 0.12} Q0,${ky + hd * 0.3} ${hw * 0.9},${ky + hd * 0.12}`} stroke={mix(cf.lowS, '#000000', 0.15)} strokeWidth={4} fill="none" opacity={0.5} />
+				{cf.garment === 'trousers' && <><path d={limb(-hw * 0.55, ky, -hw * 0.52, -18, hw * 0.38, hw * 0.3)} fill={cf.low} /><path d={limb(hw * 0.55, ky, hw * 0.52, -18, hw * 0.38, hw * 0.3)} fill={cf.lowS} /><ellipse cx={-hw * 0.5} cy={ky - hd * 0.04} rx={hw * 0.52} ry={hd * 0.3} fill={cf.low} /><ellipse cx={hw * 0.5} cy={ky - hd * 0.04} rx={hw * 0.52} ry={hd * 0.3} fill={cf.lowS} /><path d={`M${-hw * 0.9},${ky + hd * 0.12} Q0,${ky + hd * 0.3} ${hw * 0.9},${ky + hd * 0.12}`} stroke={mix(cf.lowS, '#000000', 0.15)} strokeWidth={4} fill="none" opacity={cf.tee || cf.real ? 0.85 : 0.5} />
+				{cf.real && <><ellipse cx={-hw * 0.5} cy={ky + hd * 0.2} rx={hw * 0.4} ry={hd * 0.07} fill="#000" opacity={0.12} /><ellipse cx={hw * 0.5} cy={ky + hd * 0.2} rx={hw * 0.4} ry={hd * 0.07} fill="#000" opacity={0.12} /><ellipse cx={-hw * 0.5} cy={ky - hd * 0.2} rx={hw * 0.3} ry={hd * 0.08} fill="#fff" opacity={0.12} /><ellipse cx={hw * 0.5} cy={ky - hd * 0.2} rx={hw * 0.3} ry={hd * 0.08} fill="#fff" opacity={0.12} /></>}
 				<path d={limb(-hw * 0.5, hipY, -hw * 0.55, ky, hw * 0.46, hw * 0.4)} fill={cf.low} /><path d={limb(hw * 0.5, hipY, hw * 0.55, ky, hw * 0.46, hw * 0.4)} fill={cf.lowS} />
 					<path d={limb(-hw * 0.55, ky, -hw * 0.52, -18, hw * 0.38, hw * 0.3)} fill={cf.low} /><path d={limb(hw * 0.55, ky, hw * 0.52, -18, hw * 0.38, hw * 0.3)} fill={cf.lowS} />
 					{legStripe(-hw * 0.55, ky, -hw * 0.52, -30, hw * 0.3, hw * 0.24, -1, 'ls1')}{legStripe(hw * 0.55, ky, hw * 0.52, -30, hw * 0.3, hw * 0.24, 1, 'ls2')}</>}
@@ -328,7 +341,7 @@ export const Z: React.FC<ZProps> = (p) => {
 	const hcY = shY - hd * (cf.real ? 0.64 : 0.6);
 	const tx = turn * w * 0.12;
 	const faceD = `M${-w * 0.5},${-hd * 0.12} C${-w * 0.52},${-hd * 0.66} ${w * 0.52},${-hd * 0.66} ${w * 0.5},${-hd * 0.12} C${w * 0.5},${hd * 0.2} ${w * 0.34},${hd * 0.42} ${tx * 0.3 + w * 0.08},${hd * 0.47} Q${tx * 0.3},${hd * 0.49} ${tx * 0.3 - w * 0.08},${hd * 0.47} C${-w * 0.34},${hd * 0.42} ${-w * 0.5},${hd * 0.2} ${-w * 0.5},${-hd * 0.12} Z`;
-	const autoB = autoBlink(t, seed);
+	const autoB = p.noBlink ? 0 : autoBlink(t, seed);
 	const open = Math.max(0, 1 - Math.max(p.blink ?? 0, autoB) - lid * 0.45);
 	const happy = mouth === 'smile' || mouth === 'grin';
 	const ew = w * 0.235 * cf.eye;
@@ -433,6 +446,7 @@ export const Z: React.FC<ZProps> = (p) => {
 		{cf.waist && !cf.cardigan && !cf.tunic && <path d={`M${-sw * 0.8},${waistY} Q0,${waistY + 8} ${sw * 0.8},${waistY}`} stroke={cf.topS} strokeWidth={cf.sash ? hd * 0.09 : 5} fill="none" />}
 			{cf.tunic && !floorSit && <path d={`M${-sw * 0.86},${waistY} Q0,${waistY + 10} ${sw * 0.86},${waistY} M${-sw * 0.84},${waistY} l2,${-hd * 0.45} M${sw * 0.84},${waistY} l-2,${-hd * 0.45} M${-w * 0.14},${shY - 2} l${w * 0.14},${hd * 0.22} l${w * 0.14},${-hd * 0.22}`} stroke={cf.topS} strokeWidth={4} fill="none" strokeLinecap="round" />}
 		{printEl}
+		{cf.flower && <g transform={`translate(${sw * 0.02},${shY + hd * 0.46})`}>{[0, 72, 144, 216, 288].map((a) => <ellipse key={a} cx={Math.cos(rad(a - 90)) * hd * 0.06} cy={Math.sin(rad(a - 90)) * hd * 0.06} rx={hd * 0.05} ry={hd * 0.04} transform={`rotate(${a} ${Math.cos(rad(a - 90)) * hd * 0.06} ${Math.sin(rad(a - 90)) * hd * 0.06})`} fill={cf.flower} />)}<circle r={hd * 0.035} fill="#f0a640" /></g>}
 		{cf.belt && cf.garment === 'trousers' && <><rect x={-hw * 0.98} y={hipY - 6} width={hw * 1.96} height={14} rx={5} fill={cf.belt} /><rect x={-10} y={hipY - 8} width={20} height={18} rx={3} fill="#cfb27a" /></>}
 		{cf.placket && <><line x1={0} y1={shY + 4} x2={0} y2={shY + hd * 0.6} stroke={cf.topS} strokeWidth={4} />{[0.2, 0.4].map((f) => <circle key={f} cx={0} cy={shY + hd * f} r={3.5} fill={cf.topS} />)}</>}
 		{cf.hood && <><rect x={-sw * 0.5} y={hipY - hd * 0.45} width={sw} height={hd * 0.3} rx={14} fill={cf.topS} opacity={0.8} /><line x1={-8} y1={shY + 6} x2={-10} y2={shY + hd * 0.4} stroke="#e9e4d8" strokeWidth={4} /><line x1={8} y1={shY + 6} x2={10} y2={shY + hd * 0.4} stroke="#e9e4d8" strokeWidth={4} /></>}
