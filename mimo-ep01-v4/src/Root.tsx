@@ -35,7 +35,8 @@ import {HDMSets} from './hdm/SetsPreview';
 import {HDMScn} from './hdm/ScnTest';
 import {HDMEp, FR as HDM_FR} from './hdm/Eps';
 import {HDMYT, YT_FRAMES as HDM_YTF} from './hdm/YT';
-import {HDMCover, HDMThumb} from './hdm/Covers';
+import {HDMCover, HDMThumb, HDMCover2} from './hdm/Covers';
+import {HDMM, HDMYT2, MFRAMES, YT2_FRAMES} from './hdm/Merge';
 import {NTest} from './noor/Test';
 import {NREP01, NR1_FRAMES} from './noor/EP1';
 import {NREP02, NR2_FRAMES} from './noor/EP2';
@@ -170,6 +171,11 @@ export const Root: React.FC = () => (
 		<Composition id="HDM6" component={HDMEp} defaultProps={{ep: 6}} durationInFrames={HDM_FR[6]} fps={30} width={1080} height={1920} />
 		<Composition id="HDMCover" component={HDMCover} defaultProps={{ep: 1}} durationInFrames={2000} fps={30} width={1080} height={1920} />
 		<Composition id="HDMThumb" component={HDMThumb} durationInFrames={2000} fps={30} width={1280} height={720} />
+		<Composition id="HDMM1" component={HDMM} defaultProps={{m: 1}} durationInFrames={MFRAMES(1)} fps={30} width={1080} height={1920} />
+		<Composition id="HDMM2" component={HDMM} defaultProps={{m: 2}} durationInFrames={MFRAMES(2)} fps={30} width={1080} height={1920} />
+		<Composition id="HDMM3" component={HDMM} defaultProps={{m: 3}} durationInFrames={MFRAMES(3)} fps={30} width={1080} height={1920} />
+		<Composition id="HDMCover2" component={HDMCover2} defaultProps={{m: 1}} durationInFrames={4100} fps={30} width={1080} height={1920} />
+		<Composition id="HDMYT2" component={HDMYT2} durationInFrames={YT2_FRAMES} fps={30} width={1920} height={1080} />
 		<Composition id="HDMYT" component={HDMYT} durationInFrames={HDM_YTF} fps={30} width={1920} height={1080} />
 		<Composition id="HDML1" component={HDMEp} defaultProps={{ep: 1, land: true}} durationInFrames={HDM_FR[1]} fps={30} width={1920} height={1080} />
 		<Composition id="HDML2" component={HDMEp} defaultProps={{ep: 2, land: true}} durationInFrames={HDM_FR[2]} fps={30} width={1920} height={1080} />

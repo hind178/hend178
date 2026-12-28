@@ -302,3 +302,14 @@ export const Calendar: React.FC<SP & {ticks?: number; flip?: number}> = ({t, lt,
 		</g>
 	</g>);
 };
+
+/* ======================= years later: Deman and her daughter ======================= */
+/** Deman (grown up, at home) on a chair, watching her little daughter play with blocks on the rug */
+export const MomDaughter: React.FC<SP & {c?: CS; kid?: CS}> = ({t, id, c, kid, fx = 560, fy = 1060, z = 1.1}) => (<Cam fx={fx} fy={fy} z={z}>
+	<LivingRoom t={t} m="warm" />
+	<Z who="dmnH" id={id + 's'} t={t} x={390} y={1450} seed={5} look={c?.look ?? [1, 0.45]} turn={c?.turn ?? 0.45} mouth={mo(c, 'smile')} talk={tk(c, t)} brows={c?.brows ?? 0} tilt={c?.tilt ?? 0} lid={c?.lid ?? 0} armL={[6, -8]} armR={[4, -6]} />
+	<Z who="dmnK" id={id + 'k'} t={t} x={810} y={1500} s={0.92} sit="floor" seed={12} look={kid?.look ?? [-0.1, 0.7]} turn={kid?.turn ?? -0.15} mouth={mo(kid, 'smile')} talk={tk(kid, t)}
+		tilt={kid?.tilt ?? 0} brows={kid?.brows ?? 0} armsFront reachL={[790, 1418 + Math.sin(t * 2.2) * 5]} reachR={[748, 1424 + Math.sin(t * 2.2 + 1.5) * 5]} />
+	<g transform="translate(690,1500)">{[0, 1, 2, 3].map((i) => <rect key={i} x={i * 46 - 40} y={-40 - (i === 1 ? 40 : 0)} width={40} height={40} rx={6} fill={['#e2879a', '#7fb0d9', '#f2c46a', '#9cc79a'][i]} />)}</g>
+	<Warm />
+</Cam>);

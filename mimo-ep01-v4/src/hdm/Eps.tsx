@@ -152,9 +152,9 @@ const EP6 = seq(FR[6] / 30,
 
 export const LISTS = [[], EP1, EP2, EP3, EP4, EP5, EP6];
 /** one episode. land = 16:9 framing (YouTube cut); noTitle/noOutro let the YouTube cut drop repeated cards */
-export const HDMEp: React.FC<{ep: number; land?: boolean; noOutro?: boolean; audio?: boolean}> = ({ep, land, noOutro, audio}) => (<AbsoluteFill>
+export const HDMEp: React.FC<{ep: number; land?: boolean; noOutro?: boolean; audio?: boolean; noTitle?: boolean; titleNo?: number; titleText?: string}> = ({ep, land, noOutro, audio, noTitle, titleNo, titleText}) => (<AbsoluteFill>
 	<HDEp list={LISTS[ep]} frames={FR[ep]} land={land} />
-	<TitleCard ep={ep} title={TITLES[ep]} />
+	{!noTitle && <TitleCard ep={titleNo ?? ep} title={titleText ?? TITLES[ep]} />}
 	{!noOutro && <EndLine a={OUTRO[ep] + 0.05} b={VO[ep] + 0.6} />}
 	{audio && <Audio src={staticFile(`hdm/ep${ep}.mp3`)} />}
 </AbsoluteFill>);

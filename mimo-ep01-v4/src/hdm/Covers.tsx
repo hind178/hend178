@@ -38,3 +38,23 @@ export const HDMThumb: React.FC = () => {
 		</AbsoluteFill>
 	</AbsoluteFill>);
 };
+
+/* v2 covers: one per merged episode, from a real frame of that episode */
+import {HDMM, MTITLES} from './Merge';
+export const COVER2_AT = [0, 168, 2879, 2530];
+export const HDMCover2: React.FC<{m: number}> = ({m}) => {
+	useFonts();
+	return (<AbsoluteFill>
+		<HDMM m={m} />
+		<AbsoluteFill style={{background: 'linear-gradient(180deg, rgba(20,14,12,0.72) 0%, rgba(20,14,12,0) 34%, rgba(20,14,12,0) 70%, rgba(20,14,12,0.55) 100%)'}} />
+		<AbsoluteFill style={{alignItems: 'center', paddingTop: 170}}>
+			<div dir="rtl" style={{textAlign: 'center'}}>
+				<div style={{display: 'inline-block', padding: '6px 34px 14px', borderRadius: 40, background: '#d98f7a', fontFamily: 'Alexandria', fontWeight: 700, fontSize: 52, color: '#fff8ec'}}>الحلقة {AR[m]}</div>
+				<div style={{marginTop: 26, maxWidth: 940, fontFamily: 'Alexandria', fontWeight: 800, fontSize: 104, lineHeight: 1.22, color: '#fff8ec', textShadow: '0 6px 28px rgba(0,0,0,0.75)'}}>{MTITLES[m]}</div>
+			</div>
+		</AbsoluteFill>
+		<AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 150}}>
+			<div dir="rtl" style={{fontFamily: 'Alexandria', fontWeight: 600, fontSize: 50, color: '#fff3e0', textShadow: '0 3px 14px rgba(0,0,0,0.8)'}}>هند وديمَن</div>
+		</AbsoluteFill>
+	</AbsoluteFill>);
+};
