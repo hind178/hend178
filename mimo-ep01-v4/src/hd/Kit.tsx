@@ -14,9 +14,9 @@ export const knocks = (t: number, at: number[]) => Math.max(0, ...at.map((a) => 
 export const lp2 = (a: [number, number], b: [number, number], x: number): [number, number] => [L(a[0], b[0], x), L(a[1], b[1], x)];
 
 /* episode shell: black fade in/out, vignette, paper texture. Audio is muxed afterwards (narration + SFX bed). */
-export const HDEp: React.FC<{list: Shot[]; frames: number; vig?: number; land?: boolean; noFade?: boolean}> = ({list, frames, vig = 0.42, land, noFade}) => {
+export const HDEp: React.FC<{list: Shot[]; frames: number; vig?: number; land?: boolean; noFade?: boolean; noFadeIn?: boolean}> = ({list, frames, vig = 0.42, land, noFade, noFadeIn}) => {
 	const t = useCurrentFrame() / 30, end = frames / 30;
-	const o = noFade ? 0 : Math.max(1 - k(t, 0, 0.4), k(t, end - 1.4, end - 0.15));
+	const o = noFade ? 0 : Math.max(noFadeIn ? 0 : 1 - k(t, 0, 0.4), k(t, end - 1.4, end - 0.15));
 	return (<LandFrame land={land}><AbsoluteFill style={{background: '#000'}}>
 		<svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{position: 'absolute', overflow: land ? 'visible' : undefined}}>
 			<SetDefs />

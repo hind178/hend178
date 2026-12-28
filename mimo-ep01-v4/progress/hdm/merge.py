@@ -7,9 +7,9 @@ P = json.load(open('src/hdm/merge.json'))
 D = '/home/user/hend178/hind_deman_v2'; os.makedirs(D, exist_ok=True); T = 'out/v2/tmp'; os.makedirs(T, exist_ok=True)
 MIXED = '/home/user/hend178/hind_deman/Hind_Deman_EP0%d.mp4'
 AMB = {'room': ('room', -2), 'home': ('home', 0), 'cafe': ('cafe', -2), 'yard': ('yard', -3)}
-CLIPVO = {'q1': 'public/hdm/q1.mp3', 'q2': 'public/hdm/q2.mp3', 'dtr': 'public/hdm/dtr.mp3'}
+CLIPVO = {'q1': 'public/hdm/q1.mp3', 'q2': 'public/hdm/q2.mp3', 'dtr': 'public/hdm/dtr.mp3', 'out3': 'public/hdm/out3.mp3'}
 HEAD = {(1, 1): 'm1p1', (2, 0): 'm2p0', (2, 1): 'm2p1', (3, 0): 'm3p0', (3, 1): 'm3p1'}
-CLIPV = {'q1': 'm1q', 'q2': 'm2q', 'dtr': 'm3d'}
+CLIPV = {'q1': 'm1q', 'q2': 'm2q', 'dtr': 'm3d', 'out3': 'm3o'}
 run = lambda a: subprocess.run(a, check=True)
 plen = lambda p: p['len'] if 'clip' in p else p['b'] - p['a']
 

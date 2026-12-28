@@ -23,11 +23,11 @@ export const TitleCard: React.FC<{ep: number; title: string; a?: number; b?: num
 		</div>
 	</AbsoluteFill>);
 };
-export const EndLine: React.FC<{a: number; b: number}> = ({a, b}) => {
+export const EndLine: React.FC<{a: number; b: number; text?: string}> = ({a, b, text = 'تابعونا حتى تشوفون باقي الأجزاء.'}) => {
 	useFonts();
 	const t = useCurrentFrame() / 30, o = k(t, a, a + 0.4) * (1 - k(t, b - 0.3, b));
 	if (o <= 0) return null;
 	return (<AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 300, opacity: o}}>
-		<div dir="rtl" style={{maxWidth: 1000, whiteSpace: 'nowrap', padding: '14px 34px 20px', borderRadius: 26, background: 'rgba(36,28,24,0.6)', fontFamily: 'Alexandria', fontWeight: 700, fontSize: 46, lineHeight: 1.3, color: '#fff8ec', textAlign: 'center'}}>تابعونا حتى تشوفون باقي الأجزاء.</div>
+		<div dir="rtl" style={{maxWidth: 1000, whiteSpace: 'pre-line', padding: '14px 34px 20px', borderRadius: 26, background: 'rgba(36,28,24,0.6)', fontFamily: 'Alexandria', fontWeight: 700, fontSize: 46, lineHeight: 1.3, color: '#fff8ec', textAlign: 'center'}}>{text}</div>
 	</AbsoluteFill>);
 };

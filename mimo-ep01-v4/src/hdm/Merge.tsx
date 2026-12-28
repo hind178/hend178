@@ -8,6 +8,7 @@ import type {Shot} from './Kit';
 import * as S from './Scenes';
 import type {CS} from './Scenes';
 import {HDMEp} from './Eps';
+import {EndLine} from './Text';
 import plan from './merge.json';
 
 type F = (t: number, lt: number) => React.ReactNode;
@@ -39,7 +40,12 @@ const DTR = seq(780 / 30,
 	[22.3, (t, lt) => <S.MomDaughter t={t} lt={lt} id="dh" fx={L(560, 520, k(lt, 0, 3.7))} fy={1080} z={L(1.15, 1.35, k(lt, 0, 3.7))}
 		kid={{look: [-0.8, -0.15], turn: -0.4, mouth: 'grin'}} c={{mouth: 'smile', look: [1, 0.4]}} />],
 );
-const CLIPS: Record<string, {list: Shot[]; len: number}> = {q1: {list: Q1, len: 216}, q2: {list: Q2, len: 258}, dtr: {list: DTR, len: 780}};
+/* last episode's closing call: no "next part" — follow for the stories to come (VO out3.mp3, 4.3 s) */
+const OUT3 = seq(186 / 30,
+	[0, (t, lt) => <S.Cafe t={t} lt={lt} id="o3" fx={540} z={L(1.1, 1.18, k(lt, 0, 6.2))} h={{mouth: 'smile', pose: 'cup'}} d={{mouth: 'smile'}} />],
+);
+export const OUT3_TEXT = 'تابعونا حتى تشوفون كل القصص الجاية\nأول ما تنزل.';
+const CLIPS: Record<string, {list: Shot[]; len: number}> = {q1: {list: Q1, len: 216}, q2: {list: Q2, len: 258}, dtr: {list: DTR, len: 780}, out3: {list: OUT3, len: 186}};
 
 export const MPARTS = (m: number): Part[] => (plan.eps as Record<string, Part[]>)[String(m)];
 const plen = (p: Part) => (p.clip ? p.len! : p.b! - p.a!);
@@ -56,7 +62,8 @@ export const HDMM: React.FC<{m: number; land?: boolean; noTail?: boolean; dipEnd
 		const len = plen(p), from = at; at += len;
 		const last = i === parts.length - 1;
 		return (<Sequence key={i} from={from} durationInFrames={len}>
-			{p.clip ? <HDEp list={CLIPS[p.clip].list} frames={len} land={land} noFade />
+			{p.clip === 'out3' ? <><HDEp list={OUT3} frames={len} land={land} noFadeIn /><EndLine a={0.1} b={5.2} text={OUT3_TEXT} /></>
+				: p.clip ? <HDEp list={CLIPS[p.clip].list} frames={len} land={land} noFade />
 				: <Sequence from={-p.a!}><HDMEp ep={p.ep!} land={land} noOutro={!p.tail} noTitle={i > 0} titleNo={m} titleText={MTITLES[m]} /></Sequence>}
 			{(p.dip || (last && dipEnd)) && <Dip len={len} />}
 		</Sequence>);
