@@ -12,14 +12,14 @@ export const useFonts = () => {
 };
 import {k} from '../zahraa/Common';
 const AR = ['', '١', '٢', '٣', '٤', '٥', '٦'];
-export const TitleCard: React.FC<{ep: number; title: string; a?: number; b?: number}> = ({ep, title, a = 0.3, b = 3.2}) => {
+export const TitleCard: React.FC<{ep: number; title: string; a?: number; b?: number; land?: boolean}> = ({ep, title, a = 0.3, b = 3.2, land}) => {
 	useFonts();
 	const t = useCurrentFrame() / 30, o = k(t, a, a + 0.5) * (1 - k(t, b - 0.5, b));
 	if (o <= 0) return null;
-	return (<AbsoluteFill style={{alignItems: 'center', paddingTop: 210, opacity: o}}>
+	return (<AbsoluteFill style={{alignItems: 'center', paddingTop: land ? 28 : 210, opacity: o}}>
 		<div dir="rtl" style={{textAlign: 'center', transform: `translateY(${(1 - k(t, a, a + 0.6)) * 16}px)`}}>
-			<div style={{display: 'inline-block', padding: '4px 30px 10px', borderRadius: 40, background: 'rgba(40,30,26,0.55)', fontFamily: 'Alexandria', fontWeight: 700, fontSize: 40, color: '#f6ead6'}}>الحلقة {AR[ep]}</div>
-			<div style={{marginTop: 18, maxWidth: 860, fontFamily: 'Alexandria', fontWeight: 700, fontSize: 82, lineHeight: 1.2, color: '#fff8ec', textShadow: '0 4px 22px rgba(0,0,0,0.7), 0 0 4px rgba(0,0,0,0.5)'}}>{title}</div>
+			<div style={{display: 'inline-block', padding: '4px 30px 10px', borderRadius: 40, background: 'rgba(40,30,26,0.55)', fontFamily: 'Alexandria', fontWeight: 700, fontSize: land ? 30 : 40, color: '#f6ead6'}}>الحلقة {AR[ep]}</div>
+			<div style={{marginTop: land ? 8 : 18, maxWidth: land ? 1400 : 860, fontFamily: 'Alexandria', fontWeight: 700, fontSize: land ? 58 : 82, lineHeight: 1.2, color: '#fff8ec', textShadow: '0 4px 22px rgba(0,0,0,0.7), 0 0 4px rgba(0,0,0,0.5)'}}>{title}</div>
 		</div>
 	</AbsoluteFill>);
 };
