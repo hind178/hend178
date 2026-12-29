@@ -29,7 +29,7 @@ type Cfg = {
 export const ZC: Record<ZWho, Cfg> = {
 	// «حكاية هند وهدى» remake — after the user's reference sheet: Hind (younger, high ponytail with pink tie, cream cable cardigan, pink shirt, navy wide trousers, white sneakers),
 	// Huda (older & taller, long dark-brown braid, olive shirt, long brown coat, dark trousers, brown boots, gold hoop earring)
-	hhHind: {fingers: true, arm: 0.8, oh: 172, H: 975, head: 152, shW: 63, hipW: 62, hemW: 0, skin: '#f5d6bd', skinS: '#e4b697', hair: '#5a3420', hairS: '#3e2214', hairStyle: 'pony', ponyHi: true, wavy: true, tie: '#ec8fa3', top: '#f1a6b2', topS: '#dc8e9b', low: '#26335a', lowS: '#1d2848', garment: 'trousers', hem: 0, sleeve: 'long', collar: '#f6b6c0', wide: true, cardigan: ['#efe1c4', '#dccbab'], shoe: '#f7f6f3', eye: 1.0, real: true},
+	hhHind: {fingers: true, arm: 0.8, oh: 172, H: 975, head: 152, shW: 63, hipW: 62, hemW: 0, skin: '#f5d6bd', skinS: '#e4b697', hair: '#5a3420', hairS: '#3e2214', hairStyle: 'pony', ponyHi: true, tie: '#ec8fa3', top: '#f1a6b2', topS: '#dc8e9b', low: '#26335a', lowS: '#1d2848', garment: 'trousers', hem: 0, sleeve: 'long', collar: '#f6b6c0', wide: true, cardigan: ['#efe1c4', '#dccbab'], shoe: '#f7f6f3', eye: 1.0, real: true},
 	hhHuda: {fingers: true, arm: 0.8, oh: 172, H: 1035, head: 150, shW: 65, hipW: 62, hemW: 0, skin: '#f2d0b4', skinS: '#dfb092', hair: '#3a2216', hairS: '#26150d', hairStyle: 'braid', braidN: 12, tie: '#26150d', top: '#6f7c45', topS: '#5c6838', low: '#2f2a27', lowS: '#24201e', garment: 'trousers', hem: 0, sleeve: 'long', collar: '#7a8850', wide: true, cardigan: ['#8a5530', '#764626'], coat: 1.9, ear: '#d9a441', shoe: '#5a3622', eye: 0.94, real: true},
 	hhHindK: {fingers: true, oh: 188, H: 760, head: 160, shW: 58, hipW: 54, hemW: 98, kid: true, skin: '#f5d6bd', skinS: '#e4b697', hair: '#5a3420', hairS: '#3e2214', hairStyle: 'pony', ponyHi: true, tie: '#ec8fa3', top: '#f7f4ee', topS: '#e4dfd6', low: '#26305c', lowS: '#1d2549', garment: 'dress', hem: 0.16, waist: 0.6, sleeve: 'long', collar: '#ffffff', pinafore: true, bag: ['#ec8fa3', '#d47a8e'], tights: '#f8f6f0', shoe: '#1f1b1c', eye: 1.0, real: true},
 	hhHudaK: {fingers: true, oh: 188, H: 850, head: 160, shW: 62, hipW: 58, hemW: 102, kid: true, skin: '#f2d0b4', skinS: '#dfb092', hair: '#3a2216', hairS: '#26150d', hairStyle: 'braid', braidN: 9, tie: '#26150d', top: '#f7f4ee', topS: '#e4dfd6', low: '#26305c', lowS: '#1d2549', garment: 'dress', hem: 0.16, waist: 0.6, sleeve: 'long', collar: '#ffffff', pinafore: true, bag: ['#6f7c45', '#5c6838'], tights: '#f8f6f0', shoe: '#1f1b1c', eye: 0.98, real: true},
@@ -441,7 +441,28 @@ export const Z: React.FC<ZProps> = (p) => {
 		<rect x={sd * (w * 0.47 + (n - 1) * 1.5) - 10 + hairSw} y={hcY + hd * (0.34 + (n - 1) * 0.13 + 0.06)} width={20} height={9} rx={4} fill={cf.tie ?? '#c9a06a'} />
 		<path d={`M${sd * (w * 0.47 + (n - 1) * 1.5) + hairSw},${hcY + hd * (0.34 + (n - 1) * 0.13 + 0.1)} l-8,${hd * 0.13} q8,5 16,0 Z`} fill={cf.hair} />
 	</g>);
-	const pony = cf.hairStyle === 'pony' ? (() => {
+	const ponyHigh = () => {
+		// high ponytail: gathered at the upper back of the head with a scrunchie, soft layered locks falling behind the left shoulder
+		const tx = -w * 0.42, ty = hcY - hd * 0.5, L = hd * 1.32, sx = hairSw * 0.9;
+		const lock = (dx: number, len: number, wd: number, c: string, ph: number, k: string) => {
+			const s2 = sx * (1 + ph * 0.3);
+			const P = [[tx + dx, ty], [tx + dx - hd * 0.36, ty + hd * 0.18], [tx + dx - hd * 0.34 + s2 * 0.5, ty + len * 0.62], [tx + dx - hd * 0.14 + s2, ty + len]];
+			const a = wd, b = wd * 0.55;
+			const d = `M${P[0][0] - a * 0.6},${P[0][1]} C${P[1][0] - a},${P[1][1]} ${P[2][0] - b},${P[2][1]} ${P[3][0]},${P[3][1]} C${P[2][0] + b * 1.2},${P[2][1] - len * 0.05} ${P[1][0] + a * 1.1},${P[1][1] + hd * 0.05} ${P[0][0] + a * 0.7},${P[0][1]} Z`;
+			return <path key={k} d={d} fill={c} />;
+		};
+		return (<g>
+			{lock(hd * 0.1, L * 0.92, hd * 0.12, cf.hairS, 1, 'l0')}
+			{lock(0, L, hd * 0.15, cf.hair, 0, 'l1')}
+			{lock(-hd * 0.06, L * 0.84, hd * 0.09, mix(cf.hair, cf.hairS, 0.45), 0.6, 'l2')}
+			<path d={`M${tx - hd * 0.05},${ty + hd * 0.1} C${tx - hd * 0.33},${ty + hd * 0.3} ${tx - hd * 0.3 + sx * 0.5},${ty + L * 0.6} ${tx - hd * 0.16 + sx},${ty + L * 0.9}`} stroke="#ffffff" strokeWidth={4} fill="none" opacity={0.13} strokeLinecap="round" />
+			<path d={`M${tx + hd * 0.02},${ty + hd * 0.14} C${tx - hd * 0.24},${ty + hd * 0.4} ${tx - hd * 0.22 + sx * 0.5},${ty + L * 0.62} ${tx - hd * 0.1 + sx},${ty + L * 0.8}`} stroke={cf.hairS} strokeWidth={3} fill="none" opacity={0.6} strokeLinecap="round" />
+			<ellipse cx={tx + hd * 0.04} cy={ty - hd * 0.01} rx={hd * 0.15} ry={hd * 0.11} fill={cf.hair} transform={`rotate(-35 ${tx + hd * 0.04} ${ty})`} />
+			<ellipse cx={tx} cy={ty + hd * 0.04} rx={hd * 0.1} ry={hd * 0.065} fill={cf.tie ?? cf.hairS} transform={`rotate(-35 ${tx} ${ty + hd * 0.04})`} />
+			<ellipse cx={tx - hd * 0.02} cy={ty + hd * 0.03} rx={hd * 0.05} ry={hd * 0.025} fill="#ffffff" opacity={0.35} transform={`rotate(-35 ${tx} ${ty + hd * 0.04})`} />
+		</g>);
+	};
+	const pony = cf.hairStyle === 'pony' && cf.ponyHi ? ponyHigh() : cf.hairStyle === 'pony' ? (() => {
 		const x0 = cf.ponyHi ? -w * 0.66 : -w * 0.44, y0 = cf.ponyHi ? hcY - hd * 0.42 : hcY + hd * 0.3, L = cf.ponyHi ? hd * 1.6 : hd * 1.05, sx = hairSw * 0.8 + (cf.ponyHi ? -hd * 0.22 : 0);
 		const d = `M${x0 - hd * 0.1},${y0} C${x0 - hd * 0.24},${y0 + L * 0.3} ${x0 - hd * 0.2 + sx * 0.5},${y0 + L * 0.7} ${x0 - hd * 0.06 + sx},${y0 + L} Q${x0 + hd * 0.02 + sx},${y0 + L * 0.9} ${x0 + hd * 0.08 + sx * 0.6},${y0 + L * 0.55} C${x0 + hd * 0.13},${y0 + L * 0.3} ${x0 + hd * 0.1},${y0 + L * 0.1} ${x0 + hd * 0.08},${y0} Z`;
 		return (<g transform={cf.ponyHi ? `translate(${x0} ${y0}) scale(1.55 1) translate(${-x0} ${-y0})` : undefined}><path d={d} fill={cf.hair} />
