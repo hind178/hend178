@@ -5,7 +5,8 @@ C4 = [CUT[0], CUT[2], CUT[4], CUT[6], CUT[8]]
 A = 'public/hh/original_audio.m4a'; O = 'out/hh'
 def run(*a): subprocess.run(a, check=True)
 def frames(p): return int(subprocess.run(['ffprobe','-v','error','-count_frames','-select_streams','v:0','-show_entries','stream=nb_read_frames','-of','csv=p=0',p],capture_output=True,text=True).stdout.strip().split(',')[0])
-for m in range(1, 5):
+import sys
+for m in [int(a) for a in sys.argv[1:]] or range(1, 5):
     a, b1, end = C4[m-1], CUT[2*m-1], C4[m]
     L1 = b1 - a
     NM = round((end - a + (0 if m == 4 else TAIL)) * 30)
@@ -13,7 +14,7 @@ for m in range(1, 5):
     odd, even = f'{O}/ep{2*m-1}.mp4', f'{O}/ep{2*m}.mp4'
     hp, jp = f'{O}/m{m}_head.mp4', f'{O}/m{m}_joint.mp4'
     for path, f0, f1 in ((hp, 0, H - 1), (jp, J, K - 1)):
-        run('npx', 'remotion', 'render', 'build-m', f'HHM{m}', path, '--muted', f'--frames={f0}-{f1}', '--concurrency', '2', '--log=error')
+        run('npx', 'remotion', 'render', 'build-p', f'HHM{m}', path, '--muted', f'--frames={f0}-{f1}', '--concurrency', '2', '--log=error')
     ne = frames(even)
     fc = (f'[0:v]trim=start_frame=0:end_frame={H},setpts=PTS-STARTPTS[v0];'
           f'[1:v]trim=start_frame={H}:end_frame={J},setpts=PTS-STARTPTS[v1];'

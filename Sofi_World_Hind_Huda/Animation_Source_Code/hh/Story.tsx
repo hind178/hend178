@@ -5,7 +5,7 @@ import {Shots, Shot} from '../zahraa/Common';
 import {Cam, cl, sa, sb, CamV, CUT} from './Core';
 const CUT_ = CUT;
 import {F, Room, Campus, Corridor, Hall, Clinic, DocDesk, ExamHall, ExamDesk, PaperClose, CarFront, OldStreet, OldSchool, Hands, Photo, BedSide, Book, Lamp, Clock, Bag, Glass, Chair, Door, Shadow, Tree} from './Sets';
-import {Ch, DeskSeat, CU, MS, WS, eyeY, sway, FOREHEAD_R, Memory, Cold, Warm, MemEdge, Dizzy, k, L} from './Kit';
+import {Ch, DeskSeat, FrontChair, CU, MS, WS, eyeY, sway, FOREHEAD_R, Memory, Cold, Warm, MemEdge, Dizzy, k, L} from './Kit';
 import {Z} from '../zahraa/Rig';
 import {Grade} from '../zahraa/Common';
 
@@ -60,9 +60,10 @@ const ep1: Item[] = [
 const Hills: React.FC<{x: number; y: number; w: number; c: [string, string]}> = ({x, y, w, c}) => <g><path d={`M${x},${y} Q${x + w * 0.2},${y - 220} ${x + w * 0.42},${y - 40} Q${x + w * 0.62},${y - 260} ${x + w},${y - 30} L${x + w},${y + 300} L${x},${y + 300} Z`} fill={c[0]} /><path d={`M${x},${y + 60} Q${x + w * 0.35},${y - 120} ${x + w * 0.7},${y + 40} T${x + w},${y + 20} L${x + w},${y + 300} L${x},${y + 300} Z`} fill={c[1]} /></g>;
 /** other students seated at desks (exam hall), drawn smaller behind Hind */
 const Students: React.FC<{t: number}> = ({t}) => <g>{([['hhSt1', -560], ['hhSt2', -20], ['hhSt3', 1100], ['hhSt4', 1640]] as const).map(([w, x], i) => <g key={w}>
+	<FrontChair w={w} x={x} y={1250} s={0.72} c="#4b7a5c" />
 	<Z who={w} id={'st' + i} t={t} x={x} y={1250} s={0.72} sit="chair" part="body" look={[0, 0.5]} breathe={0.5} seed={i * 13} />
-	<ExamDesk x={x} y={1250} w={520} s={0.72} />
-	<Z who={w} id={'sta' + i} t={t} x={x} y={1250} s={0.72} sit="chair" part="arms" reachL={[x + 50, 1250 - 374 + Math.sin(t * 1.3 + i) * 6]} reachR={[x - 50, 1250 - 376]} seed={i * 13} /></g>)}</g>;
+	<Z who={w} id={'sta' + i} t={t} x={x} y={1250} s={0.72} sit="chair" part="arms" armL={[5, -14]} armR={[5, -14]} look={[0, 0.5]} breathe={0.5} seed={i * 13} />
+	<ExamDesk x={x} y={1250} w={520} s={0.72} /></g>)}</g>;
 const DOCX = 420, PATX = -260;
 const DocSeat: React.FC<{t: number; id: string; c?: Partial<React.ComponentProps<typeof Z>>}> = ({t, id, c = {}}) => (<g>
 	<Chair x={DOCX} c="#3a3f4e" s={1.05} />
@@ -214,14 +215,14 @@ const ep4: Item[] = [
 	[sa(91) - 0.2, (t, lt) => <Cam {...pan({fx: 540, fy: 1000, z: 0.9}, {fx: 540, fy: 980, z: 1.0}, lt, 0, 4)}><ExamHall t={t} clockH={9} />
 		<Students t={t} />
 		<Ch w="hind" t={t} id="w91" x={L(-300, 540, k(lt, 0, 1.4))} turn={lt < 1.4 ? 0.7 : 0} walk={lt * 1.2} walkAmt={1 - k(lt, 1.2, 1.5)} walkFree opacity={lt < 1.6 ? 1 : 0} />
-		{lt >= 1.6 && <DeskSeat w="hind" t={t} id="d91" x={540} c={{look: [0, 0.4], lid: 0.35, brows: -0.3}} />}
+		{lt >= 1.6 && <DeskSeat chair w="hind" t={t} id="d91" x={540} c={{look: [0, 0.4], lid: 0.35, brows: -0.3}} />}
 		{lt < 1.6 && <ExamDesk x={540} w={560} />}</Cam>],
 	[sa(93), (t, lt) => <Cam {...pan({fx: 700, fy: 960, z: 0.95}, {fx: 560, fy: 960, z: 1.05}, lt, 0, 3.5)}><ExamHall t={t} />
 		<Students t={t} />
-		<DeskSeat w="hind" t={t} id="d93" x={540} c={{look: [0.4, 0], lid: 0.35, brows: -0.3}} />
+		<DeskSeat chair w="hind" t={t} id="d93" x={540} c={{look: [0.4, 0], lid: 0.35, brows: -0.3}} />
 		<Ch w="proc" t={t} id="pr93" x={L(1500, 820, k(lt, 0, 3.2))} turn={-0.6} walk={lt * 1.1} walkAmt={1 - k(lt, 3, 3.4)} walkFree reachR={[L(1400, 760, k(lt, 0, 3.2)) - 40, 1040]} itemR={<rect x={-50} y={-30} width={100} height={70} fill="#fdfbf6" stroke="#c8c0b0" />} /></Cam>],
 	[sa(94) - 0.1, (t, lt) => <Cam {...MS('hind', 600, 1, F + 230, 1.6)}><ExamHall t={t} /><Students t={t} />
-		<DeskSeat w="hind" t={t} id="d94" x={540} items={<rect x={460} y={F - 534} width={150} height={18} fill="#fdfbf6" opacity={k(lt, 0.9, 1.1)} />} c={{look: [0.3, 0.4], lid: 0.35, brows: -0.25}} />
+		<DeskSeat chair w="hind" t={t} id="d94" x={540} items={<rect x={460} y={F - 534} width={150} height={18} fill="#fdfbf6" opacity={k(lt, 0.9, 1.1)} />} c={{look: [0.3, 0.4], lid: 0.35, brows: -0.25}} />
 		<Ch w="proc" t={t} id="pr94" x={820} turn={-0.6} reachR={[L(760, 560, k(lt, 0.2, 1)), L(1040, 925, k(lt, 0.2, 1))]} /></Cam>],
 	[sa(95) - 0.1, (t, lt) => <Cam {...pan({fx: 540, fy: 980, z: 1.0}, {fx: 540, fy: 760, z: 1.35}, lt, 0, 4.2)}><PaperClose t={t} /></Cam>],
 	[sa(97) - 0.1, (t, lt) => <Dizzy t={t} a={k(lt, 0.3, 2)}><Cam {...pan({fx: 540, fy: 760, z: 1.35}, {fx: 540, fy: 780, z: 1.6}, lt, 0, 4)} rot={sway(t, k(lt, 0.4, 3))}><PaperClose t={t} swim={k(lt, 0.3, 2.5)} /></Cam></Dizzy>],
@@ -229,17 +230,17 @@ const ep4: Item[] = [
 /* ---------------- EP5: 317.2 → 400.3 ---------------- */
 const ep5: Item[] = [
 	[CUT_[4], (t, lt) => <Cam {...pan({fx: 540, fy: 1000, z: 0.95}, MS('hind', 540, 1, F + 230, 1.5), lt, 0, 5.5)}><ExamHall t={t} clockH={9.4} /><Students t={t} />
-		<DeskSeat w="hind" t={t} id="d98" x={540} items={<><rect x={460} y={F - 534} width={150} height={18} fill="#fdfbf6" /></>} c={{look: [0, 0.5], lid: 0.4, brows: -0.4, itemR: <rect x={-4} y={-40} width={8} height={70} fill="#2a4a8a" />}} /></Cam>],
+		<DeskSeat chair w="hind" t={t} id="d98" x={540} items={<><rect x={460} y={F - 534} width={150} height={18} fill="#fdfbf6" /></>} c={{look: [0, 0.5], lid: 0.4, brows: -0.4, itemR: <rect x={-4} y={-40} width={8} height={70} fill="#2a4a8a" />}} /></Cam>],
 	[sa(100) - 0.1, (t, lt) => <Dizzy t={t} a={0.7}><Cam {...CU('hind', 540, 1, F + 230, 2.4)} rot={sway(t, 0.6)}><ExamHall t={t} />
-		<DeskSeat w="hind" t={t} id="d100" x={540} c={{look: [0, 0.4], lid: 0.55, brows: -0.6, tilt: sway(t, 1.2), mouth: 'sad'}} /></Cam></Dizzy>],
+		<DeskSeat chair w="hind" t={t} id="d100" x={540} c={{look: [0, 0.4], lid: 0.55, brows: -0.6, tilt: sway(t, 1.2), mouth: 'sad'}} /></Cam></Dizzy>],
 	[sa(101) - 0.1, (t, lt) => lt < 3 ? <Cam {...pan({fx: 540, fy: 760, z: 1.35}, {fx: 540, fy: 640, z: 1.5}, lt, 0, 3)}><PaperClose t={t} /></Cam>
-		: <Cam {...CU('hind', 540, 1, F + 230, 2.5)}><ExamHall t={t} /><DeskSeat w="hind" t={t} id="d101" x={540} c={{look: [0.4, -0.3], lid: 0.4, brows: -0.5, mouth: 'flat'}} /></Cam>],
-	[sa(103), (t, lt) => <Dizzy t={t} a={0.8}><Cam {...CU('hind', 540, 1, F + 230, 2.6)}><ExamHall t={t} /><DeskSeat w="hind" t={t} id="d103" x={540} c={{look: [0, 0.3], lid: 0.55, brows: -0.65, tilt: sway(t, 0.8)}} /></Cam></Dizzy>],
+		: <Cam {...CU('hind', 540, 1, F + 230, 2.5)}><ExamHall t={t} /><DeskSeat chair w="hind" t={t} id="d101" x={540} c={{look: [0.4, -0.3], lid: 0.4, brows: -0.5, mouth: 'flat'}} /></Cam>],
+	[sa(103), (t, lt) => <Dizzy t={t} a={0.8}><Cam {...CU('hind', 540, 1, F + 230, 2.6)}><ExamHall t={t} /><DeskSeat chair w="hind" t={t} id="d103" x={540} c={{look: [0, 0.3], lid: 0.55, brows: -0.65, tilt: sway(t, 0.8)}} /></Cam></Dizzy>],
 	[sa(104) - 0.1, (t, lt) => <Cam {...pan(MS('hind', 540, 1, F + 230, 1.6), CU('hind', 540, 1, F + 230, 2.3), lt, 0, 3.4)}><ExamHall t={t} />
-		<DeskSeat w="hind" t={t} id="d104" x={540} armsUp c={{armR: [-80, -140], armL: [14, -20], lid: L(0.4, 1, k(lt, 1, 2)), brows: -0.6, tilt: 6, mouth: 'flat'}} /></Cam>],
+		<DeskSeat chair w="hind" t={t} id="d104" x={540} armsUp c={{armR: [-80, -140], armL: [14, -20], lid: L(0.4, 1, k(lt, 1, 2)), brows: -0.6, tilt: 6, mouth: 'flat'}} /></Cam>],
 	[sa(105) - 0.1, (t, lt) => <g><Cam {...pan(CU('doc', DOCX, 1, F + 230, 2.3), CU('doc', DOCX, 1, F + 230, 2.8), lt, 0, 4)}><ClinicWide t={t} hind={null} doc={{look: [-0.6, 0.05], brows: 0.35, talk: lt > 2.85 && lt < 4.2 ? 0.25 + Math.abs(Math.sin(lt * 10)) * 0.4 : 0, mouth: lt > 2.85 && lt < 4.2 ? 'talk' : 'flat'}} /><Cold a={0.9} /></Cam><MemEdge a={0.7} /></g>],
-	[sa(107) - 0.1, (t, lt) => <Cam {...pan(CU('hind', 540, 1, F + 230, 2.5), CU('hind', 540, 1, F + 230, 2.9), lt, 0, 2.3)}><ExamHall t={t} /><DeskSeat w="hind" t={t} id="d107" x={540} c={{look: [0, 0.5], lid: 0.5, brows: -0.75, tear: 0.8, mouth: 'sad'}} /></Cam>],
-	[sa(108) - 0.1, (t, lt) => <Cam {...pan(CU('hind', 540, 1, F + 230, 2.6), CU('hind', 540, 1, F + 230, 2.3), lt, 0, 2.3)}><ExamHall t={t} /><DeskSeat w="hind" t={t} id="d108" x={540} c={{look: [0, 0.2], lid: L(0.5, 0.85, k(lt, 0.6, 1.6)), brows: -0.3, tear: 0.5, mouth: 'soft'}} /><Warm a={0.6} /></Cam>],
+	[sa(107) - 0.1, (t, lt) => <Cam {...pan(CU('hind', 540, 1, F + 230, 2.5), CU('hind', 540, 1, F + 230, 2.9), lt, 0, 2.3)}><ExamHall t={t} /><DeskSeat chair w="hind" t={t} id="d107" x={540} c={{look: [0, 0.5], lid: 0.5, brows: -0.75, tear: 0.8, mouth: 'sad'}} /></Cam>],
+	[sa(108) - 0.1, (t, lt) => <Cam {...pan(CU('hind', 540, 1, F + 230, 2.6), CU('hind', 540, 1, F + 230, 2.3), lt, 0, 2.3)}><ExamHall t={t} /><DeskSeat chair w="hind" t={t} id="d108" x={540} c={{look: [0, 0.2], lid: L(0.5, 0.85, k(lt, 0.6, 1.6)), brows: -0.3, tear: 0.5, mouth: 'soft'}} /><Warm a={0.6} /></Cam>],
 	[sa(109) - 0.1, (t, lt) => <g><Cam {...pan({fx: 160, fy: 1150, z: 1.6}, {fx: 160, fy: 1100, z: 1.8}, lt, 0, 2.6)}><Room t={t} m="morning" /><BedSide x={-60} t={t} id="m109" who="hhHuda" flip c={['#c7d9a6', '#a9c286']} c2={{armL: [-14, 0], armR: [-14, 0], lid: L(1, 0, k(lt, 0.4, 1.4)), look: [-0.5, 0]}} /><Memory /></Cam><MemEdge /></g>],
 	[sa(110) - 0.1, (t, lt) => <g><Cam {...pan({fx: 200, fy: 900, z: 0.82}, {fx: 400, fy: 920, z: 0.9}, lt, 0, 4)}><Campus t={t} />
 		<Ch w="hind" t={t} id="m110" x={L(-200, 320, k(lt, 0, 4))} y={1330} s={0.62} turn={0.6} walk={lt * 1.4} walkAmt={0.7} walkFree lid={0.4} />
@@ -251,18 +252,18 @@ const ep5: Item[] = [
 		<Ch w="huda" t={t} id="m112" x={-80} turn={0.55} look={[0.6, 0.1]} brows={0.8} mouth="frown" armL={[50 + Math.sin(lt * 3) * 15, -60]} /><Memory /></Cam><MemEdge /></g>],
 	[sa(115) - 0.1, (t, lt) => <g><Cam {...pan(CU('huda', 1040, 1, F, 2.4), CU('huda', 1040, 1, F, 2.7), lt, 0, 4.4)}><Hall t={t} /><Ch w="huda" t={t} id="m115" x={1040} turn={-0.45} look={[-0.6, 0.1]} brows={-0.1} mouth="smile" /><Memory a={0.7} /><Warm /></Cam><MemEdge /></g>],
 	[sa(117) - 0.2, (t, lt) => <Cam {...pan(CU('hind', 540, 1, F + 230, 2.7), CU('hind', 540, 1, F + 230, 2.3), lt, 0, 4.6)}><ExamHall t={t} />
-		<DeskSeat w="hind" t={t} id="d117" x={540} c={{look: [0, L(0, 0.55, k(lt, 1.4, 2.2))], lid: L(1, 0.25, k(lt, 0, 1)), brows: -0.15, mouth: 'flat', itemR: lt > 3.6 ? <rect x={-4} y={-40} width={8} height={70} fill="#2a4a8a" /> : undefined}} /></Cam>],
+		<DeskSeat chair w="hind" t={t} id="d117" x={540} c={{look: [0, L(0, 0.55, k(lt, 1.4, 2.2))], lid: L(1, 0.25, k(lt, 0, 1)), brows: -0.15, mouth: 'flat', itemR: lt > 3.6 ? <rect x={-4} y={-40} width={8} height={70} fill="#2a4a8a" /> : undefined}} /></Cam>],
 	[sa(120) - 0.1, (t, lt) => <Cam {...pan({fx: 540, fy: 1000, z: 1.25}, {fx: 560, fy: 1080, z: 1.4}, lt, 0, 6.4)}><PaperClose t={t} writ={k(lt, 0, 6)} />
 		<g transform={`translate(${L(840, 360, (lt * 0.5) % 1)},${L(1270, 1370, k(lt, 0, 6))})`}><rect x={-6} y={-150} width={12} height={150} fill="#2a4a8a" transform="rotate(25)" /><path d="M0,-20 Q60,-60 160,-40 L200,40 Q100,60 20,20 Z" fill="#f5d6bd" /><path d="M150,-60 L520,-140 L560,60 L200,40 Z" fill="#efe1c4" /></g></Cam>],
-	[sa(122) - 0.1, (t, lt) => <Cam {...MS('hind', 540, 1, F + 230, 1.55)}><ExamHall t={t} /><Students t={t} /><DeskSeat w="hind" t={t} id="d122" x={540} c={{look: [0, 0.55], lid: 0.4, brows: -0.4, breathe: 1.8, itemR: <rect x={-4} y={-40} width={8} height={70} fill="#2a4a8a" />}} /></Cam>],
+	[sa(122) - 0.1, (t, lt) => <Cam {...MS('hind', 540, 1, F + 230, 1.55)}><ExamHall t={t} /><Students t={t} /><DeskSeat chair w="hind" t={t} id="d122" x={540} c={{look: [0, 0.55], lid: 0.4, brows: -0.4, breathe: 1.8, itemR: <rect x={-4} y={-40} width={8} height={70} fill="#2a4a8a" />}} /></Cam>],
 	[sa(124) - 0.05, (t, lt) => <Cam {...pan({fx: 1460, fy: 330, z: 2.6}, {fx: 1460, fy: 330, z: 3.0}, lt, 0, 2.4)}><ExamHall t={t} clockH={10.5 + lt * 0.05} /></Cam>],
 	[sa(125) - 0.1, (t, lt) => <Cam {...pan({fx: 640, fy: 960, z: 1.15}, {fx: 640, fy: 940, z: 1.2}, lt, 0, 2.4)}><ExamHall t={t} clockH={11} /><Students t={t} />
-		<DeskSeat w="hind" t={t} id="d125" x={540} armsUp c={{look: [0.5, -0.1], lid: 0.4, armR: [L(10, -70, k(lt, 0.3, 1.2)), -30]}} />
+		<DeskSeat chair w="hind" t={t} id="d125" x={540} armsUp c={{look: [0.5, -0.1], lid: 0.4, armR: [L(10, -70, k(lt, 0.3, 1.2)), -30]}} />
 		<Ch w="proc" t={t} id="pr125" x={900} turn={-0.6} reachR={[L(820, 760, k(lt, 0.8, 1.6)), 1010]} /></Cam>],
 	[sa(126) - 0.1, (t, lt) => <Cam {...pan(CU('hind', 540, 1, F + 230, 2.3), CU('hind', 540, 1, F + 230, 2.7), lt, 0, 8)}><ExamHall t={t} clockH={11} />
-		<DeskSeat w="hind" t={t} id="d126" x={540} c={{look: [0, 0.4], lid: 0.5, brows: -0.35, mouth: lt > 5 ? 'soft' : 'flat'}} /></Cam>],
+		<DeskSeat chair w="hind" t={t} id="d126" x={540} c={{look: [0, 0.4], lid: 0.5, brows: -0.35, mouth: lt > 5 ? 'soft' : 'flat'}} /></Cam>],
 	[sa(129) - 0.1, (t, lt) => <Cam {...pan({fx: 540, fy: 980, z: 1.15}, {fx: 540, fy: 900, z: 1.25}, lt, 0, 2.8)}><ExamHall t={t} clockH={11} />
-		{lt < 1.6 ? <DeskSeat w="hind" t={t} id="d129" x={540} c={{look: [0, 0.4], lid: 0.45, sitAmt: 1 - k(lt, 0.3, 1.6)}} />
+		{lt < 1.6 ? <DeskSeat chair w="hind" t={t} id="d129" x={540} c={{look: [0, 0.4], lid: 0.45, sitAmt: 1 - k(lt, 0.3, 1.6)}} />
 			: <><Ch w="hind" t={t} id="w129" x={520} lid={0.45} brows={-0.4} look={[0.2, 0.4]} reachR={[L(560, 470, k(lt, 1.6, 2.4)), L(925, 1060, k(lt, 1.6, 2.4))]} itemR={lt > 2.2 ? <Bag x={0} y={60} s={0.4} c={['#efe1c4', '#dccbab']} /> : undefined} /><ExamDesk x={540} w={560} /></>}</Cam>],
 	[sa(131) - 0.1, (t, lt) => <Dizzy t={t} a={k(lt, 0.6, 2)}><Cam {...MS('hind', 520, 1, F, 1.35)} rot={sway(t, k(lt, 0.8, 3))}><ExamHall t={t} />
 		<Ch w="hind" t={t} id="w131" x={520} tilt={sway(t, k(lt, 0.6, 2) * 1.5)} lid={L(0.4, 0.6, k(lt, 1, 2))} brows={-0.65} mouth="sad" look={[0, 0.3]} armR={[30, -40]} /><ExamDesk x={540} w={560} /></Cam></Dizzy>],

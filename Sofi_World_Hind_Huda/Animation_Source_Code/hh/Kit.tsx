@@ -28,9 +28,20 @@ export const sway = (t: number, a = 1) => Math.sin(t * 2.1) * 4 * a + Math.sin(t
 /** hand-to-forehead arm pose */
 export const FOREHEAD_R: [number, number] = [-28, -148];
 export const FOREHEAD_L: [number, number] = [-28, -148];
+/** a school chair seen from the front, drawn behind a seated character: backrest behind the back, seat edge and legs beside hers */
+export const FrontChair: React.FC<{w: Who | ZWho; x: number; y?: number; s?: number; c?: string}> = ({w, x, y = F, s = 1, c = '#3d6f9a'}) => {
+	const H = (ZC as Record<string, {H: number}>)[zw(w as Who)]?.H ?? 950, sh = H * 0.27;
+	return (<g transform={`translate(${x},${y}) scale(${s})`}>
+		<rect x={-175} y={-sh - 400} width={350} height={300} rx={26} fill={c} /><rect x={-175} y={-sh - 400} width={350} height={24} rx={12} fill="#ffffff" opacity={0.18} />
+		<rect x={-120} y={-sh - 100} width={16} height={100} fill="#5d5d64" /><rect x={104} y={-sh - 100} width={16} height={100} fill="#5d5d64" />
+		<rect x={-170} y={-sh - 8} width={340} height={34} rx={12} fill={c} />
+		<rect x={-105} y={-sh + 24} width={16} height={sh - 24} fill="#5d5d64" /><rect x={89} y={-sh + 24} width={16} height={sh - 24} fill="#5d5d64" />
+	</g>);
+};
 /** seated behind a front-facing desk. Arms are drawn BEHIND the desk: by default they rest down (hands in her lap, hidden by the desk);
  *  a raised pose (hand to chin / forehead) shows only above the desk top, like an elbow resting on it. Natural, never stretched. */
-export const DeskSeat: React.FC<{w: Who; t: number; id: string; x: number; s?: number; c?: ZP; items?: React.ReactNode; dw?: number; armsUp?: boolean}> = ({w, t, id, x, s = 1, c = {}, items, dw = 560}) => (<g>
+export const DeskSeat: React.FC<{w: Who; t: number; id: string; x: number; s?: number; c?: ZP; items?: React.ReactNode; dw?: number; armsUp?: boolean; chair?: boolean}> = ({w, t, id, x, s = 1, c = {}, items, dw = 560, chair}) => (<g>
+	{chair && <FrontChair w={w} x={x} s={s} />}
 	<Ch w={w} t={t} id={id} x={x} s={s} sit="chair" part="body" {...c} />
 	<Ch w={w} t={t} id={id + 'a'} x={x} s={s} sit="chair" part="arms" armL={[5, -14]} armR={[5, -14]} {...c} />
 	<ExamDesk x={x} w={dw} s={s} items={items} />
