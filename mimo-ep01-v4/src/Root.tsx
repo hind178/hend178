@@ -32,6 +32,11 @@ import {OmSheet} from './omar/Sheet';
 import {NoorSheet} from './noor/Sheet';
 import {HDMSheet} from './hdm/Sheet';
 import {BNTSheet} from './bnt/Sheet';
+import {SWSheet} from './sofi/Sheet';
+import {SWSets} from './sofi/SetsView';
+import {SWStoryA, SWA_FRAMES} from './sofi/StoryA';
+import {SWStoryB, SWB_FRAMES} from './sofi/StoryB';
+import {SWCoverA, SWCoverB} from './sofi/Cover';
 import {BNTSit} from './bnt/SitTest';
 import {EP1Test, BNT_TEST_FRAMES, BNTEP1, BNT_EP1_FRAMES} from './bnt/EP1';
 import {BNTEP2, BNT_EP2_FRAMES} from './bnt/EP2';
@@ -197,6 +202,12 @@ export const Root: React.FC = () => (
 		<Composition id="BNTEP1" component={BNTEP1} durationInFrames={BNT_EP1_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="BNTTest" component={EP1Test} durationInFrames={BNT_TEST_FRAMES} fps={30} width={1080} height={1920} />
 		<Composition id="BNTSit" component={BNTSit} durationInFrames={1} fps={30} width={2400} height={1400} />
+		<Composition id="SWStoryA" component={SWStoryA} durationInFrames={SWA_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="SWStoryB" component={SWStoryB} durationInFrames={SWB_FRAMES} fps={30} width={1080} height={1920} />
+		<Composition id="SWCoverA" component={SWCoverA} durationInFrames={1} fps={30} width={1080} height={1920} />
+		<Composition id="SWCoverB" component={SWCoverB} durationInFrames={1} fps={30} width={1080} height={1920} />
+		<Composition id="SWSets" component={SWSets} durationInFrames={10} fps={30} width={1080} height={1920} />
+		<Composition id="SWSheet" component={SWSheet} durationInFrames={1} fps={30} width={2400} height={1400} />
 		<Composition id="BNTSheet" component={BNTSheet} durationInFrames={1} fps={30} width={2400} height={1400} />
 		<Composition id="HDMSheet" component={HDMSheet} durationInFrames={1} fps={30} width={2400} height={1400} />
 		<Composition id="NoorSheet" component={NoorSheet} durationInFrames={1} fps={30} width={2400} height={1500} />

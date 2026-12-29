@@ -58,7 +58,7 @@ const seatedHands = (x: number, side: 1 | -1, pose: CS['pose'], t: number, top =
 	}
 };
 /** seated character with hands placed by pose. side=+1 faces screen-right */
-const Seated: React.FC<{who: ZWho; id: string; t: number; x: number; y?: number; side: 1 | -1; c?: CS; top?: number; seed?: number; s?: number; sitAmt?: number}> = ({who, id, t, x, y = CY, side, c, top = TOP, seed = 1, s = 1, sitAmt}) => {
+export const Seated: React.FC<{who: ZWho; id: string; t: number; x: number; y?: number; side: 1 | -1; c?: CS; top?: number; seed?: number; s?: number; sitAmt?: number}> = ({who, id, t, x, y = CY, side, c, top = TOP, seed = 1, s = 1, sitAmt}) => {
 	const h = seatedHands(x, side, c?.pose, t, top);
 	const scr = (v: V2) => v; // hands are already in world space
 	const nearHand = side === 1 ? 'reachL' : 'reachR', farHand = side === 1 ? 'reachR' : 'reachL';
