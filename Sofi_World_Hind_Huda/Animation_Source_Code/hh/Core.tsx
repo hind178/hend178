@@ -74,13 +74,13 @@ const Mark: React.FC = () => {const o = useO(); return (<AbsoluteFill style={{al
 const AR = ['', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨'];
 export const TITLES = ['', 'امتحان ما يتأجل', 'باب الطبيب', 'هدى ما سكتت', 'قرار هند', 'الحروف تدور', 'وراء باب القاعة', 'سؤال بالطريق', 'لأنچ أختي'];
 /** hook title card for the first seconds of an episode */
-const TitleCard: React.FC<{t: number; n: number}> = ({t, n}) => {
+const TitleCard: React.FC<{t: number; n: number; title?: string}> = ({t, n, title}) => {
 	const o = k(t, 0.05, 0.35) * (1 - k(t, 2.6, 3.1));
 	if (o <= 0) return null;
 	return (<AbsoluteFill style={{justifyContent: 'flex-start', alignItems: 'center', paddingTop: 300, opacity: o}}>
 		<div dir="rtl" style={{transform: `translateY(${(1 - k(t, 0.05, 0.5)) * -30}px)`, textAlign: 'center'}}>
 			<div style={{display: 'inline-block', padding: '8px 26px', borderRadius: 40, background: '#c25f78', color: '#fff', fontFamily: 'Alexandria', fontWeight: 700, fontSize: 36}}>حكاية هند وهدى • الحلقة {AR[n]}</div>
-			<div style={{marginTop: 18, fontFamily: 'Alexandria', fontWeight: 900, fontSize: 92, color: '#fffaf0', textShadow: '0 4px 18px rgba(0,0,0,0.6)'}}>{TITLES[n]}</div>
+			<div style={{marginTop: 18, fontFamily: 'Alexandria', fontWeight: 900, fontSize: 92, color: '#fffaf0', textShadow: '0 4px 18px rgba(0,0,0,0.6)'}}>{title ?? TITLES[n]}</div>
 		</div>
 	</AbsoluteFill>);
 };
@@ -136,3 +136,22 @@ export const HHFullFilm: React.FC<{W: World}> = ({W}) => {
 		<AbsoluteFill style={{background: '#000', opacity: Math.min(1, fade)}} />
 	</AbsoluteFill></OCtx.Provider>);
 };
+
+/* ---- 4-episode edition (each = two of the 8 parts joined) ---- */
+export const CUT4 = [CUT[0], CUT[2], CUT[4], CUT[6], CUT[8]];
+export const TITLES4 = ['', 'امتحان ما يتأجل', 'هدى ما سكتت', 'وراء باب القاعة', 'لأنچ أختي'];
+export const HHEpisode4: React.FC<{W: World; n: number}> = ({W, n}) => {
+	useHHFonts();
+	const a = CUT4[n - 1], b = CUT4[n], last = n === 4;
+	const t = useCurrentFrame() / 30, ta = Math.min(a + t, b - 1 / 30);
+	const fade = last ? k(t, b - a - 1.2, b - a) : 0;
+	return (<OCtx.Provider value="p"><AbsoluteFill style={{background: '#000'}}>
+		<Frame W={W} ta={ta} />
+		<Subs t={a + t} />
+		<Mark />
+		<TitleCard t={t} n={n} title={TITLES4[n]} />
+		{!last && <EndCard t={t} a={b - a - 0.6} />}
+		<AbsoluteFill style={{background: '#000', opacity: fade}} />
+	</AbsoluteFill></OCtx.Provider>);
+};
+export const ep4Frames = (n: number) => Math.round((CUT4[n] - CUT4[n - 1] + (n === 4 ? 0 : TAIL)) * 30);
