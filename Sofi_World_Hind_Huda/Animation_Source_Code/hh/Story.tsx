@@ -4,7 +4,7 @@ import React from 'react';
 import {Shots, Shot} from '../zahraa/Common';
 import {Cam, cl, sa, sb, CamV, CUT} from './Core';
 const CUT_ = CUT;
-import {F, Room, Campus, Corridor, Hall, Clinic, DocDesk, ExamHall, ExamDesk, PaperClose, CarFront, OldStreet, OldSchool, Hands, Photo, BedSide, Book, Lamp, Clock, Bag, Glass, Chair, Door, Shadow} from './Sets';
+import {F, Room, Campus, Corridor, Hall, Clinic, DocDesk, ExamHall, ExamDesk, PaperClose, CarFront, OldStreet, OldSchool, Hands, Photo, BedSide, Book, Lamp, Clock, Bag, Glass, Chair, Door, Shadow, Tree} from './Sets';
 import {Ch, DeskSeat, CU, MS, WS, eyeY, sway, FOREHEAD_R, Memory, Cold, Warm, MemEdge, Dizzy, k, L} from './Kit';
 import {Z} from '../zahraa/Rig';
 import {Grade} from '../zahraa/Common';
