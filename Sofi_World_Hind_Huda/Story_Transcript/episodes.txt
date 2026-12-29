@@ -1,0 +1,8 @@
+EP01 «امتحان ما يتأجل»: 0.00s → 84.13s (84.1s of original audio)
+EP02 «باب الطبيب»: 84.13s → 161.87s (77.7s of original audio)
+EP03 «هدى ما سكتت»: 161.87s → 233.50s (71.6s of original audio)
+EP04 «قرار هند»: 233.50s → 317.17s (83.7s of original audio)
+EP05 «الحروف تدور»: 317.17s → 400.30s (83.1s of original audio)
+EP06 «وراء باب القاعة»: 400.30s → 488.90s (88.6s of original audio)
+EP07 «سؤال بالطريق»: 488.90s → 547.10s (58.2s of original audio)
+EP08 «لأنچ أختي»: 547.10s → 602.07s (55.0s of original audio)
