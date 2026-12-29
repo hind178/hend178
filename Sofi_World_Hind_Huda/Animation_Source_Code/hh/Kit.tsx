@@ -28,16 +28,13 @@ export const sway = (t: number, a = 1) => Math.sin(t * 2.1) * 4 * a + Math.sin(t
 /** hand-to-forehead arm pose */
 export const FOREHEAD_R: [number, number] = [-28, -148];
 export const FOREHEAD_L: [number, number] = [-28, -148];
-/** seated behind a front-facing desk; arms resting on the desk top */
-export const DeskSeat: React.FC<{w: Who; t: number; id: string; x: number; s?: number; c?: ZP; items?: React.ReactNode; dw?: number; armsUp?: boolean}> = ({w, t, id, x, s = 1, c = {}, items, dw = 560, armsUp}) => {
-	const top = F - 520 * s;
-	return (<g>
-		<Ch w={w} t={t} id={id} x={x} s={s} sit="chair" part="body" {...c} />
-		<ExamDesk x={x} w={dw} s={s} items={items} />
-		{!armsUp && <Ch w={w} t={t} id={id + 'a'} x={x} s={s} sit="chair" part="arms" reachL={[x + 150 * s, top - 4 * s]} reachR={[x - 150 * s, top - 4 * s]} {...c} />}
-		{armsUp && <Ch w={w} t={t} id={id + 'a'} x={x} s={s} sit="chair" part="arms" {...c} />}
-	</g>);
-};
+/** seated behind a front-facing desk. Arms are drawn BEHIND the desk: by default they rest down (hands in her lap, hidden by the desk);
+ *  a raised pose (hand to chin / forehead) shows only above the desk top, like an elbow resting on it. Natural, never stretched. */
+export const DeskSeat: React.FC<{w: Who; t: number; id: string; x: number; s?: number; c?: ZP; items?: React.ReactNode; dw?: number; armsUp?: boolean}> = ({w, t, id, x, s = 1, c = {}, items, dw = 560}) => (<g>
+	<Ch w={w} t={t} id={id} x={x} s={s} sit="chair" part="body" {...c} />
+	<Ch w={w} t={t} id={id + 'a'} x={x} s={s} sit="chair" part="arms" armL={[5, -14]} armR={[5, -14]} {...c} />
+	<ExamDesk x={x} w={dw} s={s} items={items} />
+</g>);
 /** memory tint: warm sepia with soft white edge */
 export const Memory: React.FC<{a?: number; c?: string}> = ({a = 1, c = '#d9b48a'}) => <><Grade c={c} a={0.55 * a} mode="color" /><Grade c="#fff3e0" a={0.18 * a} mode="screen" /></>;
 export const Cold: React.FC<{a?: number}> = ({a = 1}) => <><Grade c="#7f8da0" a={0.6 * a} mode="color" /><Grade c="#2a3448" a={0.15 * a} /></>;

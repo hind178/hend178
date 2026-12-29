@@ -68,13 +68,13 @@ export const Glass: React.FC<{x: number; y: number; s?: number}> = ({x, y, s = 1
 	<path d="M-26,-90 L26,-90 L20,0 L-20,0 Z" fill="#dff0fb" opacity={0.7} stroke="#a9c8dc" strokeWidth={3} /><path d="M-22,-50 L22,-50 L19,-2 L-19,-2 Z" fill="#9fd0ef" opacity={0.6} />
 </g>);
 /** a door in a flat wall (side-view sets) */
-export const Door: React.FC<{x: number; y?: number; w?: number; open?: number; c?: string; sign?: React.ReactNode}> = ({x, y = F, w = 300, open = 0, c = '#a8774e', sign}) => (<g>
-	<rect x={x - w / 2 - 20} y={y - 720} width={w + 40} height={720} rx={8} fill="#e8dccb" />
-	<rect x={x - w / 2} y={y - 700} width={w} height={700} fill="#3a2a22" />
+export const Door: React.FC<{x: number; y?: number; w?: number; h?: number; open?: number; c?: string; sign?: React.ReactNode}> = ({x, y = F, w = 380, h = 1120, open = 0, c = '#a8774e', sign}) => (<g>
+	<rect x={x - w / 2 - 22} y={y - h - 22} width={w + 44} height={h + 22} rx={8} fill="#e8dccb" />
+	<rect x={x - w / 2} y={y - h} width={w} height={h} fill="#3a2a22" />
 	<g transform={`translate(${x - w / 2},0) scale(${1 - open * 0.75},1) translate(${-(x - w / 2)},0)`}>
-		<rect x={x - w / 2} y={y - 700} width={w} height={700} fill={c} />
-		<rect x={x - w / 2 + 30} y={y - 660} width={w - 60} height={260} rx={8} fill="#000" opacity={0.07} /><rect x={x - w / 2 + 30} y={y - 360} width={w - 60} height={300} rx={8} fill="#000" opacity={0.07} />
-		<circle cx={x + w / 2 - 36} cy={y - 340} r={12} fill="#d9b870" /></g>
+		<rect x={x - w / 2} y={y - h} width={w} height={h} fill={c} />
+		<rect x={x - w / 2 + 34} y={y - h + 40} width={w - 68} height={h * 0.42} rx={8} fill="#000" opacity={0.07} /><rect x={x - w / 2 + 34} y={y - h * 0.5} width={w - 68} height={h * 0.44} rx={8} fill="#000" opacity={0.07} />
+		<circle cx={x + w / 2 - 40} cy={y - h * 0.47} r={13} fill="#d9b870" /></g>
 	{sign}
 </g>);
 const Plate: React.FC<{x: number; y: number; t: string; c?: string; w?: number; icon?: boolean}> = ({x, y, t, c = '#2f5f8a', w = 300, icon}) => (<g>
@@ -189,12 +189,12 @@ export const Hall: React.FC<{t: number; clinic?: number; exam?: number; chairs?:
 	{/* notice board */}
 	<g><rect x={700} y={420} width={420} height={300} rx={10} fill="#c49a6c" /><rect x={716} y={436} width={388} height={268} fill="#d8b384" />
 		{[[740, 460, '#fff6cf'], [880, 470, '#cfe6f6'], [990, 455, '#f6d0d6'], [760, 590, '#e0f0d0'], [900, 600, '#fff']].map(([x, y, c], i) => <g key={i}><rect x={x as number} y={y as number} width={100} height={90} fill={c as string} transform={`rotate(${(i % 2 ? 4 : -3)} ${x} ${y})`} /><circle cx={(x as number) + 50} cy={(y as number) + 8} r={7} fill="#d94a4a" /></g>)}</g>
-	<Door x={1600} open={clinic} c="#f4f6f8" sign={<Plate x={1600} y={640} t="عيادة الجامعة" icon w={340} c="#ffffff" />} />
+	<Door x={1600} open={clinic} c="#f4f6f8" />
 	<g>{/* clinic sign text colour fix: draw dark text on white plate */}
-		<rect x={1430} y={600} width={340} height={80} rx={14} fill="#fff" stroke="#d9dde2" strokeWidth={3} />
-		<path d="M1720,618 a24,24 0 1,0 0.1,44 a19,19 0 1,1 0,-44 Z" fill="#e23b3b" />
-		<text x={1575} y={653} textAnchor="middle" fontFamily="Alexandria" fontWeight={700} fontSize={32} fill="#3a4a5a" direction="rtl">عيادة الجامعة</text></g>
-	<Door x={-700} w={420} open={exam} c="#a8774e" sign={<Plate x={-700} y={640} t="قاعة الامتحانات" w={360} c="#6a4a30" />} />
+		<rect x={1430} y={190} width={340} height={80} rx={14} fill="#fff" stroke="#d9dde2" strokeWidth={3} />
+		<path d="M1720,208 a24,24 0 1,0 0.1,44 a19,19 0 1,1 0,-44 Z" fill="#e23b3b" />
+		<text x={1575} y={243} textAnchor="middle" fontFamily="Alexandria" fontWeight={700} fontSize={32} fill="#3a4a5a" direction="rtl">عيادة الجامعة</text></g>
+	<Door x={-700} w={460} open={exam} c="#a8774e" sign={<Plate x={-700} y={230} t="قاعة الامتحانات" w={360} c="#6a4a30" />} />
 	<Tiles />
 	{chairs && [180, 360, 540].map((x) => <Chair key={x} x={x} c="#3d6f9a" s={0.95} flip />)}
 	<g transform="translate(2100,1450)"><rect x={-40} y={-120} width={80} height={120} fill="#c9785a" /><circle cx={0} cy={-200} r={90} fill="#7fae62" /><circle cx={-40} cy={-250} r={60} fill="#5f9049" /></g>
