@@ -12,7 +12,7 @@ const st = (w = 3) => ({stroke: OL, strokeWidth: w, strokeLinejoin: 'round' as c
 /* ============================== شمس ============================== */
 export type ShEx = 'n' | 'happy' | 'nervous' | 'sad';
 export const SH = {skin: '#f7d6bd', blush: '#f2a597', hair: '#7b4326', hairD: '#5c3019', hairL: '#9a5a36', iris: '#6b3b1b'};
-export const ShamsHead: React.FC<{v?: View; ex?: ShEx; age?: 8 | 14 | 17; look?: number}> = ({v = 'f', ex = 'n', age = 17, look = 0}) => {
+export const ShamsHead: React.FC<{v?: View; ex?: ShEx; age?: 8 | 14 | 17; look?: number; blink?: boolean; talk?: number}> = ({v = 'f', ex = 'n', age = 17, look = 0, blink = false, talk = 0}) => {
 	const id = useClip();
 	const k = age === 8 ? 0 : age === 14 ? 0.7 : 1;
 	const h = 108 + 7 * k;                       // short oval: half-height
@@ -39,6 +39,7 @@ export const ShamsHead: React.FC<{v?: View; ex?: ShEx; age?: 8 | 14 | 17; look?:
 	const eye = ([x, sx]: [number, number], i: number) => {
 		const rx = erx * sx, ry = ery * wide, side = (q ? (i === 0 ? -1 : 1) : x < 0 ? -1 : 1);
 		const ix = x + look * 6 * sx;
+		if (blink) return <g key={i}><path d={`M${x - rx},${ey + 2} Q${x},${ey + ry * 0.5} ${x + rx},${ey + 2}`} fill="none" {...st(4.5)} />{brow(x, sx, side)}</g>;
 		return (<g key={i}>
 			<clipPath id={`${id}e${i}`}><ellipse cx={x} cy={ey} rx={rx} ry={ry} /></clipPath>
 			<ellipse cx={x} cy={ey} rx={rx} ry={ry} fill="#fffdfb" />
@@ -74,7 +75,7 @@ export const ShamsHead: React.FC<{v?: View; ex?: ShEx; age?: 8 | 14 | 17; look?:
 		<ellipse cx={q ? -66 : -58} cy={ey + ery + 14} rx={q ? 12 : 16} ry={9} fill={SH.blush} opacity={0.55} />
 		<ellipse cx={q ? 22 : 58} cy={ey + ery + 14} rx={16} ry={9} fill={SH.blush} opacity={0.55} />
 		{eyes.map(eye)}
-		{nose}{mouth}
+		{nose}{talk > 0.12 ? <ellipse cx={cx} cy={my + 3} rx={8 + 4 * talk} ry={3 + 9 * talk} fill="#7d3433" {...st(2.8)} /> : mouth}
 		<path d={bangs} fill={SH.hair} transform={q ? 'translate(-6,0) scale(0.98,1)' : undefined} {...st(3)} />
 		<path d={q ? 'M-50,-110 C-40,-92 -30,-78 -14,-66 M30,-118 C38,-100 44,-86 50,-74' : 'M-60,-112 C-46,-94 -34,-78 -16,-66 M24,-120 C34,-102 40,-86 48,-74 M70,-104 C78,-88 86,-70 92,-48'} fill="none" stroke={SH.hairL} strokeWidth={3} strokeLinecap="round" />
 		{age === 8 && <circle cx={q ? 70 : 78} cy={-92} r={9} fill="#f0b23e" {...st(2)} />}
@@ -84,7 +85,7 @@ export const ShamsHead: React.FC<{v?: View; ex?: ShEx; age?: 8 | 14 | 17; look?:
 /* ============================== آدم ============================== */
 export type AdEx = 'n' | 'smile' | 'laugh' | 'think';
 export const AD = {skin: '#d8a47b', hair: '#1c1a1d', hairL: '#3a3740', iris: '#3a2213', stub: '#3b3d48'};
-export const AdamHead: React.FC<{v?: View; ex?: AdEx; age?: 11 | 20; look?: number}> = ({v = 'f', ex = 'n', age = 20, look = 0}) => {
+export const AdamHead: React.FC<{v?: View; ex?: AdEx; age?: 11 | 20; look?: number; blink?: boolean; talk?: number}> = ({v = 'f', ex = 'n', age = 20, look = 0, blink = false, talk = 0}) => {
 	const id = useClip();
 	const k = age === 11 ? 0 : 1;
 	const h = 116 + 9 * k;                       // long, narrow face
@@ -101,6 +102,7 @@ export const AdamHead: React.FC<{v?: View; ex?: AdEx; age?: 11 | 20; look?: numb
 		const w = 19 * es * sx, up = 11 * es, dn = 8 * es;
 		const d = `M${x - side * w},${ey + 1} Q${x},${ey - up} ${x + side * w},${ey - 3} Q${x},${ey + dn} ${x - side * w},${ey + 1}Z`;
 		const ix = x + look * 5 * sx;
+		if (blink) return <path key={i} d={`M${x - side * w},${ey} Q${x},${ey + 6} ${x + side * w},${ey - 2}`} fill="none" {...st(4.2)} />;
 		return (<g key={i}>
 			<clipPath id={`${id}a${i}`}><path d={d} /></clipPath>
 			<path d={d} fill="#fffdfa" />
@@ -133,7 +135,7 @@ export const AdamHead: React.FC<{v?: View; ex?: AdEx; age?: 11 | 20; look?: numb
 		<path d={head} fill={AD.skin} {...st(3.4)} />
 		{age === 20 && <><clipPath id={`${id}h`}><path d={head} /></clipPath><path clipPath={`url(#${id}h)`} d={q ? `M-70,30 C-60,${h - 30} -30,${h - 6} -4,${h + 1} C30,${h - 4} 62,${h - 34} 80,20 C66,60 40,90 4,92 C-34,92 -56,64 -70,30Z` : `M-82,24 C-70,${h - 26} -40,${h - 2} 0,${h + 2} C40,${h - 2} 70,${h - 26} 82,24 C70,68 40,94 0,96 C-40,94 -70,68 -82,24Z`} fill={AD.stub} opacity={0.16} /></>}
 		{eyes.map(brow)}{eyes.map(eye)}
-		{nose}{mouth}
+		{nose}{talk > 0.12 ? <ellipse cx={cx} cy={my + 3} rx={8 + 4 * talk} ry={3 + 9 * talk} fill="#7d3433" {...st(2.8)} /> : mouth}
 		<path d={hairTop} fill={AD.hair} transform={q ? 'translate(-4,0)' : undefined} {...st(3)} />
 		<path d={'M-56,-104 q8,-12 18,-6 M-8,-118 q10,-12 22,-4 M34,-112 q10,-10 20,-2'} fill="none" stroke={AD.hairL} strokeWidth={3.5} strokeLinecap="round" transform={q ? 'translate(-4,0)' : undefined} />
 	</g>);
@@ -142,7 +144,7 @@ export const AdamHead: React.FC<{v?: View; ex?: AdEx; age?: 11 | 20; look?: numb
 /* ============================== أخو شمس ============================== */
 export type BrEx = 'n' | 'surprised' | 'warm' | 'serious';
 export const BR = {skin: '#eec2a0', hair: '#3a2317', hairL: '#5a3a28', iris: '#5b3519', cheek: '#e59e86'};
-export const BroHead: React.FC<{v?: View; ex?: BrEx; look?: number}> = ({v = 'f', ex = 'n', look = 0}) => {
+export const BroHead: React.FC<{v?: View; ex?: BrEx; look?: number; blink?: boolean; talk?: number}> = ({v = 'f', ex = 'n', look = 0, blink = false, talk = 0}) => {
 	const id = useClip();
 	const q = v === '3q';
 	const cx = q ? -24 : 0, ey = 8;
@@ -154,6 +156,7 @@ export const BroHead: React.FC<{v?: View; ex?: BrEx; look?: number}> = ({v = 'f'
 	const eye = ([x, sx]: [number, number], i: number) => {
 		const rx = 13 * sx, ry = 10 * open;
 		const ix = x + look * 4 * sx;
+		if (blink) return <path key={i} d={`M${x - rx - 1},${ey} Q${x},${ey + 5} ${x + rx + 1},${ey}`} fill="none" {...st(4)} />;
 		return (<g key={i}>
 			<clipPath id={`${id}b${i}`}><ellipse cx={x} cy={ey} rx={rx} ry={ry} /></clipPath>
 			<ellipse cx={x} cy={ey} rx={rx} ry={ry} fill="#fffdfa" />
@@ -182,7 +185,7 @@ export const BroHead: React.FC<{v?: View; ex?: BrEx; look?: number}> = ({v = 'f'
 		<path d={head} fill={BR.skin} {...st(3.4)} />
 		<path d={q ? 'M-74,44 q8,10 18,10 M50,46 q8,8 18,4' : 'M-70,44 q8,10 18,10 M52,54 q10,0 18,-10'} fill="none" stroke={BR.cheek} strokeWidth={3} strokeLinecap="round" />
 		{eyes.map(brow)}{eyes.map(eye)}
-		{nose}{mouth}
+		{nose}{talk > 0.12 ? <ellipse cx={cx} cy={my + 3} rx={8 + 4 * talk} ry={3 + 9 * talk} fill="#7d3433" {...st(2.8)} /> : mouth}
 		<path d={hair} fill={BR.hair} transform={q ? 'translate(-2,0)' : undefined} {...st(3)} />
 		<path d={'M-34,-88 C-30,-100 -26,-110 -18,-118 M-6,-90 C30,-96 60,-92 84,-78'} fill="none" stroke={BR.hairL} strokeWidth={3} strokeLinecap="round" transform={q ? 'translate(-2,0)' : undefined} />
 	</g>);
@@ -191,7 +194,7 @@ export const BroHead: React.FC<{v?: View; ex?: BrEx; look?: number}> = ({v = 'f'
 /* ============================== خطيب شمس ============================== */
 export type FiEx = 'n' | 'smile' | 'laugh' | 'attentive';
 export const FI = {skin: '#e9c09d', hair: '#3b2518', beard: '#3b2518', hairL: '#5c3c29', iris: '#4a2d1b'};
-export const FianceHead: React.FC<{v?: View; ex?: FiEx; look?: number}> = ({v = 'f', ex = 'n', look = 0}) => {
+export const FianceHead: React.FC<{v?: View; ex?: FiEx; look?: number; blink?: boolean; talk?: number}> = ({v = 'f', ex = 'n', look = 0, blink = false, talk = 0}) => {
 	const id = useClip();
 	const q = v === '3q';
 	const cx = q ? -22 : 0, ey = 6;
@@ -203,6 +206,7 @@ export const FianceHead: React.FC<{v?: View; ex?: FiEx; look?: number}> = ({v = 
 	const eye = ([x, sx]: [number, number], i: number) => {
 		const rx = 15 * sx, ry = 11;
 		const ix = x + look * 5 * sx;
+		if (blink) return <path key={i} d={`M${x - rx - 1},${ey + 1} Q${x},${ey + 6} ${x + rx + 1},${ey + 1}`} fill="none" {...st(4)} />;
 		return (<g key={i}>
 			<clipPath id={`${id}c${i}`}><ellipse cx={x} cy={ey} rx={rx} ry={ry} /></clipPath>
 			<ellipse cx={x} cy={ey} rx={rx} ry={ry} fill="#fffdfa" />
@@ -238,7 +242,7 @@ export const FianceHead: React.FC<{v?: View; ex?: FiEx; look?: number}> = ({v = 
 		{eyes.map(brow)}{eyes.map(eye)}
 		{nose}
 		<path d={stache} fill={FI.beard} opacity={0.8} />
-		{mouth}
+		{talk > 0.12 ? <ellipse cx={cx} cy={my + 3} rx={9 + 5 * talk} ry={3 + 9 * talk} fill="#7d3433" {...st(2.8)} /> : mouth}
 		<path d={hair} fill={FI.hair} transform={q ? 'translate(-2,0)' : undefined} {...st(3)} />
 		<path d={'M-30,-96 C-10,-118 40,-126 80,-100 M-30,-96 l-4,8'} fill="none" stroke={FI.hairL} strokeWidth={3.2} strokeLinecap="round" transform={q ? 'translate(-2,0)' : undefined} />
 	</g>);

@@ -72,7 +72,11 @@ export const SACheck: React.FC = () => (<AbsoluteFill style={{background: '#f3eb
 	{SIL.map(([b], i) => <g key={i} transform={`translate(${260 + i * 376},1820) scale(1)`} filter="url(#sil)">{b}</g>)}
 </svg></AbsoluteFill>);
 
+import {SARigTest} from './RigTest';
+import {SATestComp} from './Test20';
 export const SAComps: React.FC = () => (<>
+	<SARigTest />
+	<SATestComp />
 	<Composition id="SABoard" component={SABoard} durationInFrames={1} fps={30} width={W} height={TOP + RH * 4 + 60} />
 	<Composition id="SAFaces" component={SAFaces} durationInFrames={1} fps={30} width={2400} height={760} />
 	<Composition id="SACheck" component={SACheck} durationInFrames={1} fps={30} width={2400} height={1900} />
