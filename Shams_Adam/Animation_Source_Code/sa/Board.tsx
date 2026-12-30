@@ -74,9 +74,13 @@ export const SACheck: React.FC = () => (<AbsoluteFill style={{background: '#f3eb
 
 import {SARigTest} from './RigTest';
 import {SATestComp} from './Test20';
+import {SAEpisodes} from './Episodes';
+import {SACovers} from './Covers';
 export const SAComps: React.FC = () => (<>
 	<SARigTest />
 	<SATestComp />
+	<SAEpisodes />
+	<SACovers />
 	<Composition id="SABoard" component={SABoard} durationInFrames={1} fps={30} width={W} height={TOP + RH * 4 + 60} />
 	<Composition id="SAFaces" component={SAFaces} durationInFrames={1} fps={30} width={2400} height={760} />
 	<Composition id="SACheck" component={SACheck} durationInFrames={1} fps={30} width={2400} height={1900} />

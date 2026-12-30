@@ -6,6 +6,7 @@
 import React from 'react';
 import {OL, ShamsHead, AdamHead, BroHead, FianceHead, View} from './Heads';
 import {SPEC} from './Bodies';
+import {GenHead, CFG, Gen} from './Heads2';
 
 type Spec = (typeof SPEC)[keyof typeof SPEC];
 export type Who = keyof typeof SPEC;
@@ -114,6 +115,7 @@ export const Body: React.FC<{p: Spec; headNode: React.ReactNode; pose: Pose; bac
 		<g transform={`translate(0,${drop + br * 1.6})`}>{back}</g>
 		{farArm}
 		{!pose.sit && legs}
+		{!pose.sit && 'dress' in p && p.dress && <path d={`M${-hw / 2 - 6},${hipY - 4} L${-hw / 2 - (side ? 14 : 30)},-22 Q0,-12 ${hw / 2 + (side ? 14 : 30)},-22 L${hw / 2 + 6},${hipY - 4}Z`} fill={p.dress} {...st(3.2)} />}
 		<rect x={nx - p.nw / 2} y={nTop - 4} width={p.nw} height={p.nl + 20} fill={p.skin} {...st(3)} />
 		<path d={torso} fill={p.shirt} {...st(3.2)} />
 		<path d={`M${nx - p.nw / 2 - 4},${sY + 1} Q${nx},${sY + p.nw * 0.55} ${nx + p.nw / 2 + 4},${sY + 1}`} fill={p.skin} {...st(2.6)} />
@@ -136,10 +138,12 @@ export const Char: React.FC<{who: Who} & Face & Pose> = ({who, ex = 'n', look = 
 	const sY = -p.ll - p.tl;
 	const fp = {v: hv, look, blink, talk} as const;
 	let head: React.ReactNode, back: React.ReactNode, front: React.ReactNode;
-	if (who.startsWith('shams')) {
-		const age = who === 'shams8' ? 8 : who === 'shams14' ? 14 : 17;
+	if (who in CFG) {
+		head = <GenHead who={who as Gen} ex={ex} {...fp} />;
+	} else if (who.startsWith('shams')) {
+		const age = who === 'shams8' || who === 'shams11' ? 8 : who === 'shams14' ? 14 : 17;
 		head = <ShamsHead age={age} ex={ex as never} {...fp} />;
-		if (age === 8) {
+		if (who === 'shams8') {
 			const side = pose.body === 'side';
 			back = side ? <rect x={14} y={sY + 18} width={p.sw * 0.46} height={p.tl * 0.74} rx={20} fill="#f2c230" {...st(3)} />
 				: <rect x={-p.sw / 2 - 6} y={sY + 14} width={p.sw + 12} height={p.tl * 0.78} rx={22} fill="#f2c230" {...st(3)} />;
@@ -147,10 +151,10 @@ export const Char: React.FC<{who: Who} & Face & Pose> = ({who, ex = 'n', look = 
 				: <g>{[-1, 1].map((s) => <path key={s} d={`M${s * 30},${sY + 2} L${s * 34},${sY + p.tl * 0.62}`} stroke="#d9a21a" strokeWidth={11} strokeLinecap="round" />)}</g>;
 		} else if (age === 17) front = <path d={`M-14,${sY + 18} L0,${sY + 38} L14,${sY + 18}`} fill="none" stroke={p.shirtD} strokeWidth={3} />;
 	} else if (who.startsWith('adam')) {
-		const age = who === 'adam11' ? 11 : 20;
+		const age = who === 'adam11' ? 11 : who === 'adam15' ? 15 : 20;
 		head = <AdamHead age={age} ex={ex as never} {...fp} />;
 		if (age === 20) front = <g><path d={`M-20,${sY + 2} L0,${sY + 30} L20,${sY + 2}`} fill="none" stroke={p.shirtD} strokeWidth={4} />{[0, 1, 2, 3].map((i) => <circle key={i} cx={0} cy={sY + 46 + i * 50} r={4} fill={p.shirtD} />)}</g>;
-	} else if (who === 'bro16') {
+	} else if (who.startsWith('bro')) {
 		head = <BroHead ex={ex as never} {...fp} />;
 		front = <path d={`M-30,${sY + 4} Q0,${sY + 26} 30,${sY + 4}`} fill="none" stroke={p.shirtD} strokeWidth={5} />;
 	} else {
@@ -161,3 +165,39 @@ export const Char: React.FC<{who: Who} & Face & Pose> = ({who, ex = 'n', look = 
 
 /* blink helper: closed for 4 frames every ~3.5 s, de-synchronised per character */
 export const blinkAt = (f: number, seed = 0) => ((f + seed * 37) % 107) < 4;
+
+/* seated legs, drawn AFTER the seat front so the thighs rest on the seat and the shins hang in front of it.
+ * Same transform as the Char (origin = standing feet). Thighs foreshortened toward camera; length fixed by the spec. */
+export const SeatLegs: React.FC<{who: Who; side?: boolean; flip?: boolean}> = ({who, side, flip}) => {
+	const p = SPEC[who] as Spec;
+	const hipY = -p.ll, hw = p.hw * (side ? 0.64 : 1);
+	const shin = p.ll * 0.5, th = p.ll * 0.2;
+	if (side) {
+		// thighs horizontal toward screen-left, shins down
+		const tl = p.ll * 0.48;
+		return (<g transform={flip ? 'scale(-1,1)' : undefined}>
+			{[8, -2].map((x, i) => <g key={i}>
+				<rect x={-tl + x} y={hipY - p.legW / 2} width={tl + 10} height={p.legW} rx={p.legW * 0.4} fill={i ? p.pants : shadeHex(p.pants)} {...st(3)} />
+				<rect x={-tl + x - p.legW / 2} y={hipY - p.legW / 3} width={p.legW} height={shin} rx={p.legW * 0.3} fill={i ? p.pants : shadeHex(p.pants)} {...st(3)} />
+				<path d={`M${-tl + x + p.legW / 2 + 2},${hipY - p.legW / 3 + shin} l0,-14 q-${p.legW * 0.6},-16 -${p.legW + 16},4 l0,10Z`} fill={p.shoe} {...st(3)} />
+			</g>)}
+			{'dress' in p && p.dress && <path d={`M${p.hw * 0.4},${hipY - 20} L${-tl - 10},${hipY - 26} L${-tl - 30},${hipY + shin * 0.85} L${-tl + 30},${hipY + shin * 0.85} L${-tl + 40},${hipY + p.legW / 2} L${p.hw * 0.4},${hipY + p.legW / 2}Z`} fill={p.dress} {...st(3)} />}
+		</g>);
+	}
+	return (<g>
+		{[-1, 1].map((s) => {
+			const x = s * hw * 0.25;
+			return (<g key={s}>
+				<rect x={x - p.legW / 2} y={hipY + th - p.legW * 0.3} width={p.legW} height={shin} rx={p.legW * 0.3} fill={shadeHex(p.pants)} {...st(3)} />
+				<path d={`M${x - p.legW / 2 - 2},${hipY + th + shin - 10 - p.legW * 0.3} Q${x + s * 4},${hipY + th + shin - 30 - p.legW * 0.3} ${x + p.legW / 2 + s * 8 + 2},${hipY + th + shin - 10 - p.legW * 0.3} l0,10 L${x - p.legW / 2 - 2},${hipY + th + shin - p.legW * 0.3}Z`} fill={p.shoe} {...st(3)} />
+				<rect x={x - p.legW / 2 - 2} y={hipY - 10} width={p.legW + 4} height={th + 10} rx={p.legW * 0.45} fill={p.pants} {...st(3)} />
+			</g>);
+		})}
+		{'dress' in p && p.dress && <path d={`M${-hw / 2 - 8},${hipY - 10} L${-hw / 2 - 22},${hipY + th + shin * 0.8} Q0,${hipY + th + shin * 0.86} ${hw / 2 + 22},${hipY + th + shin * 0.8} L${hw / 2 + 8},${hipY - 10}Z`} fill={p.dress} {...st(3.2)} />}
+	</g>);
+};
+const shadeHex = (hex: string) => {
+	const n = parseInt(hex.slice(1), 16);
+	const f = (v: number) => Math.round(v * 0.85).toString(16).padStart(2, '0');
+	return `#${f(n >> 16)}${f((n >> 8) & 255)}${f(n & 255)}`;
+};

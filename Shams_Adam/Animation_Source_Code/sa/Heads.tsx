@@ -85,9 +85,9 @@ export const ShamsHead: React.FC<{v?: View; ex?: ShEx; age?: 8 | 14 | 17; look?:
 /* ============================== آدم ============================== */
 export type AdEx = 'n' | 'smile' | 'laugh' | 'think';
 export const AD = {skin: '#d8a47b', hair: '#1c1a1d', hairL: '#3a3740', iris: '#3a2213', stub: '#3b3d48'};
-export const AdamHead: React.FC<{v?: View; ex?: AdEx; age?: 11 | 20; look?: number; blink?: boolean; talk?: number}> = ({v = 'f', ex = 'n', age = 20, look = 0, blink = false, talk = 0}) => {
+export const AdamHead: React.FC<{v?: View; ex?: AdEx; age?: 11 | 15 | 20; look?: number; blink?: boolean; talk?: number}> = ({v = 'f', ex = 'n', age = 20, look = 0, blink = false, talk = 0}) => {
 	const id = useClip();
-	const k = age === 11 ? 0 : 1;
+	const k = age === 11 ? 0 : age === 15 ? 0.6 : 1;
 	const h = 116 + 9 * k;                       // long, narrow face
 	const q = v === '3q';
 	const cx = q ? -20 : 0;
