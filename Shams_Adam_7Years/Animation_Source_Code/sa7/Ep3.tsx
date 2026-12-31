@@ -46,14 +46,14 @@ const ep3: Item[] = [
 	[5.42, (t, lt) => <Cam {...pan(MSc('saSh16', 560, 1, F, 1.4), CUc('saSh16', 560, 1, F, 2.2), lt, 0, 3.6)}><WindowRoom t={t} m="warm" />
 		<g opacity={0.35 * k(lt, 0.6, 1.8)}><OldStreet t={t} /></g><C w="saSh16" id="c1" t={t} x={560} turn={0.5} look={[0.9, -0.1]} mouth="flat" brows={-0.3} /></Cam>],
 	/* 9.06 → 11.06 the families meet (the visit) */
-	[9.06, (t, lt) => <Cam {...pan({fx: 600, fy: 1050, z: 0.85}, {fx: 600, fy: 1050, z: 0.92}, lt, 0, 2)} l={{z: 0.6}}><Visit t={t} lt={lt} fia={false} /><Warm /></Cam>],
+	[9.06, (t, lt) => <Cam {...pan({fx: 600, fy: 1050, z: 0.85}, {fx: 600, fy: 1050, z: 0.92}, lt, 0, 2)} l={{z: 0.72, fx: 560}}><Visit t={t} lt={lt} fia={false} /><Warm /></Cam>],
 	/* 11.06 → 13.74 she brings the tea; the young man, first time seen */
 	[11.06, (t, lt) => {const x = L(1000, 760, k(lt, 0, 1.6));
 		return <Cam {...pan({fx: 820, fy: 1000, z: 1.3}, {fx: 600, fy: 1000, z: 1.4}, lt, 0, 2.7)}><Visit t={t} lt={lt} sh={<g><C w="saSh16" id="d1" t={t} x={x} turn={-0.45} walkAmt={lt < 1.6 ? 0.7 : 0} reachL={[x - 30, F - 540]} reachR={[x + 40, F - 540]} look={[-0.5, 0.5]} lid={0.2} mouth="soft" /><Tray x={x + 5} y={F - 520} s={0.8} /></g>} /><Warm /></Cam>;}],
 	/* 13.74 → 18.6 that night: «يمكن حان الوقت أنسى…» */
 	[13.74, (t, lt) => <Cam {...pan(MSc('saSh16', 560, 1, F, 1.6), CUc('saSh16', 560, 1, F, 2.7), lt, 0, 4.8)}><WindowRoom t={t} m="night" /><C w="saSh16" id="e1" t={t} x={560} turn={0.45} look={[0.7, -0.2]} mouth={lt > 3.4 ? 'soft' : 'flat'} brows={lt > 3.4 ? 0 : -0.4} lid={0.15} /><Night a={0.5} /></Cam>],
 	/* 18.6 → 20.12 she agrees: the families clap */
-	[18.6, (t, lt) => <Cam {...pan({fx: 600, fy: 1050, z: 0.9}, {fx: 600, fy: 1040, z: 0.98}, lt, 0, 1.6)} l={{z: 0.62}}><Visit t={t} lt={lt} clap sh={<C w="saSh16" id="f1" t={t} x={700} turn={-0.1} look={[0, 0.4]} mouth="smile" blush={0.7} lid={0.25} />} /><Warm /></Cam>],
+	[18.6, (t, lt) => <Cam {...pan({fx: 600, fy: 1050, z: 0.9}, {fx: 600, fy: 1040, z: 0.98}, lt, 0, 1.6)} l={{z: 0.72, fx: 560}}><Visit t={t} lt={lt} clap sh={<C w="saSh16" id="f1" t={t} x={700} turn={-0.1} look={[0, 0.4]} mouth="smile" blush={0.7} lid={0.25} />} /><Warm /></Cam>],
 	/* 20.12 → 22.16 something she didn't expect */
 	[20.12, (t, lt) => <Cam {...pan(CUc('saSh16', 560, 1, F, 2.3), CUc('saSh16', 560, 1, F, 2.6), lt, 0, 2)}><WindowRoom t={t} m="warm" /><C w="saSh16" id="g1" t={t} x={560} turn={0.1} look={[0.4, -0.3]} mouth="soft" brows={0.4} /></Cam>],
 	/* 22.16 → 25.4 family visits; he and she talk with the mothers there */
@@ -99,7 +99,7 @@ const ep3: Item[] = [
 		<C w="saBro" id="p1" t={t} x={340} y={1400} s={0.85} turn={0.4} mouth="grin" reachR={lt > 1.6 ? [530, 1400 - 480] : undefined} look={[0.7, 0]} />
 		<C w="saAd20" id="p2" t={t} x={L(900, 700, k(lt, 0, 1.6))} y={1400} s={0.85} turn={-0.4} walkAmt={lt < 1.6 ? 1 : 0} mouth="smile" reachL={lt > 1.6 ? [560, 1400 - 480] : undefined} look={[-0.7, 0]} /></Cam>],
 	/* 74.22 → 76.92 Shams with her fiancé and both families */
-	[74.22, (t, lt) => <Cam {...pan({fx: 600, fy: 1040, z: 0.9}, {fx: 600, fy: 1030, z: 1.0}, lt, 0, 2.7)} l={{z: 0.62}}><Visit t={t} lt={lt} sh={<Seat w="saSh17" id="q1" t={t} x={670} turn={-0.2} mouth="grin" look={[-0.6, 0]} blush={0.4} />} /><Warm /></Cam>],
+	[74.22, (t, lt) => <Cam {...pan({fx: 600, fy: 1040, z: 0.9}, {fx: 600, fy: 1030, z: 1.0}, lt, 0, 2.7)} l={{z: 0.72, fx: 560}}><Visit t={t} lt={lt} sh={<Seat w="saSh17" id="q1" t={t} x={670} turn={-0.2} mouth="grin" look={[-0.6, 0]} blush={0.4} />} /><Warm /></Cam>],
 	/* 76.92 → 85.04 sunset at her window, turning to us */
 	[76.92, (t, lt) => <Cam {...pan(MSc('saSh17', 560, 1, F, 1.4), CUc('saSh17', 560, 1, F, 2.4), lt, 0, 8)}><WindowRoom t={t} m="mem" /><C w="saSh17" id="r1" t={t} x={560} turn={L(0.55, 0.05, k(lt, 0.4, 2.6))} look={[L(0.9, 0, k(lt, 0.4, 2.6)), 0]} mouth="smile" lid={0.1} /><Sunset /></Cam>],
 	/* 85.04 → 90.8 she walks the old street at sunset */

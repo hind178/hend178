@@ -60,7 +60,7 @@ const ep2: Item[] = [
 	/* the doorbell: someone comes to the house */
 	[79.34, (t, lt) => <Cam {...pan(MSc('saSh16', 560, 1, F, 1.4), MSc('saSh16', 600, 1, F, 1.5), lt, 0, 2.5)}><LivingRoom t={t} m="warm" /><C w="saSh16" id="t1" t={t} x={560} turn={lt < 0.8 ? 0 : 0.55} look={lt < 0.8 ? [0, 0.1] : [0.9, -0.05]} mouth="flat" brows={lt > 0.8 ? 0.6 : 0} /></Cam>],
 	[81.84, (t, lt) => {const op = k(lt, 0.1, 1.3);
-		return <Cam {...pan({fx: 1250, fy: 960, z: 1.15}, {fx: 1260, fy: 980, z: 1.3}, lt, 0, 3.3)}><LivingRoom t={t} m="warm" />
+		return <Cam {...pan({fx: 1250, fy: 960, z: 1.15}, {fx: 1260, fy: 980, z: 1.3}, lt, 0, 3.3)} l={{fx: 1030, z: 1.0}}><LivingRoom t={t} m="warm" />
 			<Door x={1250} open={op} />
 			<defs><clipPath id="dop"><rect x={1062} y={332} width={376} height={1118} /></clipPath></defs>
 			<g clipPath="url(#dop)" opacity={op}><rect x={1062} y={332} width={376} height={1118} fill="#fff3d6" /><C w="saFiaDad" id="u1" t={t} x={1150} turn={-0.2} tint="#140c08" tintA={0.93} /><C w="saFiaMom" id="u2" t={t} x={1345} turn={-0.2} tint="#140c08" tintA={0.93} /><C w="saFia" id="u3" t={t} x={1250} y={F + 10} turn={-0.2} tint="#140c08" tintA={0.95} /></g>

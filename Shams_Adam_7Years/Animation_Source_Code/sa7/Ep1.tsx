@@ -90,7 +90,7 @@ const ep1b: Item[] = [
 	/* 34.4 → 37.7 the engagement: Adam's older brother & Shams' sister */
 	[34.4, (t, lt) => <Cam {...pan({fx: 530, fy: 930, z: 1.35}, {fx: 530, fy: 900, z: 1.55}, lt, 0, 3.3)}><Families t={t} lt={lt} m="warm" clap /><Warm /></Cam>],
 	/* 37.7 → 40.5 one family now (wide) */
-	[37.7, (t, lt) => <Cam {...pan({fx: 600, fy: 1000, z: 0.82}, {fx: 600, fy: 1000, z: 0.9}, lt, 0, 2.8)} l={{z: 0.6, fy: 1000}}><Families t={t} lt={lt + 1} m="warm" /><Warm /></Cam>],
+	[37.7, (t, lt) => <Cam {...pan({fx: 600, fy: 1000, z: 0.82}, {fx: 600, fy: 1000, z: 0.9}, lt, 0, 2.8)} l={{z: 0.72, fx: 560, fy: 1000}}><Families t={t} lt={lt + 1} m="warm" /><Warm /></Cam>],
 	/* 40.5 → 44.9 evening visits: sitting together, she keeps glancing at Adam */
 	[40.5, (t, lt) => <Cam {...pan({fx: 600, fy: 1080, z: 1.25}, {fx: 640, fy: 1060, z: 1.4}, lt, 0, 4.4)}><LivingRoom t={t} m="night" />
 		<Seat w="saMom" id="j1" t={t} x={-120} turn={0.3} mouth="talk" talk={osc(t, 6, 0.25)} />
