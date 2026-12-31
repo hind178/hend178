@@ -47,7 +47,7 @@ const Clip: React.FC<{list: Shot[]; t0: number}> = ({list, t0}) => {useHHFonts()
 const TestClip: React.FC<{f0: number}> = ({f0}) => <Sequence from={-f0}><SA7Test mute /></Sequence>;
 type Seg = [number, number, React.ReactNode]; // start s, end s, content
 const EndCard: React.FC = () => {useHHFonts(); const t = useCurrentFrame() / 30;
-	return <AbsoluteFill style={{background: '#000'}}><svg width={1080} height={1920} viewBox="0 0 1080 1920"><Cam fx={540} fy={960} z={1}><PhonePOV t={t}><ThePhoto id="tpe" blur={8} /></PhonePOV></Cam><Card t={t} a={0} text="القصة الكاملة على يوتيوب" sub="Sofi World" /></svg></AbsoluteFill>;};
+	return <AbsoluteFill style={{background: '#000'}}><svg width={1080} height={1920} viewBox="0 0 1080 1920"><Cam fx={540} fy={960} z={1}><PhonePOV t={t}><ThePhoto id="tpe" blur={8} /></PhonePOV></Cam><Card t={t} a={0} text="القصة الكاملة على يوتيوب" sub="Sofi World" size={68} /></svg></AbsoluteFill>;};
 const Teaser: React.FC<{segs: Seg[]; vo: string; sfx: Sfx[]}> = ({segs, vo, sfx}) => <OCtx.Provider value="p"><AbsoluteFill style={{background: '#000'}}>
 	{segs.map(([a, b, n], i) => <Sequence key={i} from={fr(a)} durationInFrames={fr(b) - fr(a)}>{n}</Sequence>)}
 	<Audio src={staticFile('sa7/' + vo)} />

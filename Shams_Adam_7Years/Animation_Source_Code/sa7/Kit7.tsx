@@ -128,13 +128,13 @@ export const Mirror: React.FC<{cx: number; cy: number; rx: number; ry: number; c
 </g>);
 
 /* ---------- end card / follow line ---------- */
-export const Card: React.FC<{t: number; a: number; text: string; sub?: string}> = ({t, a, text, sub}) => {
+export const Card: React.FC<{t: number; a: number; text: string; sub?: string; size?: number}> = ({t, a, text, sub, size}) => {
 	const o = useO(); const W = o === 'l' ? 1920 : 1080, H = o === 'l' ? 1080 : 1920;
 	const v = k(t, a, a + 0.6);
 	if (v <= 0) return null;
 	return (<g opacity={v}>
 		<rect x={0} y={0} width={W} height={H} fill="#000" opacity={0.55} />
-		<text x={W / 2} y={H / 2} textAnchor="middle" fontFamily="Alexandria" fontWeight={800} fontSize={o === 'l' ? 74 : 86} fill="#fff4e2" direction="rtl">{text}</text>
+		<text x={W / 2} y={H / 2} textAnchor="middle" fontFamily="Alexandria" fontWeight={800} fontSize={size ?? (o === 'l' ? 74 : 86)} fill="#fff4e2" direction="rtl">{text}</text>
 		{sub && <text x={W / 2} y={H / 2 + 110} textAnchor="middle" fontFamily="Alexandria" fontWeight={500} fontSize={o === 'l' ? 44 : 50} fill="#f2c27f" direction="rtl">{sub}</text>}
 	</g>);
 };
