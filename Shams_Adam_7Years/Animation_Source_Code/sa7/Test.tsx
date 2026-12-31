@@ -3,20 +3,21 @@ import {AbsoluteFill, Audio, Composition, Easing, interpolate, Sequence, staticF
 import {Z} from '../zahraa/Rig';
 import {INK} from '../sy/Heads';
 import {P} from '../sy/Geo';
+import {useO} from '../hh/Core';
 
 /* ─────────── helpers ─────────── */
-const ease = Easing.bezier(0.45, 0, 0.25, 1);
-const lerp = (fr: number, a: number, b: number, v0: number, v1: number) => interpolate(fr, [a, b], [v0, v1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease});
-const lp = (fr: number, a: number, b: number, p0: P, p1: P): P => [lerp(fr, a, b, p0[0], p1[0]), lerp(fr, a, b, p0[1], p1[1])];
+export const ease = Easing.bezier(0.45, 0, 0.25, 1);
+export const lerp = (fr: number, a: number, b: number, v0: number, v1: number) => interpolate(fr, [a, b], [v0, v1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease});
+export const lp = (fr: number, a: number, b: number, p0: P, p1: P): P => [lerp(fr, a, b, p0[0], p1[0]), lerp(fr, a, b, p0[1], p1[1])];
 const pick = <T,>(fr: number, list: [number, T][]): T => { let v = list[0][1]; for (const [t, x] of list) if (fr >= t) v = x; return v; };
 const W = 1080, H = 1920;
 
 /* ─────────── world (night bedroom of the brother) ─────────── */
-const FLOOR = 1500, BED_TOP = 1290, PHONE_POS: P = [790, 1268];
+export const FLOOR = 1500, BED_TOP = 1290, PHONE_POS: P = [790, 1268];
 type BroState = {mode: 'lie' | 'sit'; rise?: number; mouth?: 'soft' | 'flat' | 'frown'; lid?: number; turn?: number; brows?: number};
 type WorldProps = {fr: number; shams: React.ReactNode; bro: BroState; phoneOnTable: boolean; handPhone?: P | null; glow?: number; notif?: number; extra?: React.ReactNode};
-const KS = 505 / 900, KB = 550 / 1000;
-const Room: React.FC<{fr: number}> = ({fr}) => (
+export const KS = 505 / 900, KB = 550 / 1000;
+export const Room: React.FC<{fr: number}> = ({fr}) => (
 	<g>
 		<defs>
 			<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3a4468" /><stop offset="1" stopColor="#2c3352" /></linearGradient>
@@ -71,7 +72,7 @@ const Room: React.FC<{fr: number}> = ({fr}) => (
 	</g>
 );
 
-const Blanket: React.FC<{y?: number}> = ({y = 0}) => (
+export const Blanket: React.FC<{y?: number}> = ({y = 0}) => (
 	<g transform={`translate(0,${y})`}>
 		<path d={`M1430 ${BED_TOP - 40} Q1380 ${BED_TOP - 70} 1300 ${BED_TOP - 74} Q1180 ${BED_TOP - 80} 1100 ${BED_TOP - 58} Q1000 ${BED_TOP - 40} 920 ${BED_TOP - 30} Q890 ${BED_TOP + 20} 900 ${BED_TOP + 120} L1440 ${BED_TOP + 120} Q1450 ${BED_TOP} 1430 ${BED_TOP - 40} Z`} fill="#56709a" stroke={INK} strokeWidth={3} strokeLinejoin="round" />
 		<path d={`M1430 ${BED_TOP - 40} Q1410 ${BED_TOP - 10} 1430 ${BED_TOP + 20}`} stroke="#e8e2d6" strokeWidth={16} fill="none" />
@@ -116,17 +117,22 @@ const World: React.FC<WorldProps> = ({fr, shams, bro, phoneOnTable, handPhone, g
 	</g>
 );
 /* phone held in the hand, back facing camera (photo stays hidden) */
-const PhoneB: React.FC<{c: P; rot?: number}> = ({c, rot = -6}) => <g transform={`translate(${c[0]},${c[1]}) rotate(${rot})`}>
+export const PhoneB: React.FC<{c: P; rot?: number}> = ({c, rot = -6}) => <g transform={`translate(${c[0]},${c[1]}) rotate(${rot})`}>
 	<rect x={-15} y={-28} width={30} height={54} rx={6} fill="#22252e" stroke={INK} strokeWidth={1.8} />
 	<circle cx={-6} cy={-19} r={3.2} fill="#0e0f13" stroke="#555" strokeWidth={0.8} />
 	<rect x={-15} y={-28} width={30} height={54} rx={6} fill="#bfe0ff" opacity={0.08} />
 </g>;
 
-const Cam: React.FC<{fx: number; fy: number; z: number; rot?: number; children: React.ReactNode}> = ({fx, fy, z, rot = 0, children}) => (
-	<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{position: 'absolute'}}>
+const Cam: React.FC<{fx: number; fy: number; z: number; rot?: number; children: React.ReactNode}> = ({fx, fy, z, rot = 0, children}) => {
+	const o = useO();
+	if (o === 'l') { // landscape: wider framing of the same world, clamped inside the room
+		const lz = Math.max(0.72, z * 0.62), hw = 960 / lz, cfx = Math.min(Math.max(fx, -600 + hw), 2200 - hw);
+		return <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{position: 'absolute'}}><g transform={`translate(960,540) rotate(${rot}) scale(${lz}) translate(${-cfx},${-(fy + 40 / z)})`}>{children}</g></svg>;
+	}
+	return <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{position: 'absolute'}}>
 		<g transform={`translate(${W / 2},${H / 2}) rotate(${rot}) scale(${z}) translate(${-fx},${-fy})`}>{children}</g>
-	</svg>
-);
+	</svg>;
+};
 const Vignette: React.FC<{k?: number}> = ({k = 0.55}) => <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(5,6,20,${k}) 100%)`}} />;
 
 /* ─────────── Shams helpers ─────────── */
@@ -169,8 +175,9 @@ const S3: React.FC<{fr: number}> = ({fr}) => {
 	const camZ = lerp(t, 0, 114, 1, 1.08);
 	const cols = ['#b9cbe0', '#e7c9a4', '#a9c7b0', '#d8b2b8', '#c4bde2', '#e2d6a8', '#9fb7cf', '#d7c0a8', '#b6d1c8', '#e0b9a0', '#aab6d8', '#cdb7d6', '#d9cfb9', '#b0c9a1', '#c9a9a9'];
 	const sx = 270, sy = 360, sw = 540, sh = 1080;
+	const o = useO();
 	return <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 50%, #26304f 0%, #0b0e1f 75%)'}}>
-		<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+		<svg width={o === 'l' ? 1920 : W} height={o === 'l' ? 1080 : H} viewBox={`0 0 ${W} ${H}`}>
 			<defs>
 				<clipPath id="scr"><rect x={sx} y={sy} width={sw} height={sh} rx={36} /></clipPath>
 				<filter id="bl"><feGaussianBlur stdDeviation={22} /></filter>
@@ -291,7 +298,7 @@ const S7: React.FC<{fr: number}> = ({fr}) => {
 		<AbsoluteFill style={{background: '#000', opacity: fade}} />
 	</AbsoluteFill>;
 };
-export const SA7Test: React.FC = () => {
+export const SA7Test: React.FC<{mute?: boolean}> = ({mute}) => {
 	const fr = useCurrentFrame();
 	const shot = fr < 108 ? <S1 fr={fr} /> : fr < 171 ? <S2 fr={fr} /> : fr < 285 ? <S3 fr={fr} /> : fr < 498 ? <S4 fr={fr} /> : fr < 566 ? <S5 fr={fr} /> : fr < 655 ? <S6 fr={fr} /> : fr < 717 ? <S6b fr={fr} /> : <S7 fr={fr} />;
 	const fadeIn = interpolate(fr, [0, 8], [1, 0], {extrapolateRight: 'clamp'});
@@ -299,6 +306,7 @@ export const SA7Test: React.FC = () => {
 		{shot}
 		<Vignette k={0.5} />
 		<AbsoluteFill style={{background: '#000', opacity: fadeIn}} />
+		{!mute && <>
 		<Audio src={staticFile('sy/test_vo.mp3')} />
 		<Audio src={staticFile('sy/roomnt.mp3')} volume={0.22} loop />
 		<Sequence from={150} durationInFrames={30}><Audio src={staticFile('sy/pick.wav')} volume={0.5} /></Sequence>
@@ -308,6 +316,7 @@ export const SA7Test: React.FC = () => {
 		<Sequence from={636} durationInFrames={60}><Audio src={staticFile('sy/rustle.wav')} volume={0.5} /></Sequence>
 		<Sequence from={655} durationInFrames={60}><Audio src={staticFile('sy/rustle.wav')} volume={0.7} /></Sequence>
 		<Sequence from={718} durationInFrames={60}><Audio src={staticFile('sy/thump.wav')} volume={0.6} /></Sequence>
+		</>}
 	</AbsoluteFill>;
 };
 
