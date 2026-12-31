@@ -4,7 +4,7 @@
 import React from 'react';
 import {P, smooth, shade, f, clamp} from './Geo';
 
-export const INK = '#3a2620';
+export const INK = '#5e3f30';
 export type Ex = 'neutral' | 'smile' | 'laugh' | 'sad' | 'cry' | 'worried' | 'surprised' | 'shocked' | 'serious' | 'tender' | 'sleep' | 'kiss' | 'calm';
 export type HeadState = {ex?: Ex; t?: number; talk?: number; blink?: number; look?: P; tear?: number; sway?: number; time?: number};
 
@@ -33,10 +33,11 @@ const turnPt = (p: P, t: number): P => {
 
 /* ───────────────────────── eyes ───────────────────────── */
 const EyeG: React.FC<{e: Eye; side: -1 | 1; x: number; y: number; sx: number; open: number; happy: boolean; look: P; up: number; skin: string}> = ({e, side, x, y, sx, open, happy, look, up, skin}) => {
-	const w = e.w * sx, h = e.h;
+	const w = e.w * sx * 0.84, h = e.h * 0.84;
+	const R = e.r * 0.86, irisC = shade(e.iris, -0.3);
 	const lid = shade(skin, -0.45);
 	if (happy) {
-		return <path d={`M${f(x - w)} ${f(y + 1)} Q${f(x)} ${f(y - h * 1.3)} ${f(x + w)} ${f(y + 1)}`} stroke={INK} strokeWidth={2.4} fill="none" strokeLinecap="round" />;
+		return <path d={`M${f(x - w)} ${f(y + 1)} Q${f(x)} ${f(y - h * 1.3)} ${f(x + w)} ${f(y + 1)}`} stroke={INK} strokeWidth={1.6} fill="none" strokeLinecap="round" />;
 	}
 	if (open < 0.18) {
 		return <g><path d={`M${f(x - w)} ${f(y)} Q${f(x)} ${f(y + h * 0.55)} ${f(x + w)} ${f(y)}`} stroke={INK} strokeWidth={2.3} fill="none" strokeLinecap="round" />
@@ -65,12 +66,10 @@ const EyeG: React.FC<{e: Eye; side: -1 | 1; x: number; y: number; sx: number; op
 		<defs><clipPath id={id}><path d={scl} /></clipPath></defs>
 		<path d={scl} fill="#fffdf8" />
 		<g clipPath={`url(#${id})`}>
-			<circle cx={ix} cy={iy} r={e.r} fill={e.iris} />
-			<circle cx={ix} cy={iy + e.r * 0.25} r={e.r * 0.72} fill={shade(e.iris, 0.18)} opacity={0.55} />
-			<circle cx={ix} cy={iy} r={e.r * 0.5} fill="#1a100c" />
-			<circle cx={ix - e.r * 0.35} cy={iy - e.r * 0.4} r={e.r * 0.28} fill="#fff" />
-			<circle cx={ix + e.r * 0.38} cy={iy + e.r * 0.35} r={e.r * 0.12} fill="#fff" opacity={0.85} />
-			<path d={`M${f(x - w * 1.2)} ${f(y - hh * 1.6)} L${f(x + w * 1.2)} ${f(y - hh * 1.6)} L${f(x + w * 1.2)} ${f(y - hh * 0.55 + up)} Q${f(x)} ${f(y - hh * 1.0 + up)} ${f(x - w * 1.2)} ${f(y - hh * 0.55 + up)} Z`} fill={shade(skin, -0.12)} opacity={0.35} />
+			<circle cx={ix} cy={iy} r={R} fill={irisC} />
+			<circle cx={ix} cy={iy + R * 0.3} r={R * 0.6} fill={shade(e.iris, 0.1)} opacity={0.35} />
+			<circle cx={ix} cy={iy} r={R * 0.45} fill="#1a100c" />
+			<circle cx={ix - R * 0.32} cy={iy - R * 0.36} r={R * 0.24} fill="#fff" />
 		</g>
 		<path d={topOnly} stroke={INK} strokeWidth={e.lash > 0 ? 2.9 : 2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
 		{e.lash > 0 && <path d={`M${f(x + w * o * 0.95)} ${f(y - hh * 0.25)} q${f(o * 3.5)} ${f(-1.6)} ${f(o * 5.2)} ${f(-4.2)} M${f(x + w * o * 0.7)} ${f(y - hh * 0.8)} q${f(o * 2.2)} ${f(-1.5)} ${f(o * 3)} ${f(-4)}`} stroke={INK} strokeWidth={1.5} fill="none" strokeLinecap="round" />}
@@ -155,16 +154,30 @@ const braid = (x0: number, y0: number, n: number, sway: number, c: string, side:
 	els.push(<path key="e" d={`M${f(xe - 5)} ${f(ye + 2)} Q${f(xe - 6)} ${f(ye + 12)} ${f(xe - 1)} ${f(ye + 15)} Q${f(xe + 1)} ${f(ye + 10)} ${f(xe + 2)} ${f(ye + 15)} Q${f(xe + 6)} ${f(ye + 11)} ${f(xe + 5)} ${f(ye + 2)} Z`} fill={c} stroke={INK} strokeWidth={1.6} strokeLinejoin="round" />);
 	return els;
 };
+const bumpy = (ps: P[], amp: number, yMin = -999): P[] => {
+	const cx = ps.reduce((a, p) => a + p[0], 0) / ps.length, cy = ps.reduce((a, p) => a + p[1], 0) / ps.length;
+	const out: P[] = [];
+	ps.forEach((p, i) => {
+		out.push(p);
+		const q = ps[(i + 1) % ps.length];
+		const m: P = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+		if (m[1] < yMin) return;
+		const dx = m[0] - cx, dy = m[1] - cy, l = Math.hypot(dx, dy) || 1;
+		out.push([m[0] + dx / l * amp, m[1] + dy / l * amp]);
+	});
+	return out;
+};
+const wide = (ps: P[], k: number, y0 = -20): P[] => ps.map(([x, y]) => [y > y0 ? x * k : x, y]);
 const hairOf = (id: HairId, sw: number, c: string): HairOut => {
 	switch (id) {
 		case 'sh17': return {
-			back: smooth(wav([[-38, -50], [-49, -22], [-53, 12], [-57, 48], [-52, 84], [-61, 118], [-54, 152], [-62, 184], [-40, 206], [-14, 196], [0, 204], [16, 196], [42, 206], [64, 184], [56, 152], [63, 118], [54, 84], [59, 48], [55, 12], [50, -22], [38, -50], [0, -64]], sw)),
+			back: smooth(bumpy(wide(wav([[-38, -50], [-49, -22], [-53, 12], [-57, 48], [-52, 84], [-61, 118], [-54, 152], [-62, 184], [-40, 206], [-14, 196], [0, 204], [16, 196], [42, 206], [64, 184], [56, 152], [63, 118], [54, 84], [59, 48], [55, 12], [50, -22], [38, -50], [0, -64]], sw), 1.18), 5, -40)),
 			front: smooth(wav([[-10, -62], [12, -64], [31, -56], [42, -38], [44, -14], [43, 12], [48, 42], [43, 72], [50, 104], [42, 134], [34, 124], [37, 94], [32, 64], [35, 34], [31, 8], [28, -14], [17, -31], [2, -35], [-12, -32], [-23, -27], [-30, -12], [-32, 12], [-31, 42], [-37, 72], [-33, 100], [-41, 128], [-51, 112], [-47, 82], [-50, 50], [-46, 20], [-45, -10], [-40, -38], [-27, -56]], sw, 40, 120), true, 0.55),
-			strands: ['M-12 -60 Q8 -50 26 -30', 'M-18 -56 Q-30 -40 -38 -12', 'M36 -6 Q40 30 38 60', 'M-40 10 Q-42 50 -40 90', 'M30 20 Q34 60 40 110', 'M-36 50 Q-38 90 -44 118']};
+			strands: ['M-12 -60 Q8 -50 26 -30', 'M-18 -56 Q-30 -40 -38 -12', 'M44 0 Q52 30 46 58 Q40 84 50 110', 'M-46 4 Q-54 34 -48 62 Q-42 90 -52 118', 'M36 -6 Q40 30 38 60', 'M-40 10 Q-42 50 -40 90', 'M30 20 Q34 60 40 110', 'M-36 50 Q-38 90 -44 118']};
 		case 'sh14': return {
-			back: smooth(wav([[-38, -50], [-48, -22], [-52, 10], [-56, 40], [-60, 70], [-48, 90], [-26, 84], [0, 90], [26, 84], [48, 90], [60, 70], [56, 40], [52, 10], [48, -22], [38, -50], [0, -64]], sw, 20, 70)),
+			back: smooth(bumpy(wide(wav([[-38, -50], [-48, -22], [-52, 10], [-56, 40], [-60, 70], [-48, 90], [-26, 84], [0, 90], [26, 84], [48, 90], [60, 70], [56, 40], [52, 10], [48, -22], [38, -50], [0, -64]], sw, 20, 70), 1.18), 5, -40)),
 			front: smooth(wav([[-10, -62], [12, -64], [31, -56], [42, -38], [44, -14], [44, 14], [50, 44], [56, 70], [44, 76], [38, 58], [34, 32], [31, 8], [27, -14], [16, -31], [2, -35], [-12, -32], [-23, -27], [-30, -12], [-32, 12], [-34, 38], [-42, 62], [-54, 72], [-50, 48], [-47, 20], [-45, -10], [-40, -38], [-27, -56]], sw, 20, 60), true, 0.55),
-			strands: ['M-12 -60 Q8 -50 26 -30', 'M-18 -56 Q-30 -40 -38 -12', 'M38 -4 Q42 30 48 62', 'M-40 6 Q-42 36 -48 62']};
+			strands: ['M-12 -60 Q8 -50 26 -30', 'M-18 -56 Q-30 -40 -38 -12', 'M46 6 Q54 30 48 54 Q46 66 54 76', 'M-48 6 Q-56 30 -50 54 Q-48 66 -56 76', 'M38 -4 Q42 30 48 62', 'M-40 6 Q-42 36 -48 62']};
 		case 'sh8': case 'sh10': {
 			const n = id === 'sh8' ? 7 : 8;
 			return {
@@ -177,12 +190,14 @@ const hairOf = (id: HairId, sw: number, c: string): HairOut => {
 			const k = id === 'ad17' ? 1.06 : 1;
 			const s = (ps: P[]) => ps.map(([x, y]) => [x * k, y * (y < 0 ? k : 1)] as P);
 			return {
-				front: smooth(s([[-36, -18], [-40, -38], [-37, -54], [-27, -66], [-14, -73], [-1, -76], [12, -76], [25, -72], [36, -63], [42, -48], [42, -30], [38, -14], [35, -27], [31, -37], [24, -40], [17, -34], [12, -24], [9, -33], [3, -39], [-7, -40], [-17, -38], [-26, -35], [-32, -26], [-34, -12]]), true, 0.6),
+				front: smooth((s([[-36, -18], [-40, -38], [-37, -54], [-27, -66], [-14, -73], [-1, -76], [12, -76], [25, -72], [36, -63], [42, -48], [42, -30], [38, -14], [35, -27], [31, -37], [24, -40], [17, -34], [12, -24], [9, -33], [3, -39], [-7, -40], [-17, -38], [-26, -35], [-32, -26], [-34, -12]])), true, 0.6),
+				extra: <g>{Array.from({length: 9}, (_, i) => { const a = Math.PI * (1.08 + i * 0.105); return <circle key={i} cx={f(4 + Math.cos(a) * 36 * k)} cy={f(-46 * k + Math.sin(a) * 26 * k)} r={9.5 - Math.abs(i - 4) * 0.5} fill={c} stroke={INK} strokeWidth={1.3} />; })}<path d={smooth(s([[-30, -50], [-10, -66], [14, -66], [32, -52], [34, -36], [20, -42], [6, -38], [-12, -44], [-28, -38]]), true, 0.6)} fill={c} /><path d="M-4 -40 Q10 -52 26 -44 Q30 -36 36 -30" stroke={INK} strokeWidth={1.3} fill="none" /></g>,
 				strands: ['M-26 -62 Q-10 -70 6 -66', 'M-4 -72 Q16 -70 30 -58', 'M10 -60 Q22 -52 28 -42', 'M-30 -48 Q-22 -52 -12 -50', 'M14 -46 Q16 -36 13 -27'],
 				side: 'M-36 -18 L-36 -4 Q-35 2 -33 -2 L-33 -16 Z'};
 		}
 		case 'ad11': return {
-			front: smooth([[-37, -16], [-41, -34], [-36, -50], [-26, -60], [-14, -66], [0, -68], [14, -67], [27, -61], [37, -50], [42, -34], [39, -16], [35, -28], [28, -36], [20, -33], [14, -38], [6, -34], [-2, -38], [-10, -34], [-18, -37], [-26, -32], [-33, -24]], true, 0.7),
+			front: smooth(([[-37, -16], [-41, -34], [-36, -50], [-26, -60], [-14, -66], [0, -68], [14, -67], [27, -61], [37, -50], [42, -34], [39, -16], [35, -28], [28, -36], [20, -33], [14, -38], [6, -34], [-2, -38], [-10, -34], [-18, -37], [-26, -32], [-33, -24]]), true, 0.7),
+			extra: <g>{Array.from({length: 9}, (_, i) => { const a = Math.PI * (1.08 + i * 0.105); return <circle key={i} cx={f(Math.cos(a) * 36)} cy={f(-42 + Math.sin(a) * 24)} r={8.5 - Math.abs(i - 4) * 0.4} fill={c} stroke={INK} strokeWidth={1.3} />; })}<path d={smooth([[-28, -46], [-8, -60], [12, -60], [30, -48], [30, -36], [14, -40], [-4, -36], [-20, -42]], true, 0.6)} fill={c} /></g>,
 			strands: ['M-28 -52 q6 -6 12 -2', 'M-8 -60 q6 -6 12 -2', 'M12 -58 q6 -6 12 -1', 'M-18 -44 q5 -5 10 -1', 'M4 -48 q5 -5 10 -1', 'M22 -46 q5 -5 9 0']};
 		case 'bro': return {
 			front: smooth([[-38, -16], [-40, -40], [-32, -56], [-14, -64], [8, -65], [28, -58], [38, -44], [39, -18], [35, -30], [27, -38], [12, -41], [-2, -40], [-16, -38], [-27, -35], [-33, -26]], true, 0.5),
@@ -225,10 +240,10 @@ export const Head: React.FC<{face: Face; st?: HeadState; female?: boolean; layer
 	const exL = -e.x * (1 - 0.12 * Math.abs(t)) + dx - 1.5 * Math.max(0, t), exR = e.x * (1 - 0.12 * Math.abs(t)) + dx + 1.5 * Math.max(0, -t);
 	const earL = turnPt([-c.tw - 1, face.ear], t), earR = turnPt([c.tw + 1, face.ear], t);
 	const showEarL = t < 0.45, showEarR = t > -0.45;
-	const backHair = !noHair && H.back && <g transform={`translate(${f(-3 * t)},0)`}><path d={H.back} fill={hcSh} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" /></g>;
+	const backHair = !noHair && H.back && <g transform={`translate(${f(-3 * t)},0)`}><path d={H.back} fill={hcSh} stroke={INK} strokeWidth={1.6} strokeLinejoin="round" /></g>;
 	if (layer === 'back') return <>{backHair}</>;
 	const ear = (p: P, s: number) => <g>
-		<path d={`M${f(p[0])} ${f(p[1] - 9)} q${f(s * 9)} ${f(-3)} ${f(s * 8)} ${f(9)} q${f(-s * 1)} ${f(9)} ${f(-s * 7)} ${f(9)} Z`} fill={skin} stroke={INK} strokeWidth={2} strokeLinejoin="round" />
+		<path d={`M${f(p[0])} ${f(p[1] - 9)} q${f(s * 9)} ${f(-3)} ${f(s * 8)} ${f(9)} q${f(-s * 1)} ${f(9)} ${f(-s * 7)} ${f(9)} Z`} fill={skin} stroke={INK} strokeWidth={1.4} strokeLinejoin="round" />
 		<path d={`M${f(p[0] + s * 2)} ${f(p[1] - 4)} q${f(s * 4)} ${f(0)} ${f(s * 3)} ${f(6)}`} stroke={skinSh} strokeWidth={1.4} fill="none" />
 		{face.earring && <circle cx={p[0] + s * 3} cy={p[1] + 10} r={2.4} fill="none" stroke="#d4a23c" strokeWidth={1.4} />}
 	</g>;
@@ -244,9 +259,9 @@ export const Head: React.FC<{face: Face; st?: HeadState; female?: boolean; layer
 			<path d={`M-60 ${f(c.crown)} L60 ${f(c.crown)} L60 -34 Q0 -26 -60 -34 Z`} fill={shade(skin, -0.2)} opacity={0.25} />
 			{face.beard && <path d={smooth([[-c.jw - 4, -2], [-c.jw + 1, 18], [-c.chw - 4, c.chy - 2], [0, c.chy + 6], [c.chw + 4, c.chy - 2], [c.jw - 1, 18], [c.jw + 4, -2], [c.jw - 4, 10], [12, face.mouth.y - 5], [0, face.mouth.y - 4.5], [-12, face.mouth.y - 5], [-c.jw + 4, 10]].map((p) => turnPt(p as P, t)), true, 0.5)} fill={face.beard} opacity={0.92} />}
 		</g>
-		<path d={contour} fill="none" stroke={INK} strokeWidth={2.6} strokeLinejoin="round" />
+		<path d={contour} fill="none" stroke={INK} strokeWidth={1.7} strokeLinejoin="round" />
 		{!noHair && H.side && <path d={H.side} fill={hc} transform={`translate(${f(-2 * t)},0)`} />}
-		{face.blush && <g opacity={face.blush}><ellipse cx={exL - 3} cy={e.y + 15} rx={7} ry={3.8} fill="#f08a80" opacity={0.35} /><ellipse cx={exR + 3} cy={e.y + 15} rx={7 * (1 - 0.2 * Math.max(0, t))} ry={3.8} fill="#f08a80" opacity={0.35} /></g>}
+		{face.blush && <g opacity={face.blush}><ellipse cx={exL - 3} cy={e.y + 15} rx={7} ry={3.8} fill="#f08a80" opacity={0.2} /><ellipse cx={exR + 3} cy={e.y + 15} rx={7 * (1 - 0.2 * Math.max(0, t))} ry={3.8} fill="#f08a80" opacity={0.2} /></g>}
 		<EyeG e={e} side={-1} x={exL} y={e.y} sx={sxF} open={open} happy={!!E.happy} look={look} up={0} skin={skin} />
 		<EyeG e={e} side={1} x={exR} y={e.y} sx={sxN} open={open} happy={!!E.happy} look={look} up={0} skin={skin} />
 		<BrowG b={face.brow} x={exL} y={e.y - face.brow.dy} side={-1} sx={sxF} inner={E.inner} lift={E.lift} />
@@ -262,7 +277,7 @@ export const Head: React.FC<{face: Face; st?: HeadState; female?: boolean; layer
 		</g>}
 		{/* front hair */}
 		{!noHair && <g transform={`translate(${f(3 * t)},0)`}>
-			<path d={H.front} fill={hc} stroke={INK} strokeWidth={2.6} strokeLinejoin="round" />
+			<path d={H.front} fill={hc} stroke={INK} strokeWidth={1.7} strokeLinejoin="round" />
 			<g opacity={0.55}>{(H.strands || []).map((d, i) => <path key={i} d={d} stroke={i % 2 ? hcSh : hcHi} strokeWidth={1.5} fill="none" strokeLinecap="round" />)}</g>
 			{H.extra}
 		</g>}
@@ -277,8 +292,8 @@ const shamsFace = (age: 8 | 10 | 14 | 17): Face => {
 	const L = (a: number, b: number) => a + (b - a) * k;
 	return {
 		skin: '#f6d6bc', hair: age === 8 ? 'sh8' : age === 10 ? 'sh10' : age === 14 ? 'sh14' : 'sh17', hairC: SH_HAIR, earring: age === 17,
-		contour: {tw: L(37, 34), cw: L(38, 34.5), cy: L(12, 9), jw: L(31, 27), jy: L(30, 30), chw: L(13, 10), chy: L(40, 45), crown: L(-62, -60), cran: L(40, 37)},
-		eye: {x: L(16, 15), y: L(6, 1), w: L(10.5, 9.6), h: L(8.6, 7.4), shape: 'round', iris: '#6b3a1f', r: L(6.6, 5.8), lash: 1},
+		contour: {tw: L(36, 33), cw: L(37, 33.5), cy: L(10, 7), jw: L(29, 24.5), jy: L(30, 31), chw: L(12, 8.5), chy: L(41, 47), crown: L(-62, -60), cran: L(40, 37)},
+		eye: {x: L(16, 15.5), y: L(6, 2), w: L(10, 9.4), h: L(8, 7), shape: 'round', iris: '#5a3019', r: L(6.4, 5.8), lash: 1},
 		brow: {dy: L(15, 15), th: L(2.3, 2.2), arch: 3.2, len: L(15, 16), tilt: -0.5, c: '#5a2e1a'},
 		nose: kid ? 'kid' : 'button', mouth: {y: L(28, 32), w: L(14, 15), lip: '#c8706c'}, ear: L(14, 10), blush: kid ? 1 : 0.8, neck: L(13, 12),
 	};

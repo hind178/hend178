@@ -40,25 +40,25 @@ export const Hand: React.FC<{w: P; dir: number; u: number; side: 1 | -1; pose: H
 	let body: React.ReactNode;
 	if (pose === 'fist' || pose === 'hold') {
 		body = <g>
-			<path d="M-6 -20 Q20 -27 44 -24 Q62 -20 64 -2 Q65 18 48 24 Q24 28 -6 20 Z" fill={skin} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-			<path d="M44 -22 Q52 -2 46 22 M30 -24 Q36 -2 32 24" stroke={sh} strokeWidth={3.4} fill="none" strokeLinecap="round" />
-			<path d="M12 -22 Q30 -40 46 -30 Q50 -24 40 -18 Q28 -16 18 -12" fill={skin} stroke={INK} strokeWidth={4.6} strokeLinejoin="round" />
+			<path d="M-6 -20 Q20 -27 44 -24 Q62 -20 64 -2 Q65 18 48 24 Q24 28 -6 20 Z" fill={skin} stroke={INK} strokeWidth={2.6} strokeLinejoin="round" />
+			<path d="M44 -22 Q52 -2 46 22 M30 -24 Q36 -2 32 24" stroke={sh} strokeWidth={2} fill="none" strokeLinecap="round" />
+			<path d="M12 -22 Q30 -40 46 -30 Q50 -24 40 -18 Q28 -16 18 -12" fill={skin} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
 		</g>;
 	} else if (pose === 'open') {
 		body = <g>
-			<path d="M-6 -22 Q26 -30 50 -28 L92 -30 Q100 -26 92 -21 L56 -16 L96 -12 Q104 -6 96 -2 L56 -2 L92 6 Q99 12 90 15 L54 12 L82 22 Q86 28 78 30 L44 24 Q20 30 -6 22 Z" fill={skin} stroke={INK} strokeWidth={4.6} strokeLinejoin="round" />
-			<path d="M16 -24 Q30 -52 48 -54 Q56 -52 50 -44 Q38 -36 32 -20" fill={skin} stroke={INK} strokeWidth={4.6} strokeLinejoin="round" />
+			<path d="M-6 -22 Q26 -30 50 -28 L92 -30 Q100 -26 92 -21 L56 -16 L96 -12 Q104 -6 96 -2 L56 -2 L92 6 Q99 12 90 15 L54 12 L82 22 Q86 28 78 30 L44 24 Q20 30 -6 22 Z" fill={skin} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
+			<path d="M16 -24 Q30 -52 48 -54 Q56 -52 50 -44 Q38 -36 32 -20" fill={skin} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
 		</g>;
 	} else if (pose === 'point') {
 		body = <g>
-			<path d="M-6 -20 Q20 -26 44 -22 L94 -20 Q102 -14 94 -9 L58 -8 Q64 6 54 22 Q26 28 -6 20 Z" fill={skin} stroke={INK} strokeWidth={4.6} strokeLinejoin="round" />
-			<path d="M40 -6 Q48 6 44 20" stroke={sh} strokeWidth={3.4} fill="none" />
+			<path d="M-6 -20 Q20 -26 44 -22 L94 -20 Q102 -14 94 -9 L58 -8 Q64 6 54 22 Q26 28 -6 20 Z" fill={skin} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
+			<path d="M40 -6 Q48 6 44 20" stroke={sh} strokeWidth={2} fill="none" />
 		</g>;
 	} else {
 		body = <g>
-			<path d="M-4 -19 Q20 -24 40 -22 Q56 -21 66 -16 Q84 -10 92 0 Q97 9 90 15 Q84 19 76 15 Q66 22 54 23 Q30 26 -4 19 Z" fill={skin} stroke={INK} strokeWidth={4.6} strokeLinejoin="round" />
+			<path d="M-4 -19 Q20 -24 40 -22 Q56 -21 66 -16 Q84 -10 92 0 Q97 9 90 15 Q84 19 76 15 Q66 22 54 23 Q30 26 -4 19 Z" fill={skin} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
 			<path d="M58 -8 Q74 -4 86 4 M56 6 Q68 9 77 13" stroke={sh} strokeWidth={3.2} fill="none" strokeLinecap="round" />
-			<path d="M16 -20 Q30 -36 48 -36 Q60 -34 54 -26 Q44 -22 32 -13" fill={skin} stroke={INK} strokeWidth={4.4} strokeLinejoin="round" />
+			<path d="M16 -20 Q30 -36 48 -36 Q60 -34 54 -26 Q44 -22 32 -13" fill={skin} stroke={INK} strokeWidth={2.3} strokeLinejoin="round" />
 		</g>;
 	}
 	return <g transform={tr}>{body}</g>;
@@ -74,7 +74,7 @@ export const Phone: React.FC<{c: P; s: number; rot?: number; lit?: number; back?
 );
 
 /* ───────────── garments helpers ───────────── */
-const OL = 2.6;
+const OL = 1.7;
 const Fill: React.FC<{d: string; c: string; sw?: number}> = ({d, c, sw = OL}) => <path d={d} fill={c} stroke={INK} strokeWidth={sw} strokeLinejoin="round" />;
 
 export const Body: React.FC<{who: Who; pose?: Pose; time?: number}> = ({who, pose = {}, time = 0}) => {
@@ -89,7 +89,7 @@ export const Body: React.FC<{who: Who; pose?: Pose; time?: number}> = ({who, pos
 	const sitting = legs.m === 'sit' || legs.m === 'sitFloor';
 	const fx = (x: number) => x; // already mirrored by parent
 	// ── skeleton
-	const footH = hh * 0.12;
+	const footH = hh * 0.15;
 	const legLen = S.H * (S.kid ? 0.45 : 0.48);
 	let hipY = -footH - legLen;
 	let bob = 0;
@@ -311,13 +311,13 @@ export const Body: React.FC<{who: Who; pose?: Pose; time?: number}> = ({who, pos
 
 	// legs/trousers
 	const bc = S.botC, bSh = shade(bc, -0.22);
-	const legW = S.bottom === 'wide' ? [0.6, 0.56, 0.62] : S.bottom === 'cargo' ? [0.56, 0.44, 0.38] : S.bottom === 'jeans' ? [0.5, 0.36, 0.32] : [0.52, 0.42, 0.36];
+	const legW = S.bottom === 'wide' ? [0.74, 0.76, 0.86] : S.bottom === 'cargo' ? [0.66, 0.6, 0.58] : S.bottom === 'jeans' ? [0.62, 0.56, 0.56] : [0.6, 0.54, 0.54];
 	const legOut = (G: ReturnType<typeof legJ>) => { const d = norm(sub(G.kn, G.hj)); const n: P = [-d[1], d[0]]; const t = (hipY + hh * 0.6 - G.hj[1]) / (G.kn[1] - G.hj[1] || 1); const w = (legW[0] + (legW[1] - legW[0]) * t) * hh * qs / 2; const c: P = [G.hj[0] + (G.kn[0] - G.hj[0]) * t, 0]; return c[0] + G.s * Math.abs(n[0]) * w; };
 	const legPath = (G: ReturnType<typeof legJ>) => limb(G.hj, G.kn, G.an, legW[0] * hh * qs, legW[1] * hh * qs, legW[2] * hh * qs, 'closed', true);
 	const shoe = (G: ReturnType<typeof legJ>) => {
 		const a = G.an;
 		const dirx = q || legs.m === 'walk' ? fc : 0;
-		const sl = hh * (S.kid ? 0.42 : 0.5), sh = hh * 0.18;
+		const sl = hh * (S.kid ? 0.5 : 0.6), sh = hh * 0.22;
 		const toe = dirx === 0 ? G.s * hh * 0.06 : dirx * sl * 0.95;
 		const sc = S.shoeC;
 		const d = dirx === 0
