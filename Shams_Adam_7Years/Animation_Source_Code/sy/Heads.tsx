@@ -257,7 +257,8 @@ export const Head: React.FC<{face: Face; st?: HeadState; female?: boolean; layer
 		<g clipPath={`url(#${id})`}>
 			<path d={`M${f(c.cw * 0.45 + dx * 1.4)} -40 Q${f(c.cw * 1.05 + dx)} ${f(c.cy)} ${f(c.chw * 0.6 + dx)} ${f(c.chy + 4)} L80 80 L80 -60 Z`} fill={skinSh} opacity={0.55} />
 			<path d={`M-60 ${f(c.crown)} L60 ${f(c.crown)} L60 -34 Q0 -26 -60 -34 Z`} fill={shade(skin, -0.2)} opacity={0.25} />
-			{face.beard && <path d={smooth([[-c.jw - 4, -2], [-c.jw + 1, 18], [-c.chw - 4, c.chy - 2], [0, c.chy + 6], [c.chw + 4, c.chy - 2], [c.jw - 1, 18], [c.jw + 4, -2], [c.jw - 4, 10], [12, face.mouth.y - 5], [0, face.mouth.y - 4.5], [-12, face.mouth.y - 5], [-c.jw + 4, 10]].map((p) => turnPt(p as P, t)), true, 0.5)} fill={face.beard} opacity={0.92} />}
+			{face.beard && <path d={smooth([[-c.jw - 4, -2], [-c.jw + 1, 18], [-c.chw - 4, c.chy - 2], [0, c.chy + 6], [c.chw + 4, c.chy - 2], [c.jw - 1, 18], [c.jw + 4, -2], [c.jw - 4, 10], [12, face.mouth.y - 5], [0, face.mouth.y - 4.5], [-12, face.mouth.y - 5], [-c.jw + 4, 10]].map((p) => turnPt(p as P, t)), true, 0.5)} fill={face.beard} opacity={0.5} />}
+			{face.beard && Array.from({length: 26}, (_, i) => <circle key={i} cx={f(((i * 37) % 52) - 26 + dx * 0.6)} cy={f(c.chy - 4 - ((i * 23) % 26))} r={0.9} fill={shade(face.beard, -0.3)} opacity={0.6} />)}
 		</g>
 		<path d={contour} fill="none" stroke={INK} strokeWidth={1.7} strokeLinejoin="round" />
 		{!noHair && H.side && <path d={H.side} fill={hc} transform={`translate(${f(-2 * t)},0)`} />}
@@ -267,7 +268,7 @@ export const Head: React.FC<{face: Face; st?: HeadState; female?: boolean; layer
 		<BrowG b={face.brow} x={exL} y={e.y - face.brow.dy} side={-1} sx={sxF} inner={E.inner} lift={E.lift} />
 		<BrowG b={face.brow} x={exR} y={e.y - face.brow.dy} side={1} sx={sxN} inner={E.inner} lift={E.lift} />
 		<g transform={`translate(0,${f(e.y)})`}><NoseG n={face.nose} x={dx * 1.25} skin={skin} t={t} /></g>
-		{face.beard && <path d={`M${f(dx - face.mouth.w * 0.62)} ${f(face.mouth.y - 3)} Q${f(dx)} ${f(face.mouth.y - 8.5)} ${f(dx + face.mouth.w * 0.62)} ${f(face.mouth.y - 3)} Q${f(dx)} ${f(face.mouth.y - 5)} ${f(dx - face.mouth.w * 0.62)} ${f(face.mouth.y - 3)} Z`} fill={face.beard} stroke={shade(face.beard, -0.3)} strokeWidth={0.8} />}
+		{face.beard && <path d={`M${f(dx - face.mouth.w * 0.62)} ${f(face.mouth.y - 3)} Q${f(dx)} ${f(face.mouth.y - 8.5)} ${f(dx + face.mouth.w * 0.62)} ${f(face.mouth.y - 3)} Q${f(dx)} ${f(face.mouth.y - 5)} ${f(dx - face.mouth.w * 0.62)} ${f(face.mouth.y - 3)} Z`} fill={face.beard} opacity={0.75} stroke={shade(face.beard, -0.3)} strokeWidth={0.6} />}
 		<MouthG m={face.mouth} x={dx * 1.15} ex={ex} talk={talk} skin={skin} female={female} />
 		{tear > 0 && <g opacity={clamp(tear * 1.5)}>
 			<path d={`M${f(exL + 3)} ${f(e.y + 6 + tear * 14)} q-2.6 4 0 5.6 q2.6 -1.6 0 -5.6 Z`} fill="#bfe3ff" stroke="#7fb4dc" strokeWidth={0.8} />
@@ -320,7 +321,7 @@ export const FACES: Record<string, Face> = {
 		contour: {tw: 38, cw: 40, cy: 10, jw: 35, jy: 30, chw: 18, chy: 41, crown: -62, cran: 40},
 		eye: {x: 16.5, y: 5, w: 8.4, h: 6, shape: 'small', iris: '#4a3020', r: 5, lash: 0},
 		brow: {dy: 13, th: 3.8, arch: 3.4, len: 16, tilt: 0, c: '#3e2818'}, nose: 'kid', mouth: {y: 30, w: 17}, ear: 12, neck: 13},
-	fiance: {skin: '#e9bf98', hair: 'fia', hairC: '#4a2e1e', beard: '#5a3a28',
+	fiance: {skin: '#e9bf98', hair: 'fia', hairC: '#4a2e1e', beard: '#6e4a34',
 		contour: {tw: 34, cw: 34, cy: 6, jw: 33, jy: 33, chw: 17, chy: 49, crown: -60, cran: 36},
 		eye: {x: 15, y: 0, w: 8.8, h: 5.4, shape: 'hooded', iris: '#4a2e1e', r: 4.8, lash: 0},
 		brow: {dy: 12.5, th: 3.2, arch: 1.2, len: 16, tilt: 0.6, c: '#3a2416'}, nose: 'round', mouth: {y: 36, w: 18}, ear: 9, neck: 16},

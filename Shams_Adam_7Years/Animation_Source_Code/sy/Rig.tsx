@@ -118,7 +118,7 @@ export const Body: React.FC<{who: Who; pose?: Pose; time?: number}> = ({who, pos
 		let tgt: P; let bend: 1 | -1 = s === 1 ? -1 : 1; let hand: HandPose = A.hand || 'relax'; let dirOverride: number | null = null; let front = A.front ?? true;
 		const swing = Math.sin(time / 30 * 2 * Math.PI / 4.2 + s) * hh * 0.02;
 		switch (A.m) {
-			case 'pocket': tgt = [s * (hw * 0.62), hipY + hh * 0.26]; hand = 'hidden'; bend = s === 1 ? -1 : 1; break;
+			case 'pocket': tgt = [s * (hw * 0.82), hipY + hh * 0.36]; hand = 'hidden'; bend = s === 1 ? -1 : 1; break;
 			case 'strap': tgt = [s * sw * 0.42, shY + hh * 0.72]; hand = 'fist'; bend = s === 1 ? -1 : 1; dirOverride = -Math.PI / 2; break;
 			case 'phone': tgt = [s * hh * 0.2 + tx, shY + hh * (pose.phoneH ?? 1.42)]; hand = 'hold'; bend = s === 1 ? 1 : -1; dirOverride = s === 1 ? -Math.PI * 0.75 : -Math.PI * 0.25; break;
 			case 'clasp': tgt = [s * hh * 0.08, waistY + hh * 0.25]; hand = 'relax'; dirOverride = s === 1 ? Math.PI * 0.95 : Math.PI * 0.05; break;
@@ -167,8 +167,8 @@ export const Body: React.FC<{who: Who; pose?: Pose; time?: number}> = ({who, pos
 			kn = [s * hw * 1.6, hipY + hh * 0.05];
 			an = [-s * hw * 0.45, hipY + hh * 0.3];
 		} else {
-			const sp = legs.spread ?? 1;
-			an = [s * hw * 0.5 * sp + (q ? fc * hh * 0.04 * s : 0), -footH];
+			const sp = legs.spread ?? 1.15;
+			an = [s * hw * 0.5 * sp + (s === 1 ? hw * 0.28 : -hw * 0.04) + (q ? fc * hh * 0.04 * s : 0), -footH];
 			kn = [(hj[0] + an[0]) / 2 - s * hh * 0.015, (hj[1] + an[1]) / 2];
 		}
 		return {hj, kn, an, s};
@@ -187,13 +187,13 @@ export const Body: React.FC<{who: Who; pose?: Pose; time?: number}> = ({who, pos
 	const hemY = S.top === 'dress' ? -footH - hh * 0.25 : (S.top === 'blouse' || S.top === 'shirt' || (S.top === 'pajama')) ? waistY + hh * 0.05 : hipY + hh * (S.top === 'sweater' ? 0.32 : 0.24);
 	const ls = lean * 0.7;
 	const torsoPts: P[] = [
-		[-sw + hh * 0.24 + ls, shY - hh * 0.01], [-sw + hh * 0.1 + ls, shY + hh * 0.22], [-sw * 0.9 + ls * 0.8, shY + hh * 0.85],
-		[-ww * (S.female ? 0.98 : 1.02) + ls * 0.5, waistY - hh * 0.1], [-(S.top === 'blouse' || S.top === 'shirt' ? ww : hw * 1.02) + ls * 0.3, hemY],
-		[(S.top === 'blouse' || S.top === 'shirt' ? ww : hw * 1.02) + ls * 0.3, hemY], [ww * (S.female ? 0.98 : 1.02) + ls * 0.5, waistY - hh * 0.1],
-		[sw * 0.9 + ls * 0.8, shY + hh * 0.85], [sw - hh * 0.1 + ls, shY + hh * 0.22], [sw - hh * 0.24 + ls, shY - hh * 0.01],
+		[-sw + hh * 0.3 + ls, shY + hh * 0.03], [-sw + hh * 0.08 + ls, shY + hh * 0.3], [-sw * 0.93 + ls * 0.8, shY + hh * 0.85],
+		[-ww * (S.female ? 1.0 : 1.08) + ls * 0.5, waistY - hh * 0.1], [-(S.top === 'blouse' || S.top === 'shirt' ? ww * 1.04 : hw * 1.06) + ls * 0.3, hemY],
+		[(S.top === 'blouse' || S.top === 'shirt' ? ww * 1.04 : hw * 1.06) + ls * 0.3, hemY], [ww * (S.female ? 1.0 : 1.08) + ls * 0.5, waistY - hh * 0.1],
+		[sw * 0.93 + ls * 0.8, shY + hh * 0.85], [sw - hh * 0.08 + ls, shY + hh * 0.3], [sw - hh * 0.3 + ls, shY + hh * 0.03],
 		[tx + hh * 0.3 + ls, shY - hh * 0.06], [tx - hh * 0.3 + ls, shY - hh * 0.06],
 	];
-	const torsoD = smooth(torsoPts, true, 0.35);
+	const torsoD = smooth(torsoPts, true, 0.5);
 	const tC = S.topC, tSh = shade(tC, -0.22), tHi = shade(tC, 0.12);
 	const clipId = `t_${who}_${q ? 'q' : 'f'}`;
 	const shadowSide = q ? -fc : 1;
@@ -305,7 +305,7 @@ export const Body: React.FC<{who: Who; pose?: Pose; time?: number}> = ({who, pos
 		parts.push(<path key="f" d={`M${pt(add(el, [s * 2, -hh * 0.05]))} q${f(s * hh * 0.06)} ${f(hh * 0.04)} ${f(s * hh * 0.02)} ${f(hh * 0.1)}`} stroke={shade(tc, -0.3)} strokeWidth={1.4} fill="none" />);
 		if (S.watch && s === -1) parts.push(<path key="w" d={seg(add(wr, mul(norm(sub(el, wr)), hh * 0.12)), add(wr, mul(norm(sub(el, wr)), hh * 0.05)), aw * 0.9, aw * 0.88, false)} fill="#2a2a2e" stroke={INK} strokeWidth={1.2} />);
 		parts.push(<Hand key="h" w={wr} dir={dir} u={hu} side={s === 1 ? 1 : -1} pose={hand} skin={skin} />);
-		if (hand === 'hidden') { const a = add(wr, [-s * hh * 0.2, -hh * 0.12]), b = add(wr, [s * hh * 0.16, -hh * 0.02]); parts.push(<g key="p"><path d={`M${pt(a)} L${pt(b)} L${pt(add(b, [0, hh * 0.3]))} L${pt(add(a, [0, hh * 0.34]))} Z`} fill={S.botC} /><path d={`M${pt(a)} Q${pt(add(wr, [0, -hh * 0.02]))} ${pt(b)}`} stroke={INK} strokeWidth={2} fill="none" /></g>); }
+		if (hand === 'hidden') { const a = add(wr, [-s * hh * 0.2, -hh * 0.12]), b = add(wr, [s * hh * 0.16, -hh * 0.02]); parts.push(<g key="p"><path d={`M${pt(a)} Q${pt(add(wr, [0, -hh * 0.02]))} ${pt(b)}`} stroke={INK} strokeWidth={2} fill="none" /></g>); }
 		return <g key={s}>{parts}</g>;
 	};
 
